@@ -38,3 +38,6 @@ python -m unittest discover -s tests -v
 ```
 
 > **当前状态**：本仓已完成 V7.0 规划修订与 Git 快照，当前授权仅覆盖规划与既有检查，暂不进入业务编码、阶段 0 实证或 Office 实验（任务就绪不代表授权，详见 `START_HERE.md` 与 `plan/PARALLEL.md`）。现有 6 份 Skill 为去冲突初稿，能力待实证后补深。
+
+## 旧文档与当前阅读顺序
+先读本文件与START_HERE，再按任务读取当前docs/01–09、contracts和plan；裁决冲突核对DECISIONS的后续修订。6份历史草案保存在docs/archive，仅用于定向追溯，登记与维护边界见[docs/09_MIGRATION.md](docs/09_MIGRATION.md)。不按历史草案执行，也不把索引排除当成数据隔离。

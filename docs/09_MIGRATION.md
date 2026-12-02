@@ -18,7 +18,15 @@
 |---|---|---|
 | `docs/archive/AI提案-产品与技术方案-2026-12-02.md` | V7 架构讨论底稿 | 已归档（核心框架已吸收，许可/图表/OLE/学生历史等已按多轮评审纠偏） |
 | `docs/archive/产品需求与方案共识-2026-12-01.md` | 需求与红线讨论共识 | 已归档（核心红线已并入 `docs/01`、`03`、`04`、`DECISIONS.md`） |
-| `docs/archive/v7_product_tech_blueprint_draft.md` | 产品交互与槽位草案 | 已归档（仅吸收产品抽象，否决 Python Embeddable 等乐观工程假设） |
+| `docs/archive/v7_product_tech_blueprint_draft.md` | 产品交互与槽位草案 | 已归档（吸收产品抽象；Python Embeddable可用于内嵌分发，不因该机制本身否决Python。是否引入独立薄工具由当前需求、依赖和实证决定，旧稿的便携/兼容乐观假设不视为验证） |
 | `docs/archive/全面深度审查评审.md` | 阶段性审查报告 | 已归档 |
 | `docs/archive/Teacher AI V6.0 深度工程评审.txt` | V6.0 工程评审输入 | 已归档 |
 | `docs/archive/deep-research-report.md` | 早期外部调研输入 | 已归档 |
+
+## 3. 旧文档维护边界
+- **保留归档**：上述6份草案保留原文与Git历史，不继续同步旧技术结论，不参与日常实施决策。需要核查原始推理或遗漏时按登记表定向读取，不全量加载。
+- **维护活跃文件**：README为导航，START_HERE为启动与授权入口；DECISIONS保留裁决沿革，现行需求/架构/规范由docs/01–09和contracts承接；任务机器真源为plan/tasks.json，人读清单与路线图同步维护。
+- **按职责更新资产**：profiles、templates、quality、workflows及6份Skill保留各自职责，不因版本较旧整批删除；有冲突时修正具体条目。Skill当前仍是初稿，示例与验证报告不能冒充实际产品能力。
+- **裁决与证据不覆写**：DECISIONS的D19中35项与旧纸型属于历史，现行以D20–D23及后续明确裁决为准；VALIDATION_REPORT记录的既往命令与范围不能被后来改动倒推为已验证。新证据追加范围与日期，不改写旧事实。
+- **归档排除的边界**：当前.antigravityignore含docs/archive/；.gitignore没有该条目，且归档文件仍受Git跟踪。Git忽略本来也不能保证已跟踪内容不被AI读取；宿主是否遵循索引排除须分别验证。其他宿主默认按本登记定向读取，不声称归档实现访问隔离。
+- **本轮无删除项**：未发现必须永久删除的唯一历史依据；不为减少文件数量丢掉原始讨论，也不新增一套重复规格。将来确证重复、无独立价值的文件才做可回滚清理。
