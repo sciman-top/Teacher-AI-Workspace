@@ -11,14 +11,14 @@
 | **ai-content-delivery-studio** | .NET 10 WPF + SQLite + SkiaSharp | 内容修订后使下游批准失效机制（`ScientificFigureWorkflow.cs`）；暂存后整体交付范式；确定性 SVG vs 光栅分流与六维科学图审查方法论 | 9.4 万行 WPF 应用与 14 个专题硬编码渲染器 | **纯机制与方法论借鉴**（0 代码吸收） |
 | **PhysicsVizLab** | React 19 + Three.js + Blender | 无 | 全部（不做科学边界元数据，不做可选资源包挂接） | **【已确认】保持完全独立**，成品按普通视频/链接由教师自行插入 |
 
-## 2. 历史讨论与评审草案登记（只读档案，非现行真源）
-以下文件保留在 `docs/` 中作为历史推导与证据档案，不再作为现行实施依据；所有已采纳结论均已收口至 `DECISIONS.md`、`docs/01`–`09` 与 `plan/`：
+## 2. 历史讨论与评审草案登记（已归档至 `docs/archive/`，非现行真源）
+以下文件已统一归档至 `docs/archive/` 作为只读历史推导与证据档案，不再作为现行实施依据，避免被并行 AI 误读污染上下文；所有已采纳结论均已收口至 `DECISIONS.md`、`docs/01`–`09` 与 `plan/`：
 
 | 文件 | 历史角色 | 现行状态 |
 |---|---|---|
-| `docs/AI提案-产品与技术方案-2026-12-02.md` | V7 架构讨论底稿 | 历史档案（核心框架已吸收，许可/图表/OLE/学生历史等已按多轮评审纠偏） |
-| `docs/产品需求与方案共识-2026-12-01.md` | 需求与红线讨论共识 | 历史档案（核心红线已并入 `docs/01`、`03`、`04`、`DECISIONS.md`） |
-| `docs/v7_product_tech_blueprint_draft.md` | 产品交互与槽位草案 | 历史档案（仅吸收产品抽象，否决 Python Embeddable 等乐观工程假设） |
-| `docs/全面深度审查评审.md` | 阶段性审查报告 | 历史档案 |
-| `docs/Teacher AI V6.0 深度工程评审.txt` | V6.0 工程评审输入 | 历史档案 |
-| `docs/deep-research-report.md` | 早期外部调研输入 | 历史档案 |
+| `docs/archive/AI提案-产品与技术方案-2026-12-02.md` | V7 架构讨论底稿 | 已归档（核心框架已吸收，许可/图表/OLE/学生历史等已按多轮评审纠偏） |
+| `docs/archive/产品需求与方案共识-2026-12-01.md` | 需求与红线讨论共识 | 已归档（核心红线已并入 `docs/01`、`03`、`04`、`DECISIONS.md`） |
+| `docs/archive/v7_product_tech_blueprint_draft.md` | 产品交互与槽位草案 | 已归档（仅吸收产品抽象，否决 Python Embeddable 等乐观工程假设） |
+| `docs/archive/全面深度审查评审.md` | 阶段性审查报告 | 已归档 |
+| `docs/archive/Teacher AI V6.0 深度工程评审.txt` | V6.0 工程评审输入 | 已归档 |
+| `docs/archive/deep-research-report.md` | 早期外部调研输入 | 已归档 |
