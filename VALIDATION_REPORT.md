@@ -1,14 +1,13 @@
-# V6.0 资料包自检报告（2026-11-29）
+# V7.0 基线自检报告（2026-12-02）
 
-## 已实际完成
-- 重新读取上传的三份PDF文本（页数14、20、67），检查V4.0 ZIP目录、产品及交互设计文档，综合多轮用户讨论修订基线。未取得独立V4.1/V5 ZIP。
-- 对关键现有项目和Skills重新查询公开文档；见 docs/07_ECOSYSTEM.md。不是实际安装或全量许可证审查。
-- `python tools/check_plan.py` 成功：42项任务，依赖DAG无环、ID/独立输出目录一致，6项初始候选就绪；条件性开发不自动激活，研究终态不等于成功或授权。
-- `python -m unittest discover -s tests -v`：17/17通过（当前Linux容器Python 3.13）。覆盖依赖循环、重复ID、未知依赖、写范围、技能元数据，以及裁切交接的范围、坐标类型、源hash、确认图hash、未确认项、路径越界等。首次测试发现脚本字符串转义错误，已修正并重新运行全部测试通过。
-- 交接测试使用合成字节，不验证真正PDF/PNG格式、页数、图像语义、坐标变换、权限隔离或生产裁切。自检不是安全沙箱，也不保证Windows兼容性。
+## 已实际完成（仅限文档、契约、计划 DAG 与校验脚本，未进入业务编码）
+- 完成 V7.0 设计基线全仓收口（`DECISIONS.md` D01–D19、`AGENTS.md`、`START_HERE.md`、`README.md`、`docs/01`–`09`、`contracts/README.md`、`workflows/RECIPES.md`、`templates/layouts.md`、`plan/`），并将 6 份历史讨论与评审草案登记为只读档案。
+- `python tools/check_plan.py` 通过：**35 项任务（Wave 0–7）**，依赖 DAG 无环、无 Wave 逆序、无并行 `code_scope` 重叠，`required` 前置被 `blocked` 时自动阻断下游；初始就绪为 Wave 0 项（`M0-01/02/04/05/06`，仅作协调参考，不构成授权）。
+- `python -m unittest discover -s tests -v` 通过：**21/21 OK**（本机 Windows，Python 3.11.9），覆盖依赖循环、重复 ID、未知依赖、写集、`lane/resource` 枚举、Wave 顺序、并行 `code_scope` 冲突、`blocked` 阻断、Skill 元数据与交接格式校验。
+- 已完成本地 Git 初始化与三次清晰快照提交（V6.0 原始基线 `b0d7472` → V7.0 初版收口 `82bc33d` → 本次全仓对齐与并行加固提交），可随时回滚。
 
-## 未完成与准入边界
-- 未在用户Windows电脑安装或运行Agent、TeacherDB、ZhiTi、ExamSplit、PPT Master等；未实测Office/WPS、COM、真实教学试卷、网络隔离及跨宿主技能发现。
-- 未完成切题GUI、实际题库、专业API、原生Word/PPT模板或学生数据工具。当前有版式规格、6份原创项目级Skill初稿、8个工作流配方、任务卡、样例与两个小型校验脚本；它们是研发起点，不是生产软件。
-- 未提供真实黄金样本、Token/费用实测、工期承诺或自动化率。全部主备及准入仍待真实样本和教师确认；不要把计划中的验收标准解读为已通过结果。
-- V6.0主动取消统一运行时、全功能GUI、通用排版/QA/切题引擎；只在需求与实验支持时限域开发。阶段与优先级可以按真实结果调整。
+## 明确未完成与准入边界（请勿误读为已生产可用）
+- **0 行业务代码**：尚未启动 `M1-00` 工程脚手架与任何 M1–M4 业务模块编码。
+- **0 项 M0 实证已验收**：尚未获准正式执行 `M0-01`–`M0-07`（正文 MathType OLE 转原生 OMML 路线、Office COM 已开窗口防误杀、轻量公式链 `temml`+`mathml2omml` 竞测、文字 PDF `pdfjs-dist` 精度均待实测）。
+- **合成字节测试边界**：`tests/test_bootstrap.py` 中的 `HandoffTest` 仍使用合成字节，不验证真实 PDF/PNG、公式语义、MS Office 渲染或安全隔离。
+- **未执行外发与实机验收**：尚未在干净非开发者办公机验证安装器、升级迁移、学生历史私密目录云同步核查及同行独立试用。
