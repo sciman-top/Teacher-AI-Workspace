@@ -1,31 +1,27 @@
-# 07 生态复核与候选短名单
+# 07 生态复核与技术组件准入清单（V7.0 基线）
 
-核查日期 2026-11-29。公开文档核实 ≠ 安装实测 ≠ 生产准入。以下只选择关键候选，不搬运第三方代码，不自动安装。实际任务记录具体commit/release、许可证及子目录/依赖许可、工具调用权限、联网/遥测行为、更新风险、真实输入输出。任何候选不合格可直接淘汰。
+核查日期：2026-12-02。原则：**公开文档核实 ≠ 安装实测 ≠ 生产准入**；不搬运未核实许可的第三方代码；所有外部组件均须记录版本、许可证、传递依赖与 Windows 实测表现。
 
-| 候选及来源 | 复用方向 | 边界/首测 |
-|---|---|---|
-| [TeacherDB](https://github.com/robbinpanda/TeacherDB) | 题库、识题、原卷审核、组卷 | 在线新功能不等同本地版；外部Agent导入、素材导出、授权及费用实测 |
-| [ZhiTi](https://github.com/oostart/ZhiTi) | 框选、跨页、Word/PPT/原图ZIP | 人工修正与外部候选框交接；API依赖实测 |
-| [ExamSplit AI](https://github.com/yizhaofeng1/pdf_processor) | PDF切题、跨页、几何裁剪 | PyMuPDF等依赖许可；扫描物理题效果未知 |
-| [AI Math Question Bank](https://github.com/zyh364267040/ai-math-question-bank) | 异常审核、保守降级参考 | 前轮调查候选；复查当前版本，勿照搬治理架构 |
-| [PPT Master](https://github.com/hugohe3/ppt-master) / [Visual Review](https://github.com/hugohe3/ppt-master/blob/main/skills/ppt-master/workflows/stages/visual-review.md) | 新PPT、模板、有限视觉审核 | 视觉流程针对生成SVG；原生PPTX保真另测，提示词预算非强制门禁 |
-| [archibate visual-qa](https://github.com/archibate/agent-skills/tree/master/skills/visual-qa) | 实际渲染、局部证据、视觉审查 | 不替代功能/协议/性能测试 |
-| [Anthropic Skills](https://github.com/anthropics/skills) | docx/pptx/pdf/xlsx；Skill Creator | 核对具体子目录及许可；Office预览渲染器差异；不全量装 |
-| [Skill Creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) | 有针对性地改进Skill | 按需小回归，非日常必经流程 |
-| [OpenAI Skill evals](https://developers.openai.com/blog/eval-skills) | 对比有/无Skill及真实成果 | 仅方法参考，不建评测平台 |
-| [Codex 项目Skill](https://developers.openai.com/api/reference/cli) / [Antigravity Skills](https://antigravity.google/docs/skills) | 项目级技能源 | 实测宿主版本及项目隔离；不默认全局安装 |
-| [PDF.js](https://github.com/mozilla/pdf.js) | PDF渲染、坐标基础 | 必须实测旋转/CropBox/缩放和高清导出 |
-| [Open XML SDK](https://learn.microsoft.com/en-us/office/open-xml/word/how-to-validate-a-word-processing-document) | Office结构验证 | 不证明布局、科学性、实际放映 |
-| [python-pptx](https://python-pptx.readthedocs.io/en/latest/) / [python-docx](https://github.com/python-openxml/python-docx) / [docxtpl](https://docxtpl.readthedocs.io/) | 限域原生编辑、模板填充 | 不保证任意动画、浮动图/OLE保真 |
-| [SQLite FTS5](https://www.sqlite.org/fts5.html) | 小型全文索引 | 中文两字词、分词及trigram需实测；无必要不建索引 |
-| [Playwright](https://playwright.dev/python/docs/screenshots) | HTML实际运行、交互截图 | 功能断言与视觉检查分离；真实触屏另测 |
-| [ShareX](https://github.com/ShareX/ShareX) / [PDF Arranger](https://github.com/pdfarranger/pdfarranger) | 零星补图、裁切 | 禁用自动上传；非完整审校流程 |
-| [Label Studio](https://github.com/HumanSignal/label-studio) / [CVAT](https://github.com/cvat-ai/cvat) | 预标注人工修正设计参考 | 部署可能过重；不引入完整标注系统 |
-| [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) / [MinerU](https://github.com/opendatalab/MinerU) / [Docling](https://github.com/docling-project/docling) | 扫描及文档解析 | 以前轮候选为主；只在性能/许可/保真验证后采用 |
-| [腾讯切题](https://cloud.tencent.com/document/product/866/115930) / [阿里教育切题](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-cutquestions) | 专用API对照 | 默认关闭；价格、地区、数据授权、额度另核实 |
-| [OR-Tools](https://developers.google.com/optimization) | 极复杂硬约束可行组合 | AI仍决定教学价值；不提前集成 |
-| [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) / [OpenRefine](https://github.com/OpenRefine/OpenRefine) | 本地匹配及清洗 | 模糊姓名仅候选，不自动写成绩 |
-| [LosslessCut](https://github.com/mifi/lossless-cut) / [FFmpeg](https://ffmpeg.org/) | 媒体 | 授权素材、避免重复造轮子 |
-| [Agent Skills spec](https://agentskills.io/specification) | SKILL.md开放格式 | 宿主能力差异仍需实测 |
+## 1. V7.0 试行主栈与核心候选
 
-**本轮重新核查重点**：TeacherDB、ZhiTi、ExamSplit、PPT Master Visual Review、archibate visual-qa、Anthropic Skills/Skill Creator、Codex/Antigravity项目级、PDF.js、Open XML SDK、python-pptx、SQLite FTS5、Playwright。其余为前轮候选或官方入口，未逐个重新安装/许可审计；证据需在任务中补齐。WorkBuddy专项报告提供公开能力证据，但未证明内置精确切题引擎或调用腾讯专用API。只走公开受支持路径。
+| 组件 / 项目 | 角色与复用方向 | 已核查许可证 | 边界与实测要求 |
+|---|---|---|---|
+| **Node.js 24 ESM + TypeScript** | 统一内核、CLI 与本地最小 HTTP 服务 | MIT | 路线 A 试行主栈，最大化复用 `classroom-answer-toolkit` 已验证组件 |
+| **`node:sqlite`**（备选 `better-sqlite3`） | 阶段 2 单文件 SQLite 题库与在线备份 | 随 Node（MIT）/ SQLite 公有领域 | Node 24.15+ 进入 RC；优先零原生编译链的 `node:sqlite`，并验证中文单字/两字词连续匹配与在线备份恢复 |
+| **Pandoc 3** | 现行 LaTeX → Word/PPT 原生 OMML 转换主链 | **GPL-2.0-or-later**（已核查 `COPYRIGHT.txt`） | 独立二进制进程调用，约 220 MB；随包分发须附完整许可与源码获取声明；官方说明不保证复杂 DOCX 往返无损 |
+| **`temml` + `mathml2omml`**（条件候选） | 轻量 JS LaTeX → MathML → OMML 备选链 | `temml`: **MIT**；`mathml2omml`: **LGPL-3.0-or-later**（导出函数名 `mml2omml`） | **不可宣称为纯 MIT 方案**；仅作 `M0-05` 条件竞测，须同时验证 Word 与 PowerPoint `<a14:m><m:oMath>` 及 LGPL 分发义务；与 OLE 提取试验独立 |
+| **`fflate`** | 轻量 ZIP / OOXML 读写与拼装 | MIT | 随 `classroom-answer-toolkit` 导出器复用；配合 ZIP 压缩比/路径穿越/XML 实体防护 |
+| **`pdfjs-dist`** | 文字型 PDF 渲染、文本与坐标提取 | Apache-2.0 | `M0-06` 实测双栏物理卷边界；不足时允许独立窄 Python 工具补位 |
+| **`exceljs`** | `.xlsx` 成绩表与题库台账数据读写 | MIT | 建模图片 `drawing`（`oneCellAnchor`/`twoCellAnchor`），**不支持新建原生 Chart 且不可默认读写模板保留原生图表**；原生图表在 `M3-02` 单独实证 |
+| **PowerShell 7 (`pwsh`)** | Windows MS Office COM 交互桌面桥接 | MIT | 仅限交互桌面会话、单机串行、禁用宏、会话所有权防误杀；Word/PPT/Excel 分别实测 |
+| **Open XML SDK / `FormulaOfficeMathValidator`** | PPTX（可扩展 DOCX）OOXML 与公式结构校验 | MIT（SDK）/ 自有仓 | 来自 `physics-ppt-toolkit`，作为开发/回归可选 CLI 门禁，不强迫同事安装包携带 .NET SDK |
+| **Inno Setup 6** | 免管理员用户态 Windows 安装器（`%LOCALAPPDATA%`） | Inno Setup License | 复用 `classroom-answer-toolkit` 脚本骨架，程序与用户数据彻底分离 |
+| **图片轻处理（`M1-10` 选型）** | 手绘答案仅裁白边与等比缩放 | 待定（优先 MIT/Apache-2.0） | 优先评估纯 JS/WASM 方案，避免为简单裁边引入 `sharp`/`@napi-rs/canvas` 原生 `.node` 与 VC++ 运行库分发风险 |
+| **SQLite FTS5** | 题库文本召回辅助 | 公有领域 | 结构化过滤为主；二字切片须防跨位假阳性且补齐单字词（如“力”）降级校验 |
+| **OR-Tools CP-SAT**（条件备选） | 仅当真实组卷出现复杂多重硬约束冲突时引入 | Apache-2.0 | 首期不提前集成；AI 与教师仍决定教学价值 |
+
+## 2. 已归档 / 降为参考的早期 V6.0 候选（不再作为首期必测矩阵）
+- **切题与题库软件（`TeacherDB`、`ZhiTi`、`ExamSplit AI`、`AI Math Question Bank`）**：已不作为首期强制竞测任务；其中 `ExamSplit` / `PyMuPDF` 含 AGPL 许可风险，严禁引入。
+- **Python Office 栈（`python-docx`、`python-pptx`、`docxtpl`）**：因主栈暂试行 Node 24 以复用 `classroom-answer-toolkit`，退为复核点备选（仅在 PDF 提取或 Excel 原生图表等独立窄边界实测确有优势时按独立工具评估）。
+- **重型 OCR 与视觉平台（`PaddleOCR`、`MinerU`、`Docling`、`archibate visual-qa`、`PPT Master`）**：首期不主攻扫描拍照卷、不建通用视觉 QA 平台；`Anthropic Skills` 严禁复制其专有代码，仅可作开放格式参考。
+- **音视频与通用桌面工具（`FFmpeg`、`LosslessCut`、`Playwright`、`ShareX`）**：超出首期组卷/答案/成绩核心闭环，按需由教师自行使用，不纳入核心依赖。

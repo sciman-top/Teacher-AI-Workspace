@@ -15,18 +15,21 @@
 7. **诚实交付状态**：正式成果必须达标，局部不满足则明确标为草稿/缺项，不静默标合格。
 
 ## 文档导航（单一真源）
-- `AGENTS.md`：项目级最高执行规则。
-- `DECISIONS.md`：关键裁决记录（D01–D18）与历史草案登记。
+- `AGENTS.md`：项目级最高执行规则（项目契约 2.0）。
+- `START_HERE.md`：协调者与并行 Agent 执行启动指南。
+- `DECISIONS.md`：关键裁决记录（D01–D19）与历史草案登记。
+- `contracts/README.md`：双轨 IR、三层版本状态、学生历史与资产包兼容契约。
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
 - `docs/03_QUESTION_WORKFLOW.md`：提取配对、分级图文候选、三层科学选题、答案精简与题库设计。
-- `docs/04_PRODUCTION.md`：Word/PDF/PPTX 排版交付、四档自适应讲评课件、手绘回填与成绩分析。
+- `docs/04_PRODUCTION.md`：Word/PDF/PPTX 排版交付（含 A4/A3 双栏与 `--only` 错题讲评）、手绘底图与回填、学生历史成绩分析。
 - `docs/05_QUALITY_HUMAN.md`：轻量验收、异常人机协作与能力准入。
 - `docs/06_EVOLUTION.md`：资产演进与零强制复盘原则。
-- `docs/07_ECOSYSTEM.md`：外部开源生态与工具候选边界。
+- `docs/07_ECOSYSTEM.md`：外部开源生态与 V7.0 技术组件准入清单。
 - `docs/08_SECURITY_DEPLOY.md`：数据域隔离、Office COM 护栏、打包分发与备份恢复。
 - `docs/09_MIGRATION.md`：四个同级仓库吸收矩阵（PhysicsVizLab 独立）与历史草案登记。
-- `plan/ROADMAP.md`、`plan/TASKS.md`、`plan/tasks.json`：分阶段路线图与可执行任务 DAG。
+- `workflows/RECIPES.md`：5 个核心业务工作流配方。
+- `plan/ROADMAP.md`、`plan/EXPERIMENTS.md`、`plan/PARALLEL.md`、`plan/TASKS.md`、`plan/tasks.json`：分阶段路线图、实证协议与 35 项并行任务 DAG。
 
 ## 自检命令
 ```bash

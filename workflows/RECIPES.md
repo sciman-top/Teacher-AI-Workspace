@@ -1,21 +1,16 @@
-# 高频组合工作流（可直接交给Agent，不是运行时）
+# 高频核心业务工作流配方（V7.0 基线，不是运行时）
 
-所有配方先检查许可与任务范围，原件不改，调用当前已准入工具；没有准入记录则说明是探索性任务。只有证据不足或高风险才请求人工；用户可查看全部。交付后按 learn-and-improve 判断是否值得沉淀，不强制新增规则。
+所有配方共用唯一内核与校验器；先核对来源权限、原件只读另存、正文公式原生达标，交付完即结束（零强制复盘）。旧课件保真局改由 `physics-ppt-toolkit` 独立承担，物理交互动画由 `PhysicsVizLab` 独立承担。
 
-| 配方 | 入口示例 | 顺序/技能 | 交付及保底 |
+| 配方 | 适用场景与入口示例 | 协同顺序 / Skill 与内核命令 | 默认产出与保底策略 |
 |---|---|---|---|
-| R01 试卷→讲评 | 从这份公开物理试卷抽3、5、8题，生成讲评课件 | teacher-question-processing→原生抽取/现成裁切→异常补图→teacher-document-production→teacher-quality-review | 原题、图源、PPTX，必要时原貌图；答案科学性待核实则标注 |
-| R02 题库组卷 | 欧姆定律基础巩固，6道选择、2道计算，按我的规范 | teacher-exam-assembly→索引候选→AI精选排序→程序校验→teacher-document-production | 组卷清单、学生卷/答案；候选不足先扩大搜索再询问 |
-| R03 旧课件局改 | 只统一第3–6页的标题字体，不动动画 | teacher-document-production→白名单→原生编辑→teacher-quality-review | 副本、真实放映及未改部分检查；不支持则交原生Office |
-| R04 教学资料检索 | 找我以前讲变阻器的材料，设计复习课 | teacher-resource-workflow→文件索引→AI评价→教学设计→引用核实 | 教案、来源清单；不建全量向量库 |
-| R05 动画制作 | 参考原有HTML修改滑片触屏交互 | teacher-resource-workflow→AI局部编码→浏览器状态/交互测试→teacher-quality-review | 可运行HTML、测试结果；科学不确定转教师 |
-| R06 成绩统计 | 整理成绩表中的缺考和重名 | 独立离线程序/Excel+个人统计规范；本地异常表；禁止联网Agent读取原表 | 本地Excel及统计；未经匿名化授权不交给AI |
-| R07 Word清洗 | 将原卷无关重复页脚清理后抽题 | teacher-question-processing→原件渲染/预检→工作副本→原生抽取→teacher-document-production | 原件hash、修改说明、排版成果；版权及来源水印默认保留 |
-| R08 教研 | 综合获准教材/课标和已有教案做问题链 | teacher-resource-workflow→Agent/NotebookLM→来源定位→AI综合→模板 | 可核实引用及教学建议；重要结论不猜测 |
+| **R01 学科网已选解析卷直入后半链（首期捷径）** | 教师已在学科网挑好一份解析版 `.docx`，只需精简答案并一键出齐打印与投影材料 | `teacher-question-processing`（`scan/extract`）→ `teacher-exam-assembly`（`answers prepare/apply` 四层校验）→ `teacher-document-production`（`render`）→ `teacher-quality-review` | 默认四件套：学生卷（DOCX+PDF）、精简版答案（DOCX+PDF）、原解析版答案（DOCX+PDF）、讲评课件（PPTX）；无法转原生 OMML 的局部标明缺项走草稿 |
+| **R02 文件夹多卷精选组卷** | 放入 2–8 份空白版/解析版试卷，按本章教学目标与时长组一套 20 题单元练习 | `teacher-question-processing`（预检/配对/相似题聚类）→ `teacher-exam-assembly`（分级图文候选 → 三层科学选题 → 单题秒换 → 答案精简）→ `teacher-document-production`（默认四件套，可选 `--only` 错题子集 PPT）→ 可选沉淀入库 | 组卷细目表 + 默认四件套；支持本地 Agent 直连、单页预览剪贴板接力或无 AI 规则兜底 |
+| **R03 长期题库智能组卷（阶段 2）** | 从本地 SQLite 题库按章节、已学进度、冷却期与本班薄弱点组单元测/复习卷 | `teacher-exam-assembly`（`bank` 检索 + `candidates/check` 三层选题 + 单题秒换）→ `teacher-document-production` → `teacher-quality-review` | 默认四件套 + 更新使用记录（区分选择/导出/实际考过）；候选不足时扩大搜索并显式披露短缺原因 |
+| **R04 作图题手绘回填与局部重渲染** | 为组卷中的受力/光路/电路作图题补入手绘答案图，或教师手工修改某题精简答案后更新成品 | 自动导出 `work/drawing-templates/` 空白底图 → 教师在对话粘贴或放入任务目录并指明题号小问 → 写入 `teacher_override`（绑定来源版本）→ 局部重跑 `render` 与暂存区校验发布 | 同步更新答案 DOCX/PDF 与讲评 PPTX，不重跑提取/选题、不覆盖其他题人工修改 |
+| **R05 学生历史成绩分析与可选汇总联动（阶段 3）** | 导入学校 `.xlsx` 成绩单，追踪学生个体进退步并定位高失分小题 | 独立本地私密目录运行 `scores`（避开云同步与联网 Agent）→ 核对缺考/未录入/0 分与重名 → 导出总览/个体趋势/小题得分率报表 → **可选**仅将逐题班级汇总得分率送入选题或 `--only` 讲评 PPT | 本地分析报表（原表不动）；学生明细绝不出私密目录、不进分享包 |
 
-## 异常接续最小示例
-Agent：已提取3、5、8题；Q08-FIG01与图甲归属不确定。请在原卷第3页框选，保存 Q08-FIG01.png，或在现有工具中确认并导出。已正确的3、5题保持不变。
-
-教师：第8题已经补图，继续。
-
-Agent：读取对应文件及来源清单，确认修正项，等比替换预留位置，局部渲染与复查，不重新生成全部。若找不到文件，明确请求位置，不猜补。交付后按真实问题决定是否补充检查项。
+## 异常接续与局部修改示例
+- **Agent**：已完成提取与预检；第 8 题含未成功转换的正文 MathType OLE，第 12 题为作图题已导出空白底图 `work/drawing-templates/Q12-作图底图.png`。其余 18 题均通过原生公式与多图归属校验。请确认第 8 题处理方式并补入第 12 题手绘答图。
+- **教师**：第 8 题按我给的 LaTeX 修正，第 12 题手绘图已放入目录，顺便把第 7 题换一题。
+- **Agent**：将第 8 题与第 12 题写入 `teacher_override`（绑定当前题干版本），仅对换入的第 7 题重跑硬约束与整卷泄露复核，局部重新渲染并在暂存区校验通过后整体发布至 `01_交付物/`，其余已确认题目保持不动。
