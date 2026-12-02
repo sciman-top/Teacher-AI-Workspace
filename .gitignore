@@ -7,6 +7,10 @@ private-data/
 .txn/
 .tmp*/
 .local/
+.snapshot-cache/
+.playwright-mcp/
+.dotnet-home/
+_external/
 node_modules/
 dist/
 dist-offline/

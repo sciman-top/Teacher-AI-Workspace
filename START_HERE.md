@@ -12,8 +12,8 @@
 ## 第一批候选任务（须符合当前授权，禁止自动启动实验）
 - `M0-01`（Lane D / `windows`）：真实环境与宿主 `.agents/skills/` 发现盘点
 - `M0-02`（Lane A / `none`）：`2026广州中考` 双版 DOCX 只读结构解剖（与新样本追加）
-- `M0-03`（Lane A / `office`，依赖 `M0-02`）：正文 MathType OLE 转原生 OMML 路线实测
-- `M0-04`（Lane C / `office`，与 `M0-03` 严格单机串行）：MS Office COM 防误杀与已开窗口并发护栏实测
+- `M0-03`（Lane A / `office`，依赖 `M0-02` 与 `M0-04`）：正文 MathType OLE 转原生 OMML 路线实测
+- `M0-04`（Lane C / `office`，须先于 `M0-03` 验证防误杀）：MS Office COM 防误杀与已开窗口并发护栏实测
 - `M0-05`（Lane A / `office`，conditional）：轻量公式链条件竞测（`temml` [MIT] + `mathml2omml` [LGPL-3.0-or-later] vs Pandoc 3，含 PPTX `a14:m`）
 - `M0-06`（Lane A / `none`，conditional）：文字型 PDF 提取与坐标还原基线测试（`pdfjs-dist`）
 - 全部必选 M0 完成后进入 `M0-07`（M0 实证汇总与技术路线冻结闸门），获教师编码授权后先执行 `M1-00`（TS/Node 24 工程脚手架），再展开 Wave 2 并行开发。
@@ -21,7 +21,7 @@
 执行 `python tools/check_plan.py` 校验计划 DAG 与并行写集；执行 `python tools/check_plan.py --status <本地状态文件.json>` 查看当前依赖已满足的任务（仅作协调参考，不构成执行授权）。
 
 ## 当前授权与停止点（单一真源，2026-12-02）
-- **已授权范围**：规划文档、`plan/tasks.json`、根配置与既有基线工具/测试（`tools/`、`tests/`）的审查修复与基线自检（沿革见 `DECISIONS.md` D20–D27）。
+- **已授权范围**：规划文档、`plan/tasks.json`、根配置与既有基线工具/测试（`tools/`、`tests/`）的审查修复与基线自检（沿革见 `DECISIONS.md` D20–D28）。
 - **明确未授权**：37 项产品任务（全部保持 `pending`）、Wave 0 实证、Office COM 真机实验、业务工程编码及自动 `git commit` 均**尚未授权**；任务就绪仅作协调参考，不构成执行授权。后续实验可按明确输入、输出、允许的 Office 操作和恢复边界成组授权，无需机械逐项重复询问。
 - **使用前注意**：现有 6 份 Skill 仍为初稿，`M1-13` 完成前不视为已可用产品入口；旧 CLI 示例属于目标接口。派发前须核对任务卡的 `owned_paths`、`test_scope`、`integration_requests`、`launch_gate` 与 `stop_condition`（`check_plan.py` 已补强 `owned_paths`/`test_scope`/`.gitignore`/条件链校验，但不代表实际运行时锁或授权）。
 

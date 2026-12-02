@@ -17,7 +17,7 @@
 ## 文档导航（单一真源）
 - `AGENTS.md`：项目级最高执行规则（项目契约 2.0）。
 - `START_HERE.md`：协调者与并行 Agent 执行启动指南。
-- `DECISIONS.md`：关键裁决记录（D01–D27）与历史草案登记。
+- `DECISIONS.md`：关键裁决记录（D01–D28）与历史草案登记。
 - `contracts/README.md`：双轨 IR、三层版本状态、学生历史与资产包兼容契约。
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。

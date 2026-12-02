@@ -58,9 +58,17 @@ class PlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan(self.tasks)
 
-    def test_windows_drive_and_wildcard_paths_rejected(self):
+    def test_owned_paths_dir_without_trailing_slash_overlap(self):
         by = {t['id']: t for t in self.tasks}
-        for bad in ('C:/src/state/', 'src/state/*', 'src\\state\\'):
+        by['M1-02']['owned_paths'].append('src/ir')
+        with self.assertRaises(ValueError):
+            plan(self.tasks)
+
+    def test_windows_drive_and_wildcard_paths_rejected(self):
+        for bad in (
+            'C:/src/state/', 'src/state/*', 'src\\state\\',
+            ' src/state/', 'src/state/ ', './src/state/', 'src//state/', 'src/state[0]/',
+        ):
             with self.subTest(bad=bad):
                 tasks_copy = copy.deepcopy(self.tasks)
                 t = next(x for x in tasks_copy if x['id'] == 'M1-02')
@@ -69,11 +77,14 @@ class PlanTest(unittest.TestCase):
                     plan(tasks_copy)
 
     def test_ignored_dir_scope_rejected(self):
-        by = {t['id']: t for t in self.tasks}
-        by['M4-01']['code_scope'] = 'dist/asset-pack/'
-        by['M4-01']['owned_paths'] = ['runs/research/M4-01/', 'dist/asset-pack/']
-        with self.assertRaises(ValueError):
-            plan(self.tasks)
+        for bad_scope in ('dist/asset-pack/', '.tmp-cache/'):
+            with self.subTest(bad_scope=bad_scope):
+                tasks_copy = copy.deepcopy(self.tasks)
+                by = {t['id']: t for t in tasks_copy}
+                by['M4-01']['code_scope'] = bad_scope
+                by['M4-01']['owned_paths'] = ['runs/research/M4-01/', bad_scope]
+                with self.assertRaises(ValueError):
+                    plan(tasks_copy)
 
     def test_bad_lane_or_resource(self):
         self.tasks[0]['lane'] = 'Z'
@@ -81,10 +92,34 @@ class PlanTest(unittest.TestCase):
             plan(self.tasks)
 
     def test_blocked_required_dep_blocks_downstream(self):
-        out = [t['id'] for t in ready(self.tasks, {'M0-02': 'blocked'})]
+        out = [t['id'] for t in ready(self.tasks, {'M0-02': 'blocked', 'M0-04': 'done'})]
         self.assertNotIn('M0-03', out)
-        out_done = [t['id'] for t in ready(self.tasks, {'M0-02': 'done'})]
+        out_half = [t['id'] for t in ready(self.tasks, {'M0-02': 'done'})]
+        self.assertNotIn('M0-03', out_half)
+        out_done = [t['id'] for t in ready(self.tasks, {'M0-02': 'done', 'M0-04': 'done'})]
         self.assertIn('M0-03', out_done)
+
+    def test_conditional_gate_on_required_downstream(self):
+        base_m0 = {'M0-01': 'done', 'M0-02': 'done', 'M0-03': 'done', 'M0-04': 'done'}
+        for blocking in ('pending', 'running', 'blocked'):
+            with self.subTest(m0_05=blocking):
+                st = dict(base_m0, **{'M0-05': blocking, 'M0-06': 'skipped'})
+                self.assertNotIn('M0-07', [t['id'] for t in ready(self.tasks, st)])
+        for passing in ('done', 'skipped', 'deferred'):
+            with self.subTest(m0_05=passing):
+                st = dict(base_m0, **{'M0-05': passing, 'M0-06': 'skipped'})
+                self.assertIn('M0-07', [t['id'] for t in ready(self.tasks, st)])
+
+        base_m1 = {t['id']: 'done' for t in self.tasks if t['wave'] < 4 and t['id'] != 'M1-06c'}
+        base_m1.update({'M1-12': 'done', 'M1-13': 'done'})
+        for blocking in ('pending', 'running', 'blocked'):
+            with self.subTest(m1_06c=blocking):
+                st = dict(base_m1, **{'M1-06c': blocking})
+                self.assertNotIn('M1-14', [t['id'] for t in ready(self.tasks, st)])
+        for passing in ('done', 'skipped', 'deferred'):
+            with self.subTest(m1_06c=passing):
+                st = dict(base_m1, **{'M1-06c': passing})
+                self.assertIn('M1-14', [t['id'] for t in ready(self.tasks, st)])
 
     def test_conditional_chain_requires_done_prereq(self):
         base = {t['id']: 'done' for t in self.tasks if t['wave'] < 3}
@@ -101,13 +136,25 @@ class PlanTest(unittest.TestCase):
         out_done = [t['id'] for t in ready(self.tasks, st_done)]
         self.assertIn('M1-06c', out_done)
 
+    def test_tools_use_future_annotations_for_py39_compat(self):
+        for rel in ('tools/check_plan.py', 'tools/check_handoff.py'):
+            with self.subTest(file=rel):
+                src = (ROOT / rel).read_text(encoding='utf-8')
+                self.assertIn('from __future__ import annotations', src)
+
     def test_tasks_md_synced_with_tasks_json(self):
         by = {t['id']: t for t in self.tasks}
         md_rows = {}
+        current_wave = None
         for line in (ROOT / 'plan/TASKS.md').read_text(encoding='utf-8').splitlines():
+            wm = re.match(r'^## Wave (\d+)\s*$', line)
+            if wm:
+                current_wave = int(wm.group(1))
+                continue
             if line.startswith('| M'):
                 tid, lane, title, deps, res, act, cs = [c.strip() for c in line.strip('|').split('|')]
                 md_rows[tid] = {
+                    'wave': current_wave,
                     'lane': lane,
                     'title': title,
                     'depends_on': [] if deps == '—' else [x.strip() for x in deps.split(',')],
@@ -118,7 +165,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(set(md_rows), set(by))
         for tid, row in md_rows.items():
             t = by[tid]
-            for k in ('lane', 'title', 'resource', 'activation', 'code_scope'):
+            for k in ('wave', 'lane', 'title', 'resource', 'activation', 'code_scope'):
                 self.assertEqual(row[k], t[k], f'{tid}.{k} mismatch')
             self.assertEqual(set(row['depends_on']), set(t['depends_on']), f'{tid}.depends_on mismatch')
 
@@ -201,13 +248,30 @@ class HandoffTest(unittest.TestCase):
             handoff(self.data, self.root)
 
     def test_candidate_with_unsafe_file_or_bad_hash_rejected(self):
-        self.data['items'][0]['file'] = '../escape.png'
+        (self.root / 'subdir').mkdir()
+        for bad_file in ('../escape.png', '.', 'subdir/', 'subdir', ' fig.png', './fig.png'):
+            with self.subTest(bad_file=bad_file):
+                data = copy.deepcopy(self.data)
+                data['items'][0]['file'] = bad_file
+                with self.assertRaises(ValueError):
+                    handoff(data, self.root)
+
+        data = copy.deepcopy(self.data)
+        data['items'][0]['file'] = None
+        data['items'][0]['sha256'] = 'a' * 64
         with self.assertRaises(ValueError):
-            handoff(self.data, self.root)
-        self.data['items'][0]['file'] = None
-        self.data['items'][0]['sha256'] = 'not-a-sha256'
+            handoff(data, self.root)
+
+        cand = self.root / 'cand.png'
+        cand.write_bytes(b'synthetic candidate')
+        data = copy.deepcopy(self.data)
+        data['items'][0]['file'] = 'cand.png'
+        data['items'][0]['sha256'] = 'a' * 64
         with self.assertRaises(ValueError):
-            handoff(self.data, self.root)
+            handoff(data, self.root)
+
+        data['items'][0]['sha256'] = file_hash(cand)
+        self.assertEqual(handoff(data, self.root), ['Q06-FIG01', 'Q08-FIG01'])
 
     def test_cli_handles_bom_manifest(self):
         manifest = self.root / 'handoff.json'

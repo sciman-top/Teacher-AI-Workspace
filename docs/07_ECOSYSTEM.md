@@ -6,10 +6,10 @@
 
 | 组件 / 项目 | 角色与复用方向 | 已核查许可证 | 边界与实测要求 |
 |---|---|---|---|
-| **Node.js 24 ESM + TypeScript** | 统一内核、CLI 与本地最小 HTTP 服务 | MIT | 路线 A 试行主栈，最大化复用 `classroom-answer-toolkit` 已验证组件 |
+| **Node.js 24 ESM + TypeScript** | 统一内核、CLI 与本地最小 HTTP 服务 | MIT | 路线 A 试行主栈，最大化复用 `classroom-answer-toolkit` 已验证组件；原生 TS type-stripping 不做类型检查且不支持 `enum`/namespace/`tsconfig` `paths` 别名，须在 `M1-00` 启用 `erasableSyntaxOnly` 并配 `tsc --noEmit` 门禁 |
 | **`node:sqlite`**（备选 `better-sqlite3`） | 阶段 2 单文件 SQLite 题库与在线备份 | 随 Node（MIT）/ SQLite 公有领域 | Node 24.15+ 为 Stability 1.2 RC，内置异步 `sqlite.backup()` 且 v24.14+ 默认启用 `defensive`；注意 `DatabaseSync` 查询同步阻塞事件循环（与本地 HTTP 共享进程须避长查询）、`0/1` 布尔语义与安全整数边界 |
-| **Pandoc 3** | 现行 LaTeX → Word/PPT 原生 OMML 转换主链 | **GPL-2.0-or-later**（已核查 `COPYRIGHT.txt`） | 独立二进制进程调用，约 220 MB；调用外部输入默认启用 `--sandbox` 与超时；随包分发须附完整许可与源码获取声明；官方说明不保证复杂 DOCX 往返无损 |
-| **`temml` + `mathml2omml`**（条件候选） | 轻量 JS LaTeX → MathML → OMML 备选链 | `temml`: **MIT**；`mathml2omml`: **LGPL-3.0-or-later**（导出函数名 `mml2omml`） | **不可宣称为纯 MIT 方案**；仅作 `M0-05` 条件竞测，须同时验证 Word 与 PowerPoint `mc:AlternateContent` + `<a14:m><m:oMath>` 及 LGPL 分发义务；与 OLE 提取试验独立 |
+| **Pandoc 3** | 现行 LaTeX → Word/PPT 原生 OMML 转换主链 | **GPL-2.0-or-later**（已核查 `COPYRIGHT.txt`） | 独立二进制进程调用，约 220 MB；调用外部输入默认启用 `--sandbox` 与超时；注意官方手册明示 `docx` 读写依赖数据文件，启用 `--sandbox` 须确认二进制以 `embed_data_files` 编译且所有 `--reference-doc`/输入均经命令行显式传入（媒体提取优先走 `fflate` 直解 ZIP）；随包分发须附完整许可与源码获取声明；官方说明不保证复杂 DOCX 往返无损 |
+| **`temml` + `mathml2omml`**（条件候选） | 轻量 JS LaTeX → MathML → OMML 备选链 | `temml`: **MIT**；`mathml2omml`: **LGPL-3.0-or-later**（导出函数名 `mml2omml`） | **不可宣称为纯 MIT 方案**；仅作 `M0-05` 条件竞测，须同时验证 Word 与 PowerPoint `mc:AlternateContent` + `<a14:m><m:oMath>` 及 LGPL 分发义务（分发时须保持 `mathml2omml` 为独立未混淆外部模块以满足 LGPL-3.0 §4(d) 重链接义务，禁静态打入单文件 bundle/SEA，并附 LGPL-3.0 与 GPL-3.0 许可全文）；与 OLE 提取试验独立 |
 | **`fflate`** | 轻量 ZIP / OOXML 读写与拼装 | MIT | 随 `classroom-answer-toolkit` 导出器复用；配合 ZIP 压缩比/路径穿越/XML 实体防护 |
 | **`pdfjs-dist`** | 文字型 PDF 文本与坐标提取（渲染需另核） | Apache-2.0 | `getTextContent()` 无原生依赖，但 Node 端 `page.render()` 默认依赖原生 `canvas`/`@napi-rs/canvas`（与零 `.node` 分发存在张力）；`M0-06` 须同时验证双栏文本坐标与零原生依赖页面裁图路线，不足时允许独立窄工具/浏览器渲染补位 |
 | **`exceljs`** | `.xlsx` 成绩表与题库台账数据读写 | MIT | 建模图片 `drawing`（`oneCellAnchor`/`twoCellAnchor`），**不支持新建原生 Chart 且不可默认读写模板保留原生图表**；原生图表在 `M3-02` 单独实证 |

@@ -17,6 +17,11 @@ output/
 private/
 private-data/
 local-data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+plan/status.local.json
 
 # Build & dependency directories
 node_modules/

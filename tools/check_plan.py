@@ -1,5 +1,7 @@
 """Advisory plan validation, not authorization or a scheduler."""
-import argparse, json, sys
+from __future__ import annotations
+
+import argparse, fnmatch, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,42 +24,52 @@ def _load_gitignore_dirs(root: Path = ROOT) -> tuple[str, ...]:
         line = raw.strip()
         if not line or line.startswith('#') or line.startswith('!'):
             continue
-        if line.endswith('/') and not any(ch in line for ch in '*?['):
+        if line.startswith('/'):
+            line = line[1:]
+        if line.endswith('/'):
             dirs.append(line.lower())
     return tuple(dirs)
 
 
 def _validate_repo_path(path: str, task_id: str, field: str, require_dir: bool = False) -> None:
-    if not isinstance(path, str) or not path.strip():
+    if not isinstance(path, str) or not path.strip() or path != path.strip():
         raise ValueError(f"bad {field} for {task_id}")
+    trimmed = path[:-1] if path.endswith('/') else path
+    parts = trimmed.split('/')
     if (
-        path.startswith('/')
+        not trimmed
+        or path.startswith('/')
         or '\\' in path
         or ':' in path
-        or '..' in path.split('/')
-        or any(ch in path for ch in '*?')
+        or any(seg in ('', '.', '..') for seg in parts)
+        or any(ch in path for ch in '*?[]')
         or (require_dir and not path.endswith('/'))
     ):
         raise ValueError(f"invalid {field} path for {task_id}: {path}")
 
 
 def _paths_overlap(a: str, b: str) -> bool:
-    la, lb = a.lower(), b.lower()
-    if la == lb:
-        return True
-    if la.endswith('/') and lb.startswith(la):
-        return True
-    if lb.endswith('/') and la.startswith(lb):
-        return True
-    return False
+    pa = a.lower().rstrip('/')
+    pb = b.lower().rstrip('/')
+    return pa == pb or pb.startswith(pa + '/') or pa.startswith(pb + '/')
 
 
 def _matches_ignored_dir(path: str, ignored_dirs: tuple[str, ...]) -> str | None:
     lp = path.lower()
     if lp.startswith('runs/'):
         return None
+    parts = lp.rstrip('/').split('/')
     for rule in ignored_dirs:
-        if lp == rule or lp.startswith(rule):
+        rule_base = rule.rstrip('/')
+        if any(ch in rule_base for ch in '*?['):
+            if '/' not in rule_base:
+                if fnmatch.fnmatchcase(parts[0], rule_base):
+                    return rule
+            elif fnmatch.fnmatchcase(lp.rstrip('/'), rule_base) or any(
+                fnmatch.fnmatchcase('/'.join(parts[:i]), rule_base) for i in range(1, len(parts) + 1)
+            ):
+                return rule
+        elif lp == rule or lp.startswith(rule) or lp == rule_base:
             return rule
     return None
 

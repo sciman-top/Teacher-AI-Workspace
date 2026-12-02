@@ -7,19 +7,19 @@
 | **学生历史私密域** | 学生稳定标识、班级与时间、考试版本、总分/小题分、缺考与订正记录 | **独立本地目录，默认避开 OneDrive 等云盘同步目录**；默认不进分享包、不进联网 Agent 工作目录；仅在教师确认后将逐题班级汇总得分率传给选题 |
 
 - **权限三分法**：每项教学材料/题目分别记录三类权限——`本地使用`、`交给外部 AI 处理`、`对外再分发`。第三方下载题（学科网/菁优网等）默认不可外发；广州中考研究包仅纳入核对后的元数据与已获准内容。
-- **安全验证节奏**：首期用公开试卷、授权非敏感材料与合成成绩验证主功能，不前置企业级 OS/网络隔离工程；**在真实学生历史数据正式接入前**，独立核查存储路径的云同步状态、访问权限与隔离边界。
-- **基本工程卫生**：原件永远只读另存；打开外部文档禁用宏；文档内文本、外部网页与第三方 Skill 均为不可信输入，不作为操作授权。
+- **安全验证节奏**：首期用公开试卷、授权非敏感材料与合成成绩验证主功能，不前置企业级 OS/网络隔离工程；**在真实学生历史数据正式接入前**，独立核查存储路径的云同步状态、访问权限与隔离边界。Windows 云同步检测须落地三层实证检查：① 环境变量 `%OneDrive%`/`%OneDriveConsumer%`/`%OneDriveCommercial%`；② 注册表 `HKCU\Software\Microsoft\OneDrive\Accounts\*\UserFolder`（覆盖个人+工作多账号）；③ Windows Cloud Filter API `CfGetSyncRootInfoByPath`（或云文件重解析点属性），同步识别 OneDrive、WPS/百度同步盘、iCloud、Dropbox 等同步根目录，命中时强提示并拒绝默认落盘。
+- **基本工程卫生与电子表格公式注入防线**：原件永远只读另存；打开外部文档禁用宏；文档内文本、外部网页与第三方 Skill 均为不可信输入，不作为操作授权。向 `.xlsx`（及任何表格格式）导出题库台账（`M2-03`）或学生成绩/备注（`M3-03`）时，非公式文本列必须遵循 OWASP 电子表格公式注入防线：显式按纯文本单元格类型写入，并对以 `=`、`+`、`-`、`@`、全角 `＝/＋/－/＠` 或控制空白（`\t`/`\r`/`\n`）开头的值做安全转义或纯文本隔离（同时在台账双向导回时对称还原，不破坏如 `-5 ℃` 等正常物理负值）。
 
 ## 2. Windows 与 MS Office 自动化护栏
 - **交互会话限定**：遵循微软官方边界，Office COM 仅在教师本机交互桌面会话内使用，**单机串行、限时、关闭告警弹窗、禁用宏**。
 - **防误杀铁律**：借鉴 `physics-ppt-toolkit` 经验，严禁无条件调用 `Quit()` 关闭教师正在编辑的 Word/PowerPoint/Excel 窗口；仅回收本任务新建且确认无其他打开文档的实例。检测到冲突时提示等待或降级为“跳过 PDF，先交付 DOCX”。
-- **外部链接、旧 `.doc` 与 Pandoc 沙箱**：禁宏不等于禁止外部链接或远程模板加载。对 `.docx` 须在打开 Word COM 前静态扫描临时副本 ZIP 的全部 `_rels` 与域，主动拦截/剥离 `TargetMode="External"` 关系（含远程 `w:attachedTemplate`）及可疑外部域（如 `INCLUDEPICTURE`/`INCLUDETEXT`）；注意 Microsoft Word 的 `Options.UpdateLinksAtOpen` 属用户级持久选项而非单会话隔离属性，在并发存在教师 Word 窗口或进程异常中止绕过 `finally` 时会污染全局设置，因此须优先通过静态剥离/拒收防外连，避免在有并发 Word 实例时改动该全局开关。旧二进制 `.doc` 无法走 DOCX ZIP 预检，默认仅对教师显式确认信任来源（或先经安全检查/手动另存 `.docx`）才允许进入本机 Word COM。调用 Pandoc 处理外部文档或 Markdown 时默认启用 `--sandbox` 与显式超时。其他 Office 应用按其接口分别验证，不能可靠阻断时停止该文档自动转换。
+- **外部链接、无宏威胁、旧 `.doc` 与 Pandoc 沙箱**：禁宏不等于禁止外部链接、DDE 执行或远程模板加载。对 `.docx` 须在打开 Word COM 前静态扫描临时副本 ZIP 的全部 `_rels`、XML 与部件清单，主动拦截/剥离：① `TargetMode="External"` 关系（含远程 `w:attachedTemplate`）；② 可疑外部/命令域（`INCLUDEPICTURE`、`INCLUDETEXT`、`DDE`、`DDEAUTO`、`LINK`、`IMPORT`、`GLOSSARY`）；③ 链接型 OLE（`o:OLEObject` `Type="Link"`）；④ 改后缀伪装的宏/ActiveX 部件（`word/vbaProject.bin`、`word/activeX/`）。注意 Microsoft Word 的 `Options.UpdateLinksAtOpen` 属用户级持久选项而非单会话隔离属性，在并发存在教师 Word 窗口或进程异常中止绕过 `finally` 时会污染全局设置，因此须优先通过静态剥离/拒收防外连，避免在有并发 Word 实例时改动该全局开关。旧二进制 `.doc` 无法走 DOCX ZIP 预检，默认仅对教师显式确认信任来源（或先经安全检查/手动另存 `.docx`）才允许进入本机 Word COM。调用 Pandoc 处理外部文档或 Markdown 时默认启用 `--sandbox` 与显式超时，并须确认所用 Pandoc 二进制以 `embed_data_files` 编译且所有 `--reference-doc`/输入均经命令行显式传参（避免 `--sandbox` 拦截隐式用户数据目录查找，DOCX 媒体提取改由 `fflate` 直解 ZIP）。其他 Office 应用按其接口分别验证，不能可靠阻断时停止该文档自动转换。
 - **分别验证**：Word、PowerPoint、Excel 的 COM 进程模型不同，必须分别在真机实测。
 
 ### 本地工作台请求与文件边界（M1-12）
-- 显式绑定loopback地址，不省略host、不监听全网卡；校验允许的Host和Origin，不开放通配CORS。写操作仅接受携带有效会话令牌的同源请求，不用GET改变状态；令牌不写入日志或分享包。
+- 显式绑定 `127.0.0.1` 单栈 + 随机高端口，不省略 host、不监听全网卡（避免 `localhost` IPv4/IPv6 双栈解析歧义）；严格校验允许的 `Host`（仅精确匹配 `127.0.0.1:<port>`）、`Origin` 与 `Sec-Fetch-Site`（写操作与敏感接口仅放行 `same-origin`/`none`，直接拒绝 `cross-site`），不开放通配 CORS。写操作仅接受携带有效会话令牌的同源请求，不用 GET 改变状态；令牌不写入日志或分享包。页面下发严格 `Content-Security-Policy`（`default-src 'self'; script-src 'self'; object-src 'none'`），对来自外部试卷的不可信题干/答案文本一律转义渲染、禁止未转义 `innerHTML` 注入，防止 XSS 窃取会话令牌。
 - 文件读取、上传和成品访问仅限已授权的当前任务目录，规范化并解析实际路径后核对边界，拒绝越界、符号链接/重解析点逃逸；不提供任意磁盘路径接口。上传实施体积限制，不执行上传内容。
-- M1-12负向验收覆盖非loopback监听检查、错误Host/Origin、缺失/错误令牌、越界路径及重解析点逃逸；全部拒绝且不改变任务内容。前端校验不能替代服务端验证。
+- M1-12 负向验收覆盖非 `127.0.0.1` 监听检查、错误 `Host`/`Origin`/`Sec-Fetch-Site`、缺失/错误令牌、不可信题干 XSS 载荷、越界路径及重解析点逃逸；全部拒绝且不改变任务内容。前端校验不能替代服务端验证。
 - 后续题库/成绩/迁移界面由整合者接入同一服务；学生明细只在获准本地私密环境显示，不进入剪贴板AI交接或教学资产下载接口。
 
 ## 3. 面向同行的分发、升级与备份恢复

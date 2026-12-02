@@ -36,3 +36,17 @@
   - 跨文档审计脚本：全部活跃 JSON 可解析、`launch_gate`/自相矛盾为 0、旧重复授权段仅保留 `DECISIONS.md` 历史记录。
   - `git diff --check`：通过（退出码 0）。
 - 证明边界：仍仅达 `repo_verified`（规划/契约/工具/合成测试层），不替代 M0 真卷解剖、MS Office 真机 COM/公式渲染验收、PDF 渲染实测或同行办公机安装验证。无新增外部依赖、无外部写入、无付费 API 费用；待教师审阅差异后再决定是否提交。
+
+## 第三轮深度审查修复（2026-12-03，D28）
+- 授权范围：用户授权按推荐批（P0 + P1 + P2/P3 规则与忽略对齐）连续修复既有文档、任务卡、忽略配置、校验器（`tools/`）与回归测试（`tests/`）；37 项产品任务仍全部 `pending`，6 份 Skill 正文未动，未启动 M0/Office 实验或业务编码，未执行 `git commit`。
+- 关键修复：
+  1. `tools/check_plan.py` 与 `tools/check_handoff.py` 补 `from __future__ import annotations` 以兑现 `Python 3.9+` 声明；封堵 `check_plan.py` 无尾斜杠目录重叠、首尾空白/`. `/`//`/`[` `]` 与 `.gitignore` 通配目录（如 `.tmp*/`）绕过；封堵 `check_handoff.py` `"."`/尾斜杠/目录路径与非 `confirmed` 项“有哈希无文件”或“在盘文件与哈希不匹配”绕过。
+  2. `plan/tasks.json` 与 `plan/TASKS.md`/`PARALLEL.md`/`ROADMAP.md`/`START_HERE.md` 同步补齐 4 处 DAG 依赖边：`M0-04 → M0-03`、`M0-05/M0-06 → M0-07`、`M1-06c → M1-14`、`M4-01 → M4-02`，使 `check_plan.py` 的 `CONDITIONAL_PASS` 门控在真实计划中生效。
+  3. 安全护栏补强（`docs/08_SECURITY_DEPLOY.md`、`plan/EXPERIMENTS.md` 及对应任务卡）：DOCX 静态预检增补 `DDE`/`DDEAUTO`/`LINK`/`IMPORT`/`GLOSSARY` 域、链接型 `oleObject`（`Type="Link"`）及伪装 `word/vbaProject.bin`/`word/activeX/`；`M2-03`/`M3-03` 增补 OWASP 电子表格公式注入防线并读写对称保护物理负值；`M1-12` 增补 `127.0.0.1` 单栈+随机端口、`Sec-Fetch-Site` 校验及严格 CSP/XSS 防线；`M3-01` 增补 Windows 三层云同步检测（环境变量 + 注册表 + `CfGetSyncRootInfoByPath`）。
+  4. 官方规范与许可边界对齐（`docs/02`、`docs/07`、`plan/EXPERIMENTS.md` 及任务卡）：明确 Pandoc `--sandbox` 处理 `docx` 需 `embed_data_files` 编译版及命令行显式传参（媒体提取走 `fflate` 直解 ZIP）；明确 Node 24 原生 TS 须启用 `erasableSyntaxOnly` 并保持 `tsc --noEmit` 门禁；明确 Word VBA 无原生 `OLEFormat.ConvertToOMML`；明确 `mathml2omml`（LGPL-3.0-or-later）若分发须保持独立未混淆外部模块（禁静态打入单文件 bundle/SEA）；`M1-13` 补齐 Agent Skills 触发边界与渐进披露要求。
+  5. 双向补齐 `.gitignore`（增 `.snapshot-cache/`、`.playwright-mcp/`、`.dotnet-home/`、`_external/`）与 `.antigravityignore`（增 `*.sqlite*`、`*.db`、`plan/status.local.json`）；`tests/test_bootstrap.py` 扩展至 36 项测试（含 Python 3.9 `from __future__ import annotations` 校验、条件门控、无尾斜杠/空白/通配目录绕过、`TASKS.md` 波次标题同步与 `check_handoff.py` 边界测试）。
+- 验证结果：
+  - `python -B tools/check_plan.py`：37 项通过（退出码 0）。
+  - `python -B -m unittest discover -s tests -v`：36/36 通过（退出码 0）。
+  - `git diff --check`：通过（退出码 0）。
+- 证明边界：仍仅达 `repo_verified`（规划/契约/工具/合成测试层），不替代 M0 真卷解剖、Pandoc `--sandbox` 本机二进制核验、MS Office 真机 COM/公式渲染验收、PDF 渲染实测或同行办公机安装验证。无新增外部依赖、无外部写入、无付费 API 费用；待教师审阅差异后再决定是否提交。

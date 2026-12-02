@@ -10,11 +10,11 @@
 |---|---|---|---|---|---|---|
 | M0-01 | D | 真实环境与宿主Skill发现盘点 | — | windows | required | — |
 | M0-02 | A | 2026广州中考双版DOCX只读结构解剖 | — | none | required | — |
-| M0-03 | A | 正文MathType OLE转原生OMML路线实测 | M0-02 | office | required | — |
+| M0-03 | A | 正文MathType OLE转原生OMML路线实测 | M0-02, M0-04 | office | required | — |
 | M0-04 | C | MS Office COM防误杀与已开窗口并发护栏实测 | — | office | required | — |
 | M0-05 | A | 轻量公式链条件竞测(temml+mathml2omml vs Pandoc) | — | office | conditional | — |
 | M0-06 | A | 文字型PDF提取与坐标还原基线测试 | — | none | conditional | — |
-| M0-07 | D | M0实证汇总与技术路线冻结裁决闸门 | M0-01, M0-02, M0-03, M0-04 | teacher | required | — |
+| M0-07 | D | M0实证汇总与技术路线冻结裁决闸门 | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06 | teacher | required | — |
 
 ## Wave 1
 
@@ -51,7 +51,7 @@
 |---|---|---|---|---|---|---|
 | M1-12 | C | 单页最小本地预览界面(含剪贴板接力) | M1-08, M1-09, M1-10, M1-11 | windows | required | src/web/ |
 | M1-13 | D | 6份项目级Skill深度补齐(不增数量) | M1-07, M1-08, M1-09, M1-10, M1-11 | host | required | .agents/skills/ |
-| M1-14 | D | 阶段1真实试卷端到端纵向验收与首批黄金样本 | M1-12, M1-13 | teacher | required | — |
+| M1-14 | D | 阶段1真实试卷端到端纵向验收与首批黄金样本 | M1-12, M1-13, M1-06c | teacher | required | — |
 | M1-15 | D | 阶段1内部试用包与普通办公机首次使用验证 | M1-14 | windows | required | — |
 
 ## Wave 5
@@ -77,7 +77,7 @@
 | ID | 泳道 | 任务 | 前置 | 资源摘要 | 激活 | code_scope |
 |---|---|---|---|---|---|---|
 | M4-01 | C | 轻量资产包构建与版本兼容清单 | M1-14 | none | required | src/asset-pack/ |
-| M4-02 | C | Inno Setup用户态安装器与便携ZIP打包(含M1-M3完整套件) | M1-14, M2-04, M3-04, M4-03 | windows | required | installer/ |
+| M4-02 | C | Inno Setup用户态安装器与便携ZIP打包(含M1-M3完整套件) | M1-14, M2-04, M3-04, M4-01, M4-03 | windows | required | installer/ |
 | M4-03 | B | 升级不覆盖迁移、同事题库导入冲突预览与显式导出 | M2-03 | windows | required | src/bank/migration/ |
 | M4-04 | D | 干净非开发者办公机与校内同行独立试用验收 | M4-01, M4-02, M4-03 | teacher | required | — |
 
@@ -92,5 +92,5 @@
 - 校验器 `tools/check_plan.py` 现已校验 DAG、`owned_paths`/`test_scope`（大小写不敏感互斥、盘符拦截与 `.gitignore` 冲突）及条件链规则（`conditional` 下游须 `conditional` 前置为 `done`）；但实际写入隔离、运行时资源锁与执行授权仍由协调者人工把关。
 
 ## 授权与审查修复承接
-- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20–D27），本文件不重复维护授权全文。
-- 全部 37 项产品任务仍 `pending`；审查修复均通过既有任务卡承接（不新增任务编号）：`M0-03` 承接默认公式链 Word/PPT 双端证据（含 PowerPoint `mc:AlternateContent` 编辑态与 Pandoc `--sandbox`）；`M0-04`/`M1-04`/`M1-03` 承接 DOCX 静态外链拦截、`Options.UpdateLinksAtOpen` 全局防外溢与旧 `.doc` 信任门禁；`M0-06` 补齐零原生依赖 PDF 页面渲染裁图实测；`M1-02` 承接生效内容批准失效；`M1-12` 承接本地服务安全及负向验收；`M1-15` 提前实测未签名 SmartScreen 与依赖体积；`M2-01`/`M2-02` 对齐 `node:sqlite` 与非 FTS5 短词检索边界；`M2-03`/`M3-03`/`M4-03` 向整合者提交最小界面接入，`M3-04`/`M4-04` 验证普通教师路径；`M4-01` 源码写集迁至 `src/asset-pack/`。
+- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20–D28），本文件不重复维护授权全文。
+- 全部 37 项产品任务仍 `pending`；审查修复均通过既有任务卡承接（不新增任务编号）：`M0-03` 依赖 `M0-04` 先行验证 COM 防误杀，并承接默认公式链 Word/PPT 双端证据（含 PowerPoint `mc:AlternateContent` 编辑态、Pandoc `embed_data_files`/`--sandbox` 与非 VBA 的 OLE 路线对照）；`M0-07` 接入条件前置 `M0-05`/`M0-06`、`M1-14` 接入条件前置 `M1-06c`、`M4-02` 补齐 `M4-01` 资产包前置；`M0-04`/`M1-04`/`M1-03` 承接 DOCX 静态外链、`DDE/DDEAUTO/LINK`、链接型 OLE、伪装宏/ActiveX 拦截与旧 `.doc` 信任门禁；`M1-00` 明确 Node 24 原生 TS `erasableSyntaxOnly` 与 `tsc --noEmit`；`M1-12` 补强 `127.0.0.1` 单栈、`Sec-Fetch-Site` 与严格 CSP/XSS 防线；`M2-03`/`M3-03` 补齐 OWASP Excel 公式注入防护；`M3-01` 补齐 Windows 三层云同步检测（含 `CfGetSyncRootInfoByPath`）。

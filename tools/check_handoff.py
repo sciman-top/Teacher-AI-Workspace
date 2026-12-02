@@ -1,4 +1,6 @@
 """Validate minimal crop handoff metadata and file integrity, NOT image semantics or access control."""
+from __future__ import annotations
+
 import argparse, hashlib, json, math, re, sys
 from pathlib import Path
 
@@ -18,16 +20,22 @@ def resolve(root: Path, name, must_exist: bool = True) -> Path:
     if (
         not isinstance(name, str)
         or not name
+        or name != name.strip()
+        or name.endswith('/')
         or chr(92) in name
         or ':' in name
         or Path(name).is_absolute()
-        or '..' in Path(name).parts
+        or any(seg in ('', '.', '..') for seg in name.split('/'))
     ):
         raise ValueError('unsafe relative path')
     p = root / name
-    if not p.resolve().is_relative_to(root.resolve()):
+    resolved_root = root.resolve()
+    resolved_p = p.resolve()
+    if resolved_p == resolved_root or not resolved_p.is_relative_to(resolved_root):
         raise ValueError('outside task root')
-    if must_exist and not p.is_file():
+    if resolved_p.is_dir():
+        raise ValueError('path is a directory: ' + name)
+    if must_exist and not resolved_p.is_file():
         raise ValueError('file missing: ' + name)
     return p
 
@@ -98,11 +106,18 @@ def validate(data, root: Path, require_complete: bool = False):
         if status == 'confirmed':
             verify_hash(root, _require_key(i, 'file'), _require_key(i, 'sha256'))
         else:
-            if i.get('file') is not None:
-                resolve(root, i['file'], must_exist=False)
-            if i.get('sha256') is not None:
-                if not isinstance(i['sha256'], str) or not SHA.fullmatch(i['sha256']):
+            file_val = i.get('file')
+            sha_val = i.get('sha256')
+            if sha_val is not None and file_val is None:
+                raise ValueError('sha256 requires file')
+            resolved_file = None
+            if file_val is not None:
+                resolved_file = resolve(root, file_val, must_exist=False)
+            if sha_val is not None:
+                if not isinstance(sha_val, str) or not SHA.fullmatch(sha_val):
                     raise ValueError('bad hash')
+                if resolved_file is not None and resolved_file.is_file() and file_hash(resolved_file) != sha_val:
+                    raise ValueError('hash mismatch: ' + file_val)
             pending.append(k)
     if not seen:
         raise ValueError('empty items')

@@ -8,7 +8,7 @@
     "title": "真实环境与宿主Skill发现盘点",
     "depends_on": [],
     "deliverable": "本机环境与宿主能力清单",
-    "steps": "记录Windows版本、MS Office版本与位数、Node 24、Pandoc、系统字体及各Agent宿主对.agents/skills/的发现与执行能力",
+    "steps": "记录Windows版本、MS Office版本与位数、Node 24、Pandoc(含是否embed_data_files编译及--sandbox实测)、系统字体及各Agent宿主对.agents/skills/的发现与执行能力",
     "acceptance": "列出可运行/未知/不可运行项并附真实命令版本证据",
     "fallback": "缺少宿主原生发现时采用普通文件手动引用",
     "resource": "windows",
@@ -61,10 +61,11 @@
     "parallel_group": "W0-office-serial",
     "title": "正文MathType OLE转原生OMML路线实测",
     "depends_on": [
-      "M0-02"
+      "M0-02",
+      "M0-04"
     ],
     "deliverable": "正文OLE转原生公式实测对比报告",
-    "steps": "基于M0-02解剖清单与2026广州中考双版DOCX，比较现有本地转换工具、LibreOffice受限转换(注意3.1规范限制)与受控重建三种路线，核对正文公式语义与MS Word真机渲染效果；首次启动Office前执行E1可丢弃文稿与会话归属预检，不触碰真实未保存工作；承担默认公式生成链Word/PPT双端验证，在M0-07之前完成，不依赖可选M0-05或后续M1-06b；Pandoc调用默认启用--sandbox与超时；PowerPoint端核验mc:AlternateContent(Requires=\"a14\")+<a14:m><m:oMath>封装及桌面版双击进入公式编辑态",
+    "steps": "在M0-04验证COM防误杀护栏后，基于M0-02解剖清单与2026广州中考双版DOCX，比较LibreOffice受限转换(注意3.1规范限制)、已有MTEF/MathML开源解码器(核查许可)+MML2OMML.XSL/Pandoc与受控重建三条路线(注意Word VBA对象模型无原生OLEFormat.ConvertToOMML方法，不走无效VBA尝试)，核对正文公式语义与MS Word真机渲染效果；承担默认公式生成链Word/PPT双端验证，在M0-07之前完成，不依赖可选M0-05或后续M1-06b；Pandoc调用默认启用--sandbox与超时(核验embed_data_files编译与显式传参，避免隐式读取用户数据目录失败)；PowerPoint端核验mc:AlternateContent(Requires=\"a14\")+<a14:m><m:oMath>封装及桌面版双击进入公式编辑态",
     "acceptance": "给出可复现转换成功率、公式语义偏差与Word打开无修复弹窗证据，确定主备路线；Word OMML与PowerPoint mc:AlternateContent/<a14:m><m:oMath>逐式语义、桌面双击原生编辑和渲染证据齐备，无修复弹窗",
     "fallback": "无法可靠转换的局部标明缺项走草稿交付，不预设自研MTEF解析器",
     "resource": "office",
@@ -72,7 +73,7 @@
     "write_scope": "runs/research/M0-03/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; M0-02 completed; serial office execution",
+    "launch_gate": "teacher authorization; M0-02 and M0-04 completed; serial office execution",
     "owned_paths": [
       "runs/research/M0-03/"
     ],
@@ -91,7 +92,7 @@
     "title": "MS Office COM防误杀与已开窗口并发护栏实测",
     "depends_on": [],
     "deliverable": "Word与PowerPoint COM安全护栏实测报告",
-    "steps": "以可丢弃文稿模拟已有窗口、未保存、多文稿、弹窗和超时；记录会话归属与恢复入口，分别验证Word/PPT生命周期；不以真实未保存工作作首次探针；按docs/08外部链接护栏执行：DOCX打开前静态检查并拦截/剥离TargetMode=\"External\"关系与外部域，注意Word Options.UpdateLinksAtOpen为用户级持久设置(并发有教师Word时不得轻易改写，必须验证异常退出不污染教师设置)；旧.doc无法做ZIP XML预检，须验证显式信任来源门禁，外部关系不能安全处理则停止",
+    "steps": "以可丢弃文稿模拟已有窗口、未保存、多文稿、弹窗和超时；记录会话归属与恢复入口，分别验证Word/PPT生命周期；不以真实未保存工作作首次探针；按docs/08外部链接护栏执行：DOCX打开前静态检查并拦截/剥离TargetMode=\"External\"关系、外部域(INCLUDEPICTURE/INCLUDETEXT/DDE/DDEAUTO/LINK)、链接型oleObject(Type=\"Link\")及伪装宏/ActiveX部件(vbaProject.bin/activeX/)，注意Word Options.UpdateLinksAtOpen为用户级持久设置(并发有教师Word时不得轻易改写，必须验证异常退出不污染教师设置)；旧.doc无法做ZIP XML预检，须验证显式信任来源门禁，外部关系不能安全处理则停止",
     "acceptance": "已覆盖场景中用户文稿未被关闭或更改；仅清理由任务拥有的对象；失败保留证据并停止，不承诺未测试场景零干扰；受控外部链接/远程模板文稿在打开前被拦截或不自动更新联网；成功/失败/超时路径均不修改教师会话或持久污染Word全局选项",
     "fallback": "仅交付DOCX/PPTX，由教师在Office中手动另存PDF",
     "resource": "office",
@@ -118,7 +119,7 @@
     "title": "轻量公式链条件竞测(temml+mathml2omml vs Pandoc)",
     "depends_on": [],
     "deliverable": "公式链覆盖率、PPTX封装、许可与包体对照报告",
-    "steps": "用12年广州中考答案Markdown竞测temml(MIT)+mathml2omml(LGPL-3.0-or-later)与Pandoc 3的物理公式覆盖、Word与PowerPoint<a14:m><m:oMath>真机渲染、FormulaOfficeMathValidator结构校验与分发许可义务",
+    "steps": "用12年广州中考答案Markdown竞测temml(MIT)+mathml2omml(LGPL-3.0-or-later)与Pandoc 3的物理公式覆盖、Word与PowerPoint<a14:m><m:oMath>真机渲染、FormulaOfficeMathValidator结构校验与分发许可义务(若引入mathml2omml分发须保持独立未混淆外部模块满足LGPL-3.0重链接义务，不得静态打入单文件bundle/SEA)",
     "acceptance": "明确复杂物理公式缺口、Word/PPT双端渲染结果、LGPL/GPL分发义务与最终包体差异，不预设替换结论",
     "fallback": "保留Pandoc主链，条件候选暂不引入",
     "resource": "office",
@@ -174,7 +175,9 @@
       "M0-01",
       "M0-02",
       "M0-03",
-      "M0-04"
+      "M0-04",
+      "M0-05",
+      "M0-06"
     ],
     "deliverable": "M0实证汇总裁决与DECISIONS.md补录",
     "steps": "汇总M0-01至M0-04(及已跑的M0-05/M0-06)实证证据，锁定正文OLE转换主备路线、公式生成链与COM护栏，确认是否影响IR结构，提交教师做阶段1编码授权裁决；记录DOCX首期支持范围与PDF尚未支持状态；默认公式链必须有Word/PPT双端证据，轻量竞测可跳过但该证据不可跳过；由整合者更新DECISIONS.md",
@@ -207,7 +210,7 @@
       "M0-07"
     ],
     "deliverable": "统一仓库工程骨架(package.json/tsconfig/src/shared/CLI入口)",
-    "steps": "在获编码授权后建立统一TS/Node 24 ESM工程骨架、tsconfig、node --test测试框架、CLI子命令分派骨架与src/shared/共享类型契约，为后续Wave 2五路并行提供稳定编译与接口边界；冻结题目版本、来源引用、semantic_ready/缺项、人工覆盖失效的最小共享样例；整合者拥有根配置与CLI，后续公共接入由其逐波次完成",
+    "steps": "在获编码授权后建立统一TS/Node 24 ESM工程骨架、tsconfig(遵循Node 24原生type-stripping约束：启用erasableSyntaxOnly、禁用enum/namespace与未解析paths别名，并配tsc --noEmit类型检查门禁)、node --test测试框架、CLI子命令分派骨架与src/shared/共享类型契约，为后续Wave 2五路并行提供稳定编译与接口边界；冻结题目版本、来源引用、semantic_ready/缺项、人工覆盖失效的最小共享样例；整合者拥有根配置与CLI，后续公共接入由其逐波次完成",
     "acceptance": "空骨架构建、CLI --help与基线单测全绿，明确各模块导入规范与code_scope目录边界",
     "fallback": "无，作为所有并行编码任务的唯一底座前置",
     "resource": "none",
@@ -314,7 +317,7 @@
       "M1-00"
     ],
     "deliverable": "修补后的DOCX前置预检与拆题基础模块",
-    "steps": "绑定classroom-answer-toolkit@04ea9f5窄吸收parse-exam-docx.mjs；先于Pandoc调用直接解析原始DOCX ZIP的word/document.xml与全部_rels做VML组合图/浮动文本框/OLE/m:oMath黄灯预检及TargetMode=\"External\"远程模板/外部链接拦截(含ZIP压缩比与XXE防线)，调用Pandoc默认启用--sandbox与超时，并修复丢弃WMF/EMF/SVG图片引用缺陷",
+    "steps": "绑定classroom-answer-toolkit@04ea9f5窄吸收parse-exam-docx.mjs；先于Pandoc调用直接解析原始DOCX ZIP的word/document.xml与全部_rels做VML组合图/浮动文本框/OLE/m:oMath黄灯预检及TargetMode=\"External\"远程模板/外部链接、外部域(INCLUDEPICTURE/INCLUDETEXT/DDE/DDEAUTO/LINK)、链接型oleObject(Type=\"Link\")与伪装宏/ActiveX部件(vbaProject.bin/activeX/)拦截(含ZIP压缩比与XXE防线)，媒体提取走fflate直解ZIP而非Pandoc隐式写盘，调用Pandoc默认启用--sandbox与超时(显式传参、禁止隐式读用户数据目录)，并修复丢弃WMF/EMF/SVG图片引用缺陷",
     "acceptance": "所有输入图片与对象均有明确输出归属，零静默丢弃，XML预检不依赖Pandoc输出，回归测试通过",
     "fallback": "异常题标黄灯交人工确认或原貌草稿",
     "resource": "none",
@@ -348,7 +351,7 @@
       "M1-00"
     ],
     "deliverable": "PowerShell 7安全Office COM桥脚本与Node调用层",
-    "steps": "借鉴physics-ppt-toolkit@0ac82b0的PhysicsPpt.Common.ps1防误杀范式，替换classroom中直接Quit()的脚本，实现Word(.doc转.docx/导PDF)与PPT(导PDF)单机串行锁、限时、禁宏、会话所有权回收；按docs/08外部链接护栏在打开DOCX前静态拦截/剥离TargetMode=\"External\"关系与可疑外部域，避免依赖Word用户级持久项Options.UpdateLinksAtOpen造成并发/崩溃外溢；旧.doc仅对教师显式确认信任来源启用，外部关系不能安全处理则停止",
+    "steps": "借鉴physics-ppt-toolkit@0ac82b0的PhysicsPpt.Common.ps1防误杀范式，替换classroom中直接Quit()的脚本，实现Word(.doc转.docx/导PDF)与PPT(导PDF)单机串行锁、限时、禁宏、会话所有权回收；按docs/08外部链接护栏在打开DOCX前静态拦截/剥离TargetMode=\"External\"关系、外部域(INCLUDEPICTURE/INCLUDETEXT/DDE/DDEAUTO/LINK)、链接型oleObject(Type=\"Link\")及伪装宏/ActiveX部件(vbaProject.bin/activeX/)，避免依赖Word用户级持久项Options.UpdateLinksAtOpen造成并发/崩溃外溢；旧.doc仅对教师显式确认信任来源启用，外部关系不能安全处理则停止",
     "acceptance": "可丢弃文稿模拟已有Office窗口，已覆盖场景未关闭/修改他人文稿，超时或冲突可优雅降级跳过PDF；受控外部链接/远程模板文稿在打开前被拦截或不自动更新联网；旧.doc未获信任确认被拒绝；成功/失败/超时路径不污染教师会话与Word全局选项",
     "fallback": "跳过自动PDF导出，仅交付DOCX/PPTX",
     "resource": "office",
@@ -602,7 +605,7 @@
       "M1-10"
     ],
     "deliverable": "Word与PDF三件套渲染模块(学生卷/精简答案/原解析)",
-    "steps": "窄吸收export-answer-docx.mjs并扩展三套输出；支持A4_single与A3_double(A3双栏)，8开另按实际尺寸纸型参数槽、keepNext防撕裂、选项自适应排布、答题留白、手绘占位与回填、黑白彩图提示及COM导出PDF；A3=297×420mm，8开按实际纸张另设参数；题组可跨页并重复必要材料，不强行整组keepNext；原始源文件另存，派生原解析版允许等价公式转换；调用Pandoc默认启用--sandbox与超时",
+    "steps": "窄吸收export-answer-docx.mjs并扩展三套输出；支持A4_single与A3_double(A3双栏)，8开另按实际尺寸纸型参数槽、keepNext防撕裂、选项自适应排布、答题留白、手绘占位与回填、黑白彩图提示及COM导出PDF；A3=297×420mm，8开按实际纸张另设参数；题组可跨页并重复必要材料，不强行整组keepNext；原始源文件另存，派生原解析版允许等价公式转换；调用Pandoc默认启用--sandbox与超时(使用embed_data_files编译版并显式传入--reference-doc等命令行参数，禁止隐式回退用户数据目录)",
     "acceptance": "MS Word真机打开无修复弹窗，正文公式全部可编辑原生OMML，A4/A3双栏与PDF排版一致",
     "fallback": "跳过PDF导出先交付DOCX",
     "resource": "office",
@@ -678,8 +681,8 @@
       "M1-11"
     ],
     "deliverable": "本地HTTP服务与单页预览工作台",
-    "steps": "基于Node内置HTTP实现单页预览(来源/题单/异常合并拆分/换题/手绘拖入/剪贴板复制粘贴/成品入口)，优先Edge应用窗打开并自动回落默认浏览器；执行docs/08本地工作台请求与文件边界：loopback显式绑定、Host/Origin校验、写操作会话令牌、当前授权目录实际路径限制、上传体积限制；私密成绩不进AI交接或教学资产下载接口",
-    "acceptance": "剪贴板接力与本地Agent直连共用同一校验与渲染器，输出目录结构一致；验证监听地址及错误Host/Origin、缺失/错误令牌、越界与重解析点逃逸均被拒绝且无内容变更",
+    "steps": "基于Node内置HTTP实现单页预览(来源/题单/异常合并拆分/换题/手绘拖入/剪贴板复制粘贴/成品入口)，优先Edge应用窗打开并自动回落默认浏览器；执行docs/08本地工作台请求与文件边界：显式绑定127.0.0.1单栈+随机高端口、Host/Origin/Sec-Fetch-Site校验(仅放行same-origin/none，拒绝cross-site)、写操作会话令牌、严格CSP(default-src 'self'; script-src 'self'; object-src 'none')与不可信试题文本XSS转义、当前授权目录实际路径限制、上传体积限制；私密成绩不进AI交接或教学资产下载接口",
+    "acceptance": "剪贴板接力与本地Agent直连共用同一校验与渲染器，输出目录结构一致；验证127.0.0.1监听地址及错误Host/Origin/Sec-Fetch-Site、缺失/错误令牌、不可信题干XSS载荷、越界与重解析点逃逸均被拒绝且无内容变更",
     "fallback": "纯CLI配合普通文件手工接力",
     "resource": "windows",
     "activation": "required",
@@ -716,7 +719,7 @@
       "M1-11"
     ],
     "deliverable": "对齐V7已定型CLI与三轨入口的6份SKILL.md",
-    "steps": "保持.agents/skills/下现有6份Skill总数不变，将答案精简写入teacher-exam-assembly，按已定型CLI补齐调用步骤、分级候选、手绘底图与异常接管规则",
+    "steps": "保持.agents/skills/下现有6份Skill总数不变，将答案精简写入teacher-exam-assembly，按已定型CLI补齐调用步骤、分级候选、手绘底图与异常接管规则；遵循Agent Skills开放标准优化frontmatter description正负触发意图边界(明确teacher-resource-workflow默认不触发)并采用渐进披露(详细规则拆至references/)",
     "acceptance": "test_skill_metadata通过，至少一个主力宿主实测可按Skill跑通调用",
     "fallback": "普通Markdown指令手册手动引用",
     "resource": "host",
@@ -746,10 +749,11 @@
     "title": "阶段1真实试卷端到端纵向验收与首批黄金样本",
     "depends_on": [
       "M1-12",
-      "M1-13"
+      "M1-13",
+      "M1-06c"
     ],
     "deliverable": "阶段1纵向验收报告与首批黄金样本集",
-    "steps": "用3-5份真实试卷完成默认四件套(学生卷/精简答案/原解析DOCX+PDF+讲评PPTX)端到端验收，记录教师净人工时间与局部修改体验",
+    "steps": "用3-5份真实试卷完成默认四件套(学生卷/精简答案/原解析DOCX+PDF+讲评PPTX)端到端验收，记录教师净人工时间与局部修改体验(若M1-06c已采纳则同步验收PDF支持范围；未采纳须显式标skipped并核验入口明示不支持PDF)",
     "acceptance": "无静默丢图或公式降级，硬约束违规为0，MS Office真机打印与放映通过教师认可",
     "fallback": "按实测卡点收窄支持范围后再进入阶段2",
     "resource": "teacher",
@@ -757,7 +761,7 @@
     "write_scope": "runs/research/M1-14/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M1-12/M1-13 merged; teacher review scheduled",
+    "launch_gate": "M1-12/M1-13 merged; M1-06c completed or explicitly skipped/deferred; teacher review scheduled",
     "owned_paths": [
       "runs/research/M1-14/"
     ],
@@ -847,7 +851,7 @@
       "M2-02"
     ],
     "deliverable": "题库入库、Excel台账与权限过滤CLI(bank)",
-    "steps": "实现文件夹精选一键入库、Excel题库台账导出与修改冲突预览导回、allow_local/allow_external_ai/allow_redistribute三类权限字段与导出过滤；接入M1-11规则组合器与题库候选接口，明确无AI路径可独立生成并解释硬约束结果",
+    "steps": "实现文件夹精选一键入库、Excel题库台账导出与修改冲突预览导回(非公式文本列强制纯文本类型并遵循docs/08 OWASP公式注入防线，读写对称保护如-5℃等正常物理负值不失真)、allow_local/allow_external_ai/allow_redistribute三类权限字段与导出过滤；接入M1-11规则组合器与题库候选接口，明确无AI路径可独立生成并解释硬约束结果",
     "acceptance": "第三方下载题默认禁止进入外发包，Excel导回不破坏稳定ID与人工确认标签；整合后普通教师不用终端完成题库入库、Excel台账导回冲突预览与导出的一条常用路径，包含异常确认与取消",
     "fallback": "只读导出Excel台账，标签修改在本地预览页完成",
     "resource": "windows",
@@ -911,7 +915,7 @@
       "M1-00"
     ],
     "deliverable": "私密目录核查清单与学生历史存储Schema",
-    "steps": "核查独立本地私密目录避开OneDrive等云盘同步与联网Agent工作区；按contracts/README.md落地稳定student_uid、转班/离校、考试版本、满分、小题分、缺考/未录入/0分及改分审计Schema；定义考试导入批次指纹与事务、学生匹配冲突、原始/订正观测类型、备份和迁移版本；目录检查可提前只读设计，Schema编码须等待底座",
+    "steps": "实现三层Windows云同步目录检测(%OneDrive%/%OneDriveConsumer%/%OneDriveCommercial%环境变量、HKCU\\Software\\Microsoft\\OneDrive\\Accounts\\*\\UserFolder注册表与CfGetSyncRootInfoByPath/云文件属性检测)核查独立本地私密目录避开云盘同步与联网Agent工作区；按contracts/README.md落地稳定student_uid、转班/离校、考试版本、满分、小题分、缺考/未录入/0分及改分审计Schema；定义考试导入批次指纹与事务、学生匹配冲突、原始/订正观测类型、备份和迁移版本；目录检查可提前只读设计，Schema编码须等待底座",
     "acceptance": "私密目录与教学资产彻底分离，默认排除于分享包和联网Agent目录外",
     "fallback": "真实学生数据暂缓接入，仅用合成数据验证",
     "resource": "windows",
@@ -977,7 +981,7 @@
       "M1-12"
     ],
     "deliverable": "本地成绩与学生历史分析CLI(scores)",
-    "steps": "实现学校.xlsx导入(学号文本/缺考与未录入与0分区分/重名提示)、学生历史明细写入与改分审计、跨考标准化趋势(得分率/群体百分位)与小题得分率报表(采用M3-02实证图表路线)；实现重复导入幂等、失败事务回滚、人工改分审计、本地私密备份恢复与迁移失败恢复；实现严格白名单聚合导出（题目版本/考试版本/日期/群体/满分/有效人数/缺考口径/观测类型），自由文本与小样本需审查，不以无姓名自动断言匿名；Excel COM若选中须验证其生命周期并串行",
+    "steps": "实现学校.xlsx导入(学号文本/缺考与未录入与0分区分/重名提示)、学生历史明细写入与改分审计、跨考标准化趋势(得分率/群体百分位)与小题得分率报表(采用M3-02实证图表路线，非公式文本单元格执行docs/08 OWASP公式注入防护)；实现重复导入幂等、失败事务回滚、人工改分审计、本地私密备份恢复与迁移失败恢复；实现严格白名单聚合导出（题目版本/考试版本/日期/群体/满分/有效人数/缺考口径/观测类型），自由文本与小样本需审查，不以无姓名自动断言匿名；Excel COM若选中须验证其生命周期并串行",
     "acceptance": "合成真值核对零误差，明确标注不同满分/群体比较边界，原表只读不动；整合后普通教师不用终端完成本地私密环境的成绩导入、身份冲突人工匹配、改分理由、报表与私密备份恢复的一条常用路径，包含异常确认与取消",
     "fallback": "保持独立离线Excel统计模板",
     "resource": "office",
@@ -1076,10 +1080,11 @@
       "M1-14",
       "M2-04",
       "M3-04",
+      "M4-01",
       "M4-03"
     ],
     "deliverable": "用户态安装器、便携ZIP与第三方许可声明",
-    "steps": "复用classroom-answer-toolkit的Inno Setup 6脚本骨架，打包涵盖M1-M3完整套件的免管理员安装器(主)与便携ZIP(辅)，程序与教学/私密数据目录彻底分离，随附MIT/GPL/LGPL第三方许可声明；对最终合并commit重新构建，记录源码commit、工具版本及发行物SHA-256，禁止拿旧包代替新版本验收",
+    "steps": "复用classroom-answer-toolkit的Inno Setup 6脚本骨架并组合M4-01资产包，打包涵盖M1-M3完整套件的免管理员安装器(主)与便携ZIP(辅)，程序与教学/私密数据目录彻底分离，随附MIT/GPL/LGPL第三方许可声明(若包含LGPL-3.0-or-later的mathml2omml，须保留为独立未混淆外部模块以履行重链接义务并附LGPL-3.0与GPL-3.0全文)；对最终合并commit重新构建，记录源码commit、工具版本及发行物SHA-256，禁止拿旧包代替新版本验收",
     "acceptance": "支持无题库公开版与校内完整版同代码分包，安装卸载不触碰用户数据目录，无缺失运行库报错",
     "fallback": "先仅分发资产包与脚本安装指南",
     "resource": "windows",
@@ -1087,7 +1092,7 @@
     "write_scope": "runs/research/M4-02/",
     "code_scope": "installer/",
     "status": "pending",
-    "launch_gate": "M1-14/M2-04/M3-04/M4-03 accepted",
+    "launch_gate": "M1-14/M2-04/M3-04/M4-01/M4-03 accepted",
     "owned_paths": [
       "runs/research/M4-02/",
       "installer/"
