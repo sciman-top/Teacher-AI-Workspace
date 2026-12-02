@@ -1,6 +1,14 @@
 runs/
+output/
 local-data/
+private/
 private-data/
+node_modules/
+dist/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
 .env
 .env.*
 .venv/

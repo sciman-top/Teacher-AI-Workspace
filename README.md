@@ -22,7 +22,7 @@
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
 - `docs/03_QUESTION_WORKFLOW.md`：提取配对、分级图文候选、三层科学选题、答案精简与题库设计。
-- `docs/04_PRODUCTION.md`：Word/PDF/PPTX 排版交付（含 A4/A3 双栏与 `--only` 错题讲评）、手绘底图与回填、学生历史成绩分析。
+- `docs/04_PRODUCTION.md`：Word/PDF/PPTX 排版交付（含 A4/A3/8K 纸型与 `--only` 错题讲评）、手绘底图与回填、学生历史成绩分析。
 - `docs/05_QUALITY_HUMAN.md`：轻量验收、异常人机协作与能力准入。
 - `docs/06_EVOLUTION.md`：资产演进与零强制复盘原则。
 - `docs/07_ECOSYSTEM.md`：外部开源生态与 V7.0 技术组件准入清单。
@@ -37,6 +37,4 @@ python tools/check_plan.py
 python -m unittest discover -s tests -v
 ```
 
-> **当前状态**：本仓已完成 V7.0 设计基线收敛与 Git 初始化快照；业务代码、阶段 0 真实样本实证、MS Office 真机验收尚未启动。
-
-当前用户授权仅覆盖规划修订与已有检查，暂不进入执行编码或Office实验。任务就绪不代表授权；详见START_HERE.md与plan/PARALLEL.md。现有6份Skill为初稿，能力待后续实证。
+> **当前状态**：本仓已完成 V7.0 规划修订与 Git 快照，当前授权仅覆盖规划与既有检查，暂不进入业务编码、阶段 0 实证或 Office 实验（任务就绪不代表授权，详见 `START_HERE.md` 与 `plan/PARALLEL.md`）。现有 6 份 Skill 为去冲突初稿，能力待实证后补深。

@@ -1,25 +1,44 @@
 {
+  "example_only": true,
+  "schema_note": "V7.0 最小示意样例；完整双轨 IR、版本绑定与题组契约见 contracts/README.md，正式 Schema 在 M1-01 落地。",
   "id": "demo-q1",
+  "group_id": null,
   "source": {
-    "document": "synthetic-demo",
-    "page": 1,
-    "question_no": "1"
+    "document": "synthetic-demo.docx",
+    "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "source_version": "v1",
+    "location": "p1#1",
+    "raw_ref": null
   },
-  "subject": "物理",
-  "grade": "九年级",
-  "curriculum": "待定",
-  "chapter": "欧姆定律",
-  "knowledge_points": [
-    "欧姆定律"
-  ],
-  "question_type": "计算",
-  "difficulty": "基础",
-  "difficulty_origin": "AI估计",
-  "content": "某电阻两端电压6 V，通过的电流2 A，求电阻。",
-  "answer": "3 Ω",
-  "answer_status": "present",
-  "answer_verification": "unverified",
-  "assets": [],
-  "status": "draft",
-  "example_only": true
+  "permissions": {
+    "allow_local": true,
+    "allow_external_ai": true,
+    "allow_redistribute": false
+  },
+  "metadata": {
+    "subject": "物理",
+    "grade": "九年级",
+    "chapter": "欧姆定律",
+    "knowledge_points": [
+      "欧姆定律"
+    ],
+    "question_type": "计算",
+    "difficulty_estimated": "基础",
+    "difficulty_observed": null,
+    "usage_state": "selected"
+  },
+  "semantic": {
+    "stem": "某电阻两端电压 6 V，通过的电流 2 A，求电阻。",
+    "assets": []
+  },
+  "answers": {
+    "source": "由欧姆定律 I = U / R 可得 R = U / I = 6 V / 2 A = 3 Ω。",
+    "ai_draft": "$R=\\frac{U}{I}=\\frac{6\\,\\mathrm{V}}{2\\,\\mathrm{A}}=3\\,\\Omega$。",
+    "teacher_override": null
+  },
+  "verification": {
+    "answer_status": "present",
+    "answer_verification": "unverified",
+    "delivery_status": "draft"
+  }
 }
