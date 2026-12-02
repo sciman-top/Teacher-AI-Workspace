@@ -2,13 +2,13 @@
 
 ## 1. 并行编排原则
 - **先立脚手架、再放开并行**：Wave 0 须经 `M0-07` 汇总裁决并获编码授权，先由 `M1-00` 建立统一 `package.json`、`tsconfig.json`、`src/shared/` 与 CLI 骨架，再展开 Wave 2+ 多泳道并行开发。
-- **独立 worktree + 双写集互斥**：每个并行 Agent 在独立分支/worktree 工作（例如 `git worktree add ../taw-M1-01 -b feat/M1-01`），仅写入自己的 `write_scope`（`runs/research/<ID>/`）与 `code_scope`（如 `src/ir/`）；公共文件（`DECISIONS.md`、`docs/`、`plan/`、`package.json`、`tsconfig.json`、`src/shared/`）统一由整合者合并。`tools/check_plan.py` 强制校验任意可并行任务之间不存在重叠的 `code_scope`。
+- **独立 worktree + 双写集互斥**：每个并行 Agent 在独立分支/worktree 工作（例如 `git worktree add ../taw-M1-01 -b feat/M1-01`），仅写入协调者核对后的 `owned_paths`（含报告目录和模块目录；`code_scope`为单目录兼容摘要）；公共文件（`DECISIONS.md`、`docs/`、`plan/`、`package.json`、`tsconfig.json`、`src/shared/`）统一由整合者合并。现有校验器仅检查单目录code_scope的依赖无关任务重叠；完整拥有文件见owned_paths，测试见test_scope，公共文件请求见integration_requests。新字段由协调者审阅，现有工具不自动校验或执行。
 - **按泳道派发**：
-  - **Agent A（提取与公式）**：负责 `Lane A`（`M0-02/03/05/06` → `M1-03` → `M1-06a/06b`）。其中 `M1-06a`（纯逻辑）与 `M1-06b`（`office`）解耦，提前解锁 `M1-07` 与 `M1-11`。
+  - **Agent A（提取与公式）**：负责 `Lane A`（`M0-02/03/05/06` → `M1-03` → `M1-06a/06b`）。其中 `M1-06a`（纯逻辑）与 `M1-06b`（`office`）解耦，代码可用共享样例提前开发；M1-07/11正式完成须等待M1-06b语义完整证据。
   - **Agent B（内核、选题与题库）**：负责 `Lane B`（`M1-00` → `M1-01/02` → `M1-07/11` → `M2-01..04` → `M4-03`）。
   - **Agent C（排版、预览与分发）**：负责 `Lane C`（`M0-04` → `M1-04/05` → `M1-10` → `M1-08/09` → `M1-12` → `M4-01/02`）。
   - **Agent D / 整合者（环境、成绩与验收）**：负责 `Lane D`（`M0-01/07` → `M1-13/14` → `M3-01..04` → `M4-04`）及各波次合并、回归与资源排队。
-- **跨阶段提前并行**：`M3-01`（学生历史隔离核查与 Schema）与 `M3-02`（Excel 原生图表实证）仅依赖 `M0-01` / `M0-04`，可在阶段 1 开发期间提前并行；`M3-03` 待 `M1-00`、`M3-01`、`M3-02` 完成后即可启动。
+- **跨阶段提前并行**：学生目录核查/模型草案可只读提前研究，M3-01的Schema实现依赖M1-00；M3-02待M0-04且获对应实证授权，Office操作排队。M3-03待其全部前置完成后启动。wave仅作里程碑分组，不是额外时间锁。
 
 ## 2. 资源锁与串行队列
 | 资源标识 | 并发策略 | 说明 |
@@ -23,3 +23,13 @@
 - **运行查就绪**：执行 `python tools/check_plan.py --status <本地状态文件.json>` 获取当前依赖已满足的任务；`required` 前置仅在 `done` 时放行，`blocked` 永远阻断下游（`conditional` 前置允许 `done/skipped/deferred`）。就绪仅作协调参考，不构成自动授权。
 - **任务交付包**：每个任务在 `runs/research/<ID>/` 输出 `report.md`（参考 `templates/task-report.md`）与 `metrics.json`（参考 `examples/metrics.json`），记录实际命令、真实证据、失败项、降级方案与未验证边界。
 - **失败回滚**：整合者合并前跑通相关单测与 `check_plan.py`；合并失败或回归不通过立即回滚对应 commit，不影响其他泳道进度。
+
+## 4. 可派发任务卡与逐波整合
+- 每项核对目标/排除项、输入commit与获准样例、依赖接口、owned_paths、test_scope、integration_requests、最低证据及stop_condition。code_scope只是现有单目录兼容视图，不是完整写权限；任务内status为pending模板，运行状态以--status外部文件为准。
+- 并行开发共用M1-00最小版本/来源/semantic_ready/失效样例。生产完成按depends_on等待完整模块；提前使用样例的编码不得标记任务done或真实能力通过。
+- 公共配置、CLI、锁文件与共享类型只由整合者修改；请求放本任务报告目录，整合者逐波接入并记录合并后commit与最低调用证据。新增依赖必须核对许可/分发边界。模块测试优先放各自声明的__tests__/，公共集成测试归整合者。
+- resource是摘要，resource_notes列逐操作约束。纯代码可并行，Office只在实际打开/转换/打印/放映时串行；教师与宿主资源另排队，不能以windows/teacher标签豁免Office锁。新资源需求先登记，不越界执行。
+- 所有owned_paths须人工规范化为仓内相对路径（禁盘符绝对路径、越界和含糊通配写入），现有校验器不完整覆盖Windows路径，不作为写入安全边界；校验器补强暂缓至获编码授权。
+- M1-06c必须M0-06=done且路线采纳才启动，即使旧ready允许conditional前置skipped/deferred也不能越过launch_gate；不采纳则保持待支持，不阻断DOCX主链。任何支持PDF的正式发行都要关联其验收证据。
+- M1-15用于早期内部试用；完整发行由M4-02在M2-04/M3-04/M4-03完成后对最终合并版本重建，M4-04验收同一发行物哈希。
+- 当前授权只做规划修订和已有检查，不自动激活研究、宿主或Office实证，更不启动任何编码。计划全部pending；后续明确实验包授权可以成组覆盖，避免重复确认。

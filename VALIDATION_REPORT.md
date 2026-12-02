@@ -1,13 +1,13 @@
-# V7.0 基线自检报告（2026-12-02）
+# 规划修订验证报告（2026-12-02）
 
-## 已实际完成（仅限文档、契约、计划 DAG 与校验脚本，未进入业务编码）
-- 完成 V7.0 设计基线全仓收口（`DECISIONS.md` D01–D19、`AGENTS.md`、`START_HERE.md`、`README.md`、`docs/01`–`09`、`contracts/README.md`、`workflows/RECIPES.md`、`templates/layouts.md`、`plan/`），并将 6 份历史讨论与评审草案登记为只读档案。
-- `python tools/check_plan.py` 通过：**35 项任务（Wave 0–7）**，依赖 DAG 无环、无 Wave 逆序、无并行 `code_scope` 重叠，`required` 前置被 `blocked` 时自动阻断下游；初始就绪为 Wave 0 项（`M0-01/02/04/05/06`，仅作协调参考，不构成授权）。
-- `python -m unittest discover -s tests -v` 通过：**21/21 OK**（本机 Windows，Python 3.11.9），覆盖依赖循环、重复 ID、未知依赖、写集、`lane/resource` 枚举、Wave 顺序、并行 `code_scope` 冲突、`blocked` 阻断、Skill 元数据与交接格式校验。
-- 已完成本地 Git 初始化与三次清晰快照提交（V6.0 原始基线 `b0d7472` → V7.0 初版收口 `82bc33d` → 本次全仓对齐与并行加固提交），可随时回滚。
+## 本轮范围与结果
+- 基于0669703修订现有产品/架构/契约/计划与任务数据；用户授权修复规划，暂不编码。未修改业务代码、tools/、tests/或6份Skill，未执行M0、Office、外部模型或付费API。
+- 计划37项，新增M1-06c条件PDF接入与M1-15内部试用。全部status仍pending；文档修订不能算任何产品任务完成。
+- 已运行python -B tools/check_plan.py：37项通过既有DAG/枚举/单目录写集检查。已运行python -B -m unittest discover -s tests -v：21/21通过。
+- 另用内存状态验证M0-01完成后M3-01不就绪；核对M0-05资源为office、M4-02依赖最终题库验收及迁移、所有任务卡具备拥有文件/测试/接入请求/停止条件。此为规划数据核查，不新增测试代码。
 
-## 明确未完成与准入边界（请勿误读为已生产可用）
-- **0 行业务代码**：尚未启动 `M1-00` 工程脚手架与任何 M1–M4 业务模块编码。
-- **0 项 M0 实证已验收**：尚未获准正式执行 `M0-01`–`M0-07`（正文 MathType OLE 转原生 OMML 路线、Office COM 已开窗口防误杀、轻量公式链 `temml`+`mathml2omml` 竞测、文字 PDF `pdfjs-dist` 精度均待实测）。
-- **合成字节测试边界**：`tests/test_bootstrap.py` 中的 `HandoffTest` 仍使用合成字节，不验证真实 PDF/PNG、公式语义、MS Office 渲染或安全隔离。
-- **未执行外发与实机验收**：尚未在干净非开发者办公机验证安装器、升级迁移、学生历史私密目录云同步核查及同行独立试用。
+## 证明边界
+- owned_paths/test_scope/integration_requests/resource_notes等新增说明字段由协调者人工审阅；现有校验器不校验完整写集、Windows盘符路径、实际资源锁或授权。工具补强留待编码授权，本轮不修改校验器。
+- conditional前置跳过后ready可能仍列下游；M1-06c仍须M0-06=done且路线采纳。就绪仅作协调参考。
+- 现有21项测试包含合成字节，不能证明真实PDF/图片、公式语义、Office编辑渲染或隔离。正文OLE路线、默认公式双端验证、PDF、Excel原生图表、普通办公机安装与学生历史恢复均待后续实证。
+- Git回滚依据实际历史；本轮规划改动单独提交。未公开历史草案不改写；当前裁决D20–D23覆盖旧计数和纸型口径。

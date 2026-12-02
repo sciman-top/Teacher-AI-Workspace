@@ -16,7 +16,15 @@
     "write_scope": "runs/research/M0-01/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; read-only environment check"
+    "launch_gate": "teacher authorization; read-only environment check",
+    "owned_paths": [
+      "runs/research/M0-01/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M0-02",
@@ -35,7 +43,15 @@
     "write_scope": "runs/research/M0-02/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; approved non-sensitive samples"
+    "launch_gate": "teacher authorization; approved non-sensitive samples",
+    "owned_paths": [
+      "runs/research/M0-02/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M0-03",
@@ -48,7 +64,7 @@
       "M0-02"
     ],
     "deliverable": "正文OLE转原生公式实测对比报告",
-    "steps": "基于M0-02解剖清单与2026广州中考双版DOCX，比较现有本地转换工具、LibreOffice受限转换(注意3.1规范限制)与受控重建三种路线，核对正文公式语义与MS Word真机渲染效果",
+    "steps": "基于M0-02解剖清单与2026广州中考双版DOCX，比较现有本地转换工具、LibreOffice受限转换(注意3.1规范限制)与受控重建三种路线，核对正文公式语义与MS Word真机渲染效果；首次启动Office前执行E1可丢弃文稿与会话归属预检，不触碰真实未保存工作",
     "acceptance": "给出可复现转换成功率、公式语义偏差与Word打开无修复弹窗证据，确定主备路线",
     "fallback": "无法可靠转换的局部标明缺项走草稿交付，不预设自研MTEF解析器",
     "resource": "office",
@@ -56,7 +72,15 @@
     "write_scope": "runs/research/M0-03/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; M0-02 completed; serial office execution"
+    "launch_gate": "teacher authorization; M0-02 completed; serial office execution",
+    "owned_paths": [
+      "runs/research/M0-03/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M0-04",
@@ -67,15 +91,23 @@
     "title": "MS Office COM防误杀与已开窗口并发护栏实测",
     "depends_on": [],
     "deliverable": "Word与PowerPoint COM安全护栏实测报告",
-    "steps": "在本机已打开用户Word/PowerPoint窗口时，分别测试交互桌面串行转.doc与导.pdf，验证禁用宏、关告警、会话所有权回收不误杀",
-    "acceptance": "用户已开窗口零干扰零误杀，异常时可优雅降级跳过PDF先交付DOCX",
+    "steps": "以可丢弃文稿模拟已有窗口、未保存、多文稿、弹窗和超时；记录会话归属与恢复入口，分别验证Word/PPT生命周期；不以真实未保存工作作首次探针",
+    "acceptance": "已覆盖场景中用户文稿未被关闭或更改；仅清理由任务拥有的对象；失败保留证据并停止，不承诺未测试场景零干扰",
     "fallback": "仅交付DOCX/PPTX，由教师在Office中手动另存PDF",
     "resource": "office",
     "activation": "required",
     "write_scope": "runs/research/M0-04/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; interactive desktop session, serial office execution"
+    "launch_gate": "teacher authorization; interactive desktop session, serial office execution",
+    "owned_paths": [
+      "runs/research/M0-04/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M0-05",
@@ -89,12 +121,20 @@
     "steps": "用12年广州中考答案Markdown竞测temml(MIT)+mathml2omml(LGPL-3.0-or-later)与Pandoc 3的物理公式覆盖、Word与PowerPoint<a14:m><m:oMath>真机渲染、FormulaOfficeMathValidator结构校验与分发许可义务",
     "acceptance": "明确复杂物理公式缺口、Word/PPT双端渲染结果、LGPL/GPL分发义务与最终包体差异，不预设替换结论",
     "fallback": "保留Pandoc主链，条件候选暂不引入",
-    "resource": "windows",
+    "resource": "office",
     "activation": "conditional",
     "write_scope": "runs/research/M0-05/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; optional benchmark"
+    "launch_gate": "teacher authorization; optional benchmark",
+    "owned_paths": [
+      "runs/research/M0-05/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M0-06",
@@ -113,7 +153,15 @@
     "write_scope": "runs/research/M0-06/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "teacher authorization; approved text PDF sample"
+    "launch_gate": "teacher authorization; approved text PDF sample",
+    "owned_paths": [
+      "runs/research/M0-06/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M0-07",
@@ -129,7 +177,7 @@
       "M0-04"
     ],
     "deliverable": "M0实证汇总裁决与DECISIONS.md补录",
-    "steps": "汇总M0-01至M0-04(及已跑的M0-05/M0-06)实证证据，锁定正文OLE转换主备路线、公式生成链与COM护栏，确认是否影响IR结构，提交教师做阶段1编码授权裁决",
+    "steps": "汇总M0-01至M0-04(及已跑的M0-05/M0-06)实证证据，锁定正文OLE转换主备路线、公式生成链与COM护栏，确认是否影响IR结构，提交教师做阶段1编码授权裁决；记录DOCX首期支持范围与PDF尚未支持状态；默认公式链必须有Word/PPT双端证据，轻量竞测可跳过但该证据不可跳过；由整合者更新DECISIONS.md",
     "acceptance": "所有必选M0结论写入DECISIONS.md并获教师书面编码授权",
     "fallback": "任一核心实证不成立则按实证调整技术栈或收窄支持范围，不盲目进入编码",
     "resource": "teacher",
@@ -137,7 +185,16 @@
     "write_scope": "runs/research/M0-07/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M0-01..M0-04 completed; teacher review for coding go/no-go"
+    "launch_gate": "M0-01..M0-04 completed; teacher review for coding go/no-go",
+    "owned_paths": [
+      "runs/research/M0-07/",
+      "DECISIONS.md"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-00",
@@ -150,7 +207,7 @@
       "M0-07"
     ],
     "deliverable": "统一仓库工程骨架(package.json/tsconfig/src/shared/CLI入口)",
-    "steps": "在获编码授权后建立统一TS/Node 24 ESM工程骨架、tsconfig、node --test测试框架、CLI子命令分派骨架与src/shared/共享类型契约，为后续Wave 2五路并行提供稳定编译与接口边界",
+    "steps": "在获编码授权后建立统一TS/Node 24 ESM工程骨架、tsconfig、node --test测试框架、CLI子命令分派骨架与src/shared/共享类型契约，为后续Wave 2五路并行提供稳定编译与接口边界；冻结题目版本、来源引用、semantic_ready/缺项、人工覆盖失效的最小共享样例；整合者拥有根配置与CLI，后续公共接入由其逐波次完成",
     "acceptance": "空骨架构建、CLI --help与基线单测全绿，明确各模块导入规范与code_scope目录边界",
     "fallback": "无，作为所有并行编码任务的唯一底座前置",
     "resource": "none",
@@ -158,7 +215,25 @@
     "write_scope": "runs/research/M1-00/",
     "code_scope": "src/shared/",
     "status": "pending",
-    "launch_gate": "M0-07 approved and coding explicitly authorized by teacher"
+    "launch_gate": "M0-07 approved and coding explicitly authorized by teacher",
+    "owned_paths": [
+      "runs/research/M1-00/",
+      "src/shared/",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "src/cli/",
+      "tests/"
+    ],
+    "test_scope": [
+      "src/shared/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-01",
@@ -172,14 +247,27 @@
     ],
     "deliverable": "IR JSON Schema与TypeScript内核读写模块",
     "steps": "实现任务目录快照(input/ir/assets/work/checks/output)，每题同时保存语义内容块与原始包/对象/区域引用，支持内容哈希素材管理与共享材料题组groupId",
-    "acceptance": "单元测试覆盖Schema校验、稳定题ID与题组关联、损坏输入拒收",
+    "acceptance": "单元测试覆盖Schema校验、稳定题ID与题组关联、损坏输入拒收；与状态引擎消费相同版本/缺项样例，显示题号不充当身份",
     "fallback": "先以最小JSON任务清单配合手工确认运行",
     "resource": "none",
     "activation": "required",
     "write_scope": "runs/research/M1-01/",
     "code_scope": "src/ir/",
     "status": "pending",
-    "launch_gate": "M1-00 merged"
+    "launch_gate": "M1-00 merged",
+    "owned_paths": [
+      "runs/research/M1-01/",
+      "src/ir/"
+    ],
+    "test_scope": [
+      "src/ir/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-02",
@@ -193,14 +281,27 @@
     ],
     "deliverable": "三层合并器与批准失效逻辑模块",
     "steps": "实现source/ai_draft/teacher_override三层分离，teacher_override绑定来源版本号与内容哈希；源题干/选项/条件变更时保留人工修改但标needs_review并使旧批准失效；仅版式调整不失效科学批准",
-    "acceptance": "单测覆盖版本一致时人工优先、源变更时标待复核与旧批准失效、题组原子不拆散",
+    "acceptance": "单测覆盖版本一致时人工优先、源变更时标待复核与旧批准失效、题组原子不拆散；题干变化只使关联批准失效，纯版式调整不撤销科学批准；人工图和答案保留",
     "fallback": "人工修改单独存放覆写文件并手动核对",
     "resource": "none",
     "activation": "required",
     "write_scope": "runs/research/M1-02/",
     "code_scope": "src/state/",
     "status": "pending",
-    "launch_gate": "M1-00 merged"
+    "launch_gate": "M1-00 merged",
+    "owned_paths": [
+      "runs/research/M1-02/",
+      "src/state/"
+    ],
+    "test_scope": [
+      "src/state/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-03",
@@ -221,7 +322,20 @@
     "write_scope": "runs/research/M1-03/",
     "code_scope": "src/extract/preflight/",
     "status": "pending",
-    "launch_gate": "M1-00 merged"
+    "launch_gate": "M1-00 merged",
+    "owned_paths": [
+      "runs/research/M1-03/",
+      "src/extract/preflight/"
+    ],
+    "test_scope": [
+      "src/extract/preflight/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-04",
@@ -235,14 +349,27 @@
     ],
     "deliverable": "PowerShell 7安全Office COM桥脚本与Node调用层",
     "steps": "借鉴physics-ppt-toolkit@0ac82b0的PhysicsPpt.Common.ps1防误杀范式，替换classroom中直接Quit()的脚本，实现Word(.doc转.docx/导PDF)与PPT(导PDF)单机串行锁、限时、禁宏、会话所有权回收",
-    "acceptance": "真机已开Office窗口并发测试零误杀，超时或冲突可优雅降级跳过PDF",
+    "acceptance": "可丢弃文稿模拟已有Office窗口，已覆盖场景未关闭/修改他人文稿，超时或冲突可优雅降级跳过PDF",
     "fallback": "跳过自动PDF导出，仅交付DOCX/PPTX",
     "resource": "office",
     "activation": "required",
     "write_scope": "runs/research/M1-04/",
     "code_scope": "src/com/",
     "status": "pending",
-    "launch_gate": "M1-00 merged; serial office execution"
+    "launch_gate": "M1-00 merged; serial office execution",
+    "owned_paths": [
+      "runs/research/M1-04/",
+      "src/com/"
+    ],
+    "test_scope": [
+      "src/com/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-05",
@@ -255,7 +382,7 @@
       "M1-00"
     ],
     "deliverable": "三层交付目录与原子发布校验模块",
-    "steps": "实现01_交付物/02_阶段副本/03_原始备份目录管理；渲染产物先入暂存区完成版本号一致性与缺项检查，全部通过后原子发布，防止新版学生卷混入旧版答案",
+    "steps": "实现01_交付物/02_阶段副本/03_原始备份目录管理；渲染产物先入暂存区完成版本号一致性与缺项检查，全部通过后原子发布，防止新版学生卷混入旧版答案；以不可变版本目录+完成清单发布，文件占用/中断时保留旧完整包，不要求Windows目录热替换；局部重渲染后发布仍绑定同一任务版本",
     "acceptance": "单测覆盖半成品拦截、草稿显式标明与旧成功版本保留",
     "fallback": "人工核对输出目录时间戳与文件清单",
     "resource": "none",
@@ -263,7 +390,20 @@
     "write_scope": "runs/research/M1-05/",
     "code_scope": "src/publish/",
     "status": "pending",
-    "launch_gate": "M1-00 merged"
+    "launch_gate": "M1-00 merged",
+    "owned_paths": [
+      "runs/research/M1-05/",
+      "src/publish/"
+    ],
+    "test_scope": [
+      "src/publish/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-06a",
@@ -285,7 +425,20 @@
     "write_scope": "runs/research/M1-06a/",
     "code_scope": "src/extract/pairing/",
     "status": "pending",
-    "launch_gate": "M1-01/M1-03 merged"
+    "launch_gate": "M1-01/M1-03 merged",
+    "owned_paths": [
+      "runs/research/M1-06a/",
+      "src/extract/pairing/"
+    ],
+    "test_scope": [
+      "src/extract/pairing/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-06b",
@@ -301,14 +454,27 @@
     ],
     "deliverable": "正文OLE转原生公式模块与scan/extract完整CLI",
     "steps": "接入M0-07冻结的正文OLE转原生OMML主备路线，将转换结果回填进IR公式块并记录未达标局部，完成scan/extract CLI真机验证",
-    "acceptance": "2026广州中考双版提取后正文公式转为可编辑原生OMML，无法转换局部显式标草稿/缺项",
+    "acceptance": "2026广州中考双版提取后正文公式转为可编辑原生OMML，无法转换局部显式标草稿/缺项；默认公式生成链同时验证Word/PPT原生封装，条件竞测未启动也必须满足",
     "fallback": "无法转换局部标明缺项走草稿状态，不以图片冒充原生公式",
     "resource": "office",
     "activation": "required",
     "write_scope": "runs/research/M1-06b/",
     "code_scope": "src/extract/ole/",
     "status": "pending",
-    "launch_gate": "M1-01/M1-03/M1-04 merged; serial office execution"
+    "launch_gate": "M1-01/M1-03/M1-04 merged; serial office execution",
+    "owned_paths": [
+      "runs/research/M1-06b/",
+      "src/extract/ole/"
+    ],
+    "test_scope": [
+      "src/extract/ole/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-07",
@@ -320,10 +486,11 @@
     "depends_on": [
       "M1-01",
       "M1-02",
-      "M1-06a"
+      "M1-06a",
+      "M1-06b"
     ],
     "deliverable": "答案精简准备/回写与四层校验CLI(answers)",
-    "steps": "打通学科网已选解析卷直入后半链捷径；按classroom-answer-toolkit规范生成精简版答案并保留原解析版；实现原解析/最终结论/必要推理与评分要点/展示表达四层校验及物理符号规则检查",
+    "steps": "打通学科网已选解析卷直入后半链捷径；按classroom-answer-toolkit规范生成精简版答案并保留原解析版；实现原解析/最终结论/必要推理与评分要点/展示表达四层校验及物理符号规则检查；生产完成依赖semantic_ready：正文公式和决定语义的图完整，缺项题仅进异常区；可先基于固定共享样例开发，不据此标实卷验收通过",
     "acceptance": "最终数值与单位自动比对，缺失评分要点或读图类题自动标黄提醒教师复核",
     "fallback": "保留原解析版供教师直接微调",
     "resource": "host",
@@ -331,7 +498,20 @@
     "write_scope": "runs/research/M1-07/",
     "code_scope": "src/answers/",
     "status": "pending",
-    "launch_gate": "M1-01/M1-02/M1-06a merged"
+    "launch_gate": "M1-01/M1-02/M1-06a merged",
+    "owned_paths": [
+      "runs/research/M1-07/",
+      "src/answers/"
+    ],
+    "test_scope": [
+      "src/answers/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-10",
@@ -353,7 +533,20 @@
     "write_scope": "runs/research/M1-10/",
     "code_scope": "src/drawings/",
     "status": "pending",
-    "launch_gate": "M1-01/M1-02 merged"
+    "launch_gate": "M1-01/M1-02 merged",
+    "owned_paths": [
+      "runs/research/M1-10/",
+      "src/drawings/"
+    ],
+    "test_scope": [
+      "src/drawings/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-11",
@@ -365,10 +558,11 @@
     "depends_on": [
       "M1-01",
       "M1-02",
-      "M1-06a"
+      "M1-06a",
+      "M1-06b"
     ],
     "deliverable": "多卷选题与单题秒换CLI(candidates/check)",
-    "steps": "实现多卷合并候选池与跨卷相似题指纹聚类去重、分级图文候选(图决定语义题带图或标信息不完整)、程序硬约束+AI整卷通读与局部复核、单题秒换局部重验与同步重排",
+    "steps": "实现多卷合并候选池与跨卷相似题指纹聚类去重、分级图文候选(图决定语义题带图或标信息不完整)、程序硬约束+AI整卷通读与局部复核、单题秒换局部重验与同步重排；生产完成依赖semantic_ready：正文公式和决定语义的图完整，缺项题仅进异常区；可先基于固定共享样例开发，不据此标实卷验收通过；相似文本只生成疑似重复组；确证完全重复须核对公式/选项/数值/图/版本，保留所有来源，不自动跨版本拼答案；实现无AI硬约束组合与不可满足原因输出，保留教师终审",
     "acceptance": "硬约束违规为0，跨卷重复原题自动折叠，换题后重算总分与题号且不覆盖其他题teacher_override",
     "fallback": "候选不足或冲突时集中提示教师手工选定",
     "resource": "host",
@@ -376,7 +570,20 @@
     "write_scope": "runs/research/M1-11/",
     "code_scope": "src/select/",
     "status": "pending",
-    "launch_gate": "M1-01/M1-02/M1-06a merged"
+    "launch_gate": "M1-01/M1-02/M1-06a merged",
+    "owned_paths": [
+      "runs/research/M1-11/",
+      "src/select/"
+    ],
+    "test_scope": [
+      "src/select/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-08",
@@ -384,7 +591,7 @@
     "lane": "C",
     "wave": 3,
     "parallel_group": "W3-office",
-    "title": "Word三件套导出器(含A4/A3双栏纸型与手绘占位)",
+    "title": "Word三件套导出器（明确毫米纸型、栏数与手绘占位）",
     "depends_on": [
       "M1-01",
       "M1-04",
@@ -395,7 +602,7 @@
       "M1-10"
     ],
     "deliverable": "Word与PDF三件套渲染模块(学生卷/精简答案/原解析)",
-    "steps": "窄吸收export-answer-docx.mjs并扩展三套输出；支持A4_single与A3_double(8K双栏)纸型参数槽、keepNext防撕裂、选项自适应排布、答题留白、手绘占位与回填、黑白彩图提示及COM导出PDF",
+    "steps": "窄吸收export-answer-docx.mjs并扩展三套输出；支持A4_single与A3_double(A3双栏)，8开另按实际尺寸纸型参数槽、keepNext防撕裂、选项自适应排布、答题留白、手绘占位与回填、黑白彩图提示及COM导出PDF；A3=297×420mm，8开按实际纸张另设参数；题组可跨页并重复必要材料，不强行整组keepNext；原始源文件另存，派生原解析版允许等价公式转换",
     "acceptance": "MS Word真机打开无修复弹窗，正文公式全部可编辑原生OMML，A4/A3双栏与PDF排版一致",
     "fallback": "跳过PDF导出先交付DOCX",
     "resource": "office",
@@ -403,7 +610,20 @@
     "write_scope": "runs/research/M1-08/",
     "code_scope": "src/render/word/",
     "status": "pending",
-    "launch_gate": "M1-06b/M1-07/M1-10 merged; serial office execution"
+    "launch_gate": "M1-06b/M1-07/M1-10 merged; serial office execution",
+    "owned_paths": [
+      "runs/research/M1-08/",
+      "src/render/word/"
+    ],
+    "test_scope": [
+      "src/render/word/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-09",
@@ -417,7 +637,8 @@
       "M1-04",
       "M1-05",
       "M1-07",
-      "M1-10"
+      "M1-10",
+      "M1-06b"
     ],
     "deliverable": "四档自适应讲评PPTX生成器(含--only子集)",
     "steps": "修复classroom export-lesson-pptx.mjs中L340/L412/L425/L470/L498/L508/L531/L544仅取figures[0]缺陷；基于参数化主题槽+自生成OOXML实现S/M/L/D四档自适应分页、手绘答图对比、--only指定错题号子集导出与原生OMML公式",
@@ -428,7 +649,20 @@
     "write_scope": "runs/research/M1-09/",
     "code_scope": "src/render/pptx/",
     "status": "pending",
-    "launch_gate": "M1-04/M1-07/M1-10 merged; serial office execution"
+    "launch_gate": "M1-04/M1-07/M1-10 merged; serial office execution",
+    "owned_paths": [
+      "runs/research/M1-09/",
+      "src/render/pptx/"
+    ],
+    "test_scope": [
+      "src/render/pptx/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-12",
@@ -452,7 +686,20 @@
     "write_scope": "runs/research/M1-12/",
     "code_scope": "src/web/",
     "status": "pending",
-    "launch_gate": "M1-08/M1-09/M1-10/M1-11 merged"
+    "launch_gate": "M1-08/M1-09/M1-10/M1-11 merged",
+    "owned_paths": [
+      "runs/research/M1-12/",
+      "src/web/"
+    ],
+    "test_scope": [
+      "src/web/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M1-13",
@@ -472,12 +719,23 @@
     "steps": "保持.agents/skills/下现有6份Skill总数不变，将答案精简写入teacher-exam-assembly，按已定型CLI补齐调用步骤、分级候选、手绘底图与异常接管规则",
     "acceptance": "test_skill_metadata通过，至少一个主力宿主实测可按Skill跑通调用",
     "fallback": "普通Markdown指令手册手动引用",
-    "resource": "none",
+    "resource": "host",
     "activation": "required",
     "write_scope": "runs/research/M1-13/",
     "code_scope": ".agents/skills/",
     "status": "pending",
-    "launch_gate": "M1-07..M1-11 merged"
+    "launch_gate": "M1-07..M1-11 merged",
+    "owned_paths": [
+      "runs/research/M1-13/",
+      ".agents/skills/"
+    ],
+    "test_scope": [],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M1-14",
@@ -499,7 +757,15 @@
     "write_scope": "runs/research/M1-14/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M1-12/M1-13 merged; teacher review scheduled"
+    "launch_gate": "M1-12/M1-13 merged; teacher review scheduled",
+    "owned_paths": [
+      "runs/research/M1-14/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M2-01",
@@ -520,7 +786,20 @@
     "write_scope": "runs/research/M2-01/",
     "code_scope": "src/bank/storage/",
     "status": "pending",
-    "launch_gate": "M1-14 accepted by teacher"
+    "launch_gate": "M1-14 accepted by teacher",
+    "owned_paths": [
+      "runs/research/M2-01/",
+      "src/bank/storage/"
+    ],
+    "test_scope": [
+      "src/bank/storage/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M2-02",
@@ -541,7 +820,20 @@
     "write_scope": "runs/research/M2-02/",
     "code_scope": "src/bank/search/",
     "status": "pending",
-    "launch_gate": "M1-14 accepted by teacher"
+    "launch_gate": "M1-14 accepted by teacher",
+    "owned_paths": [
+      "runs/research/M2-02/",
+      "src/bank/search/"
+    ],
+    "test_scope": [
+      "src/bank/search/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M2-03",
@@ -555,7 +847,7 @@
       "M2-02"
     ],
     "deliverable": "题库入库、Excel台账与权限过滤CLI(bank)",
-    "steps": "实现文件夹精选一键入库、Excel题库台账导出与修改冲突预览导回、allow_local/allow_external_ai/allow_redistribute三类权限字段与导出过滤",
+    "steps": "实现文件夹精选一键入库、Excel题库台账导出与修改冲突预览导回、allow_local/allow_external_ai/allow_redistribute三类权限字段与导出过滤；接入M1-11规则组合器与题库候选接口，明确无AI路径可独立生成并解释硬约束结果",
     "acceptance": "第三方下载题默认禁止进入外发包，Excel导回不破坏稳定ID与人工确认标签",
     "fallback": "只读导出Excel台账，标签修改在本地预览页完成",
     "resource": "windows",
@@ -563,7 +855,20 @@
     "write_scope": "runs/research/M2-03/",
     "code_scope": "src/bank/sync/",
     "status": "pending",
-    "launch_gate": "M2-01/M2-02 merged"
+    "launch_gate": "M2-01/M2-02 merged",
+    "owned_paths": [
+      "runs/research/M2-03/",
+      "src/bank/sync/"
+    ],
+    "test_scope": [
+      "src/bank/sync/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M2-04",
@@ -584,7 +889,15 @@
     "write_scope": "runs/research/M2-04/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M2-03 merged"
+    "launch_gate": "M2-03 merged",
+    "owned_paths": [
+      "runs/research/M2-04/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M3-01",
@@ -594,10 +907,10 @@
     "parallel_group": "W6-score-prep",
     "title": "学生历史私密目录隔离核查与数据模型落地",
     "depends_on": [
-      "M0-01"
+      "M1-00"
     ],
     "deliverable": "私密目录核查清单与学生历史存储Schema",
-    "steps": "核查独立本地私密目录避开OneDrive等云盘同步与联网Agent工作区；按contracts/README.md落地稳定student_uid、转班/离校、考试版本、满分、小题分、缺考/未录入/0分及改分审计Schema",
+    "steps": "核查独立本地私密目录避开OneDrive等云盘同步与联网Agent工作区；按contracts/README.md落地稳定student_uid、转班/离校、考试版本、满分、小题分、缺考/未录入/0分及改分审计Schema；定义考试导入批次指纹与事务、学生匹配冲突、原始/订正观测类型、备份和迁移版本；目录检查可提前只读设计，Schema编码须等待底座",
     "acceptance": "私密目录与教学资产彻底分离，默认排除于分享包和联网Agent目录外",
     "fallback": "真实学生数据暂缓接入，仅用合成数据验证",
     "resource": "windows",
@@ -605,7 +918,20 @@
     "write_scope": "runs/research/M3-01/",
     "code_scope": "src/scores/schema/",
     "status": "pending",
-    "launch_gate": "M0-01 completed; synthetic data only"
+    "launch_gate": "coding explicitly authorized; M1-00 merged; synthetic data only",
+    "owned_paths": [
+      "runs/research/M3-01/",
+      "src/scores/schema/"
+    ],
+    "test_scope": [
+      "src/scores/schema/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M3-02",
@@ -626,7 +952,15 @@
     "write_scope": "runs/research/M3-02/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M0-04 passed; serial office execution"
+    "launch_gate": "M0-04 passed; serial office execution",
+    "owned_paths": [
+      "runs/research/M3-02/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M3-03",
@@ -641,15 +975,28 @@
       "M3-02"
     ],
     "deliverable": "本地成绩与学生历史分析CLI(scores)",
-    "steps": "实现学校.xlsx导入(学号文本/缺考与未录入与0分区分/重名提示)、学生历史明细写入与改分审计、跨考标准化趋势(得分率/群体百分位)与小题得分率报表(采用M3-02实证图表路线)",
+    "steps": "实现学校.xlsx导入(学号文本/缺考与未录入与0分区分/重名提示)、学生历史明细写入与改分审计、跨考标准化趋势(得分率/群体百分位)与小题得分率报表(采用M3-02实证图表路线)；实现重复导入幂等、失败事务回滚、人工改分审计、本地私密备份恢复与迁移失败恢复；实现严格白名单聚合导出（题目版本/考试版本/日期/群体/满分/有效人数/缺考口径/观测类型），自由文本与小样本需审查，不以无姓名自动断言匿名；Excel COM若选中须验证其生命周期并串行",
     "acceptance": "合成真值核对零误差，明确标注不同满分/群体比较边界，原表只读不动",
     "fallback": "保持独立离线Excel统计模板",
-    "resource": "windows",
+    "resource": "office",
     "activation": "required",
     "write_scope": "runs/research/M3-03/",
     "code_scope": "src/scores/engine/",
     "status": "pending",
-    "launch_gate": "M1-00/M3-01/M3-02 merged"
+    "launch_gate": "M1-00/M3-01/M3-02 merged",
+    "owned_paths": [
+      "runs/research/M3-03/",
+      "src/scores/engine/"
+    ],
+    "test_scope": [
+      "src/scores/engine/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M3-04",
@@ -657,13 +1004,13 @@
     "lane": "D",
     "wave": 6,
     "parallel_group": "W6-accept",
-    "title": "成绩模块真值验收与脱敏汇总导出(可选回流题库)",
+    "title": "学生历史、恢复与版本化聚合出口真值验收",
     "depends_on": [
       "M3-03",
       "M1-14"
     ],
-    "deliverable": "成绩分析验收报告与脱敏汇总JSON导出开关",
-    "steps": "验收历史趋势与小题统计口径；实现脱敏聚合JSON导出(仅含item_id/cohort/sample_size/score_rate)供选题或--only讲评PPT使用；若M2-01已完成则可选验证写回题库实测得分率字段",
+    "deliverable": "统计真值、历史恢复及聚合出口验收证据（不在验收任务新增实现）",
+    "steps": "以合成数据验收重复导入不增记录、重名不猜合并、缺考/缺录/0分、跨考口径、改分审计、私密备份恢复与失败迁移恢复；核对M3-03聚合白名单及版本上下文；M2-01完成后可选验证独立观测回流，不覆盖为单一难度",
     "acceptance": "教师确认统计口径与展示可读性，外传聚合JSON零学生个人标识",
     "fallback": "关闭自动联动，手动挑选高失分题号",
     "resource": "teacher",
@@ -671,7 +1018,15 @@
     "write_scope": "runs/research/M3-04/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M3-03/M1-14 verified; real student data requires separate boundary confirmation"
+    "launch_gate": "M3-03/M1-14 verified; real student data requires separate boundary confirmation",
+    "owned_paths": [
+      "runs/research/M3-04/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
   },
   {
     "id": "M4-01",
@@ -679,12 +1034,12 @@
     "lane": "C",
     "wave": 7,
     "parallel_group": "W7-dist",
-    "title": "KB级资产包构建与版本兼容清单",
+    "title": "轻量资产包构建与版本兼容清单",
     "depends_on": [
       "M1-14"
     ],
     "deliverable": "可独立分发的资产包与manifest.json(SHA-256)",
-    "steps": "打包通用默认规范、蓝图、词表、6份Skill与检查清单为KB级资产包，附schema_version、min_app_version、许可声明与逐文件SHA-256清单",
+    "steps": "打包通用默认规范、蓝图、词表、6份Skill与检查清单为轻量资产包，附schema_version、min_app_version、许可声明与逐文件SHA-256清单",
     "acceptance": "另一台机器或新目录解压后可被Agent宿主直接加载，硬断言不含个人隐私与第三方题目",
     "fallback": "以Git仓库Release附件形式分发",
     "resource": "none",
@@ -692,7 +1047,18 @@
     "write_scope": "runs/research/M4-01/",
     "code_scope": "dist/asset-pack/",
     "status": "pending",
-    "launch_gate": "M1-14 accepted"
+    "launch_gate": "M1-14 accepted",
+    "owned_paths": [
+      "runs/research/M4-01/",
+      "dist/asset-pack/"
+    ],
+    "test_scope": [],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M4-02",
@@ -703,11 +1069,12 @@
     "title": "Inno Setup用户态安装器与便携ZIP打包(含M1-M3完整套件)",
     "depends_on": [
       "M1-14",
-      "M2-03",
-      "M3-04"
+      "M2-04",
+      "M3-04",
+      "M4-03"
     ],
     "deliverable": "用户态安装器、便携ZIP与第三方许可声明",
-    "steps": "复用classroom-answer-toolkit的Inno Setup 6脚本骨架，打包涵盖M1-M3完整套件的免管理员安装器(主)与便携ZIP(辅)，程序与教学/私密数据目录彻底分离，随附MIT/GPL/LGPL第三方许可声明",
+    "steps": "复用classroom-answer-toolkit的Inno Setup 6脚本骨架，打包涵盖M1-M3完整套件的免管理员安装器(主)与便携ZIP(辅)，程序与教学/私密数据目录彻底分离，随附MIT/GPL/LGPL第三方许可声明；对最终合并commit重新构建，记录源码commit、工具版本及发行物SHA-256，禁止拿旧包代替新版本验收",
     "acceptance": "支持无题库公开版与校内完整版同代码分包，安装卸载不触碰用户数据目录，无缺失运行库报错",
     "fallback": "先仅分发资产包与脚本安装指南",
     "resource": "windows",
@@ -715,7 +1082,18 @@
     "write_scope": "runs/research/M4-02/",
     "code_scope": "installer/",
     "status": "pending",
-    "launch_gate": "M1-14/M2-03/M3-04 accepted"
+    "launch_gate": "M1-14/M2-03/M3-04 accepted",
+    "owned_paths": [
+      "runs/research/M4-02/",
+      "installer/"
+    ],
+    "test_scope": [],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M4-03",
@@ -736,7 +1114,20 @@
     "write_scope": "runs/research/M4-03/",
     "code_scope": "src/bank/migration/",
     "status": "pending",
-    "launch_gate": "M2-03 merged"
+    "launch_gate": "M2-03 merged",
+    "owned_paths": [
+      "runs/research/M4-03/",
+      "src/bank/migration/"
+    ],
+    "test_scope": [
+      "src/bank/migration/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   },
   {
     "id": "M4-04",
@@ -751,7 +1142,7 @@
       "M4-03"
     ],
     "deliverable": "同行独立试用与稳定版发布门禁报告",
-    "steps": "邀请1-2位校内初中物理同行在普通办公机独立完成安装、启动与一次完整组卷交付，记录求助点、杀软/SmartScreen与Office兼容表现",
+    "steps": "邀请1-2位校内初中物理同行在普通办公机独立完成安装、启动与一次完整组卷交付，记录求助点、杀软/SmartScreen与Office兼容表现；验收实际M4-02发行物哈希，安装、升级、导入冲突、数据保留与恢复均关联同一版本；变更后重新构建受影响发行物",
     "acceptance": "非开发者同行独立跑通完整流程且无阻断问题，方可标为稳定版",
     "fallback": "记录卡点并退回内部试用版",
     "resource": "teacher",
@@ -759,6 +1150,79 @@
     "write_scope": "runs/research/M4-04/",
     "code_scope": "",
     "status": "pending",
-    "launch_gate": "M4-01/M4-02/M4-03 verified locally"
+    "launch_gate": "M4-01/M4-02/M4-03 verified locally",
+    "owned_paths": [
+      "runs/research/M4-04/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "纯代码/结构检查可并行；实际Office操作严格串行，宿主额度错峰，教师确认集中批次；任务可能同时需要多种资源，执行前逐操作登记"
+  },
+  {
+    "id": "M1-06c",
+    "phase": "M1",
+    "lane": "A",
+    "wave": 3,
+    "parallel_group": "W3-logic",
+    "title": "文字PDF条件生产接入与阅读顺序/图题完整性",
+    "depends_on": [
+      "M1-01",
+      "M1-03",
+      "M0-06"
+    ],
+    "deliverable": "PDF适配器与支持范围证据",
+    "steps": "仅M0-06已完成且路线获采纳才实现；验证双栏/跨页顺序、题图坐标、公式与缺项状态，复用共同IR；实验跳过或失败则入口明确不支持PDF",
+    "acceptance": "获准真实PDF可追溯到源区域，无静默缺图缺公式；未达标输入被明确拦截为待支持",
+    "fallback": "首条正式链限定DOCX，旧DOC经验证转换；PDF保留目标但明确待支持",
+    "resource": "none",
+    "activation": "conditional",
+    "write_scope": "runs/research/M1-06c/",
+    "code_scope": "src/extract/pdf/",
+    "status": "pending",
+    "launch_gate": "coding explicitly authorized; M0-06 done and route approved",
+    "owned_paths": [
+      "runs/research/M1-06c/",
+      "src/extract/pdf/"
+    ],
+    "test_scope": [
+      "src/extract/pdf/__tests__/"
+    ],
+    "integration_requests": [
+      "CLI分派、package.json/锁文件、共享类型和跨模块样例由整合者处理；本任务提交接口/依赖请求与复现证据，不自行修改公共文件"
+    ],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
+  },
+  {
+    "id": "M1-15",
+    "phase": "M1",
+    "lane": "D",
+    "wave": 4,
+    "parallel_group": "W4-accept",
+    "title": "阶段1内部试用包与普通办公机首次使用验证",
+    "depends_on": [
+      "M1-14"
+    ],
+    "deliverable": "限定M1能力的内部试用包与首次启动证据",
+    "steps": "整合者按已验收M1版本组合现有工具与默认资产，记录依赖、版本和首次操作；不承诺M2/M3或稳定发行，不新增并行业务实现",
+    "acceptance": "普通办公机能启动且明确支持范围、依赖与数据目录，失败有退出说明",
+    "fallback": "保留开发环境交付，不宣称可分发",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M1-15/",
+    "code_scope": "",
+    "status": "pending",
+    "launch_gate": "M1-14 verified; packaging activity authorized",
+    "owned_paths": [
+      "runs/research/M1-15/"
+    ],
+    "test_scope": [],
+    "integration_requests": [],
+    "stop_condition": "交付物及最低证据齐备即停止；缺授权/接口/样本或路线失败标blocked并说明替代，不扩写集或降低正式门槛",
+    "validation_boundary": "任务就绪只表示DAG前置满足；资源、授权、完整写集和实际接口仍由协调者核对",
+    "resource_notes": "按输出目录隔离；若实际需要Office/宿主/教师，先登记相应资源再执行，不能仅按此摘要放行"
   }
 ]

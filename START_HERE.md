@@ -4,18 +4,23 @@
 > 你是本项目协调者。读取 `AGENTS.md`、`README.md`、`DECISIONS.md`、`plan/ROADMAP.md`、`plan/PARALLEL.md`、`plan/tasks.json`，运行基线自检（`python tools/check_plan.py` 与 `python -m unittest discover -s tests -v`）。不要按已归档的旧 V6.0 草案大规模编码。先按资源锁与波次派发获授权的 M0 实证任务，经 `M0-07` 汇总裁决且获教师明确编码授权后，再由 `M1-00` 建立统一 TS/Node 24 工程骨架并按互斥 `code_scope` 展开并行开发。每个任务只读所需文档，输出真实证据、失败项、降级与未验证边界；所有付费 API 默认关闭。
 
 ## 执行 Agent 指令（复制到各泳道并行 Agent）
-> 读取 `AGENTS.md`、对应模块设计文档（按需查阅 `docs/01`–`09` 与 `contracts/README.md`）、自己的任务卡及前置证据。仅在独立 worktree 的 `write_scope`（`runs/research/<ID>/`）与 `code_scope` 内写入；不得修改公共规范、其他泳道代码或 `package.json`（公共变更提补丁交整合者合并）。输出 `report.md`（参考 `templates/task-report.md`）与 `metrics.json`（参考 `examples/metrics.json`），不含敏感数据；测试未执行则明说。若缺样本、缺权限或路线不成立，立即停止并回报替代方案。
+> 读取 `AGENTS.md`、对应模块设计文档（按需查阅 `docs/01`–`09` 与 `contracts/README.md`）、自己的任务卡及前置证据。仅在独立 worktree 的经协调者核对的 `owned_paths` 内写入（包含独占报告目录与模块目录；`code_scope`仅为兼容摘要）；不得修改公共规范、其他泳道代码或 `package.json`（公共变更提补丁交整合者合并）。输出 `report.md`（参考 `templates/task-report.md`）与 `metrics.json`（参考 `examples/metrics.json`），不含敏感数据；测试未执行则明说。若缺样本、缺权限或路线不成立，立即停止并回报替代方案。
 
 ## 日常教学使用指令
 > 在本项目上下文中处理我的任务。按需加载 `profiles/physics-personal.md`、对应 Skill（`.agents/skills/`，共 6 份）与模板。优先使用已验证主路线及现有订阅。原件只读；正文公式必须为 Office 原生公式（含正文 OLE），无法可靠处理的局部集中列出并标草稿/缺项，人工修正后只重做受影响部分。交付完即结束，零强制复盘。
 
-## 第一批派发（Wave 0 只读实证，须逐项获教师授权）
+## 第一批候选任务（须符合当前授权，禁止自动启动实验）
 - `M0-01`（Lane D / `windows`）：真实环境与宿主 `.agents/skills/` 发现盘点
 - `M0-02`（Lane A / `none`）：`2026广州中考` 双版 DOCX 只读结构解剖（与新样本追加）
 - `M0-03`（Lane A / `office`，依赖 `M0-02`）：正文 MathType OLE 转原生 OMML 路线实测
 - `M0-04`（Lane C / `office`，与 `M0-03` 严格单机串行）：MS Office COM 防误杀与已开窗口并发护栏实测
-- `M0-05`（Lane A / `windows`，conditional）：轻量公式链条件竞测（`temml` [MIT] + `mathml2omml` [LGPL-3.0-or-later] vs Pandoc 3，含 PPTX `a14:m`）
+- `M0-05`（Lane A / `office`，conditional）：轻量公式链条件竞测（`temml` [MIT] + `mathml2omml` [LGPL-3.0-or-later] vs Pandoc 3，含 PPTX `a14:m`）
 - `M0-06`（Lane A / `none`，conditional）：文字型 PDF 提取与坐标还原基线测试（`pdfjs-dist`）
 - 全部必选 M0 完成后进入 `M0-07`（M0 实证汇总与技术路线冻结闸门），获教师编码授权后先执行 `M1-00`（TS/Node 24 工程脚手架），再展开 Wave 2 并行开发。
 
 执行 `python tools/check_plan.py` 校验计划 DAG 与并行写集；执行 `python tools/check_plan.py --status <本地状态文件.json>` 查看当前依赖已满足的任务（仅作协调参考，不构成执行授权）。
+
+## 当前授权与停止点（2026-12-02）
+用户已授权按评审自动修复规划基线，但明确暂不进入执行编码。本次只维护文档与任务数据并运行已有基线检查；不启动M0转换/Office/宿主探测，不编写产品或校验器代码，不将任务状态改为完成。后续实验可按明确输入、输出、允许的Office操作和恢复边界成组授权，无需机械逐项重复询问；本次文档授权不代替实验或编码授权。
+
+现有6份Skill仍为初稿，M1-13完成前不视为已可用产品入口；旧CLI示例属于目标接口。派发前读取owned_paths/test_scope/integration_requests/stop_condition，code_scope仅为旧校验器的单目录兼容视图，不能代表完整写入授权。

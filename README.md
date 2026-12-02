@@ -1,6 +1,6 @@
 # Teacher AI Workspace V7.0 — 初中物理教师 AI 教学与办公效率套件
 
-**2026-12-02 | 设计基线已收敛，待阶段 0 实证（尚无生产代码） | 代码许可：MIT**
+**2026-12-02 | 规划已按评审修订，待阶段 0 实证（尚无生产代码） | 代码许可：MIT**
 
 ## 项目定位
 打造一套面向初中物理教师（Windows + MS Office 主力环境）的轻量化本地教学与办公效率套件：**以有限确定性内核、可替换三轨入口与开放资产包，打通“多源试题与答案 → 科学选题 / 已选卷直入 → 答案精简 → 学生卷 / 答案 / 自适应讲评课件 + 学生历史成绩分析”的可靠交付链**，并支持向校内同行分享、升级与个人资产长期沉淀。
@@ -17,7 +17,7 @@
 ## 文档导航（单一真源）
 - `AGENTS.md`：项目级最高执行规则（项目契约 2.0）。
 - `START_HERE.md`：协调者与并行 Agent 执行启动指南。
-- `DECISIONS.md`：关键裁决记录（D01–D19）与历史草案登记。
+- `DECISIONS.md`：关键裁决记录（D01–D23）与历史草案登记。
 - `contracts/README.md`：双轨 IR、三层版本状态、学生历史与资产包兼容契约。
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
@@ -29,7 +29,7 @@
 - `docs/08_SECURITY_DEPLOY.md`：数据域隔离、Office COM 护栏、打包分发与备份恢复。
 - `docs/09_MIGRATION.md`：四个同级仓库吸收矩阵（PhysicsVizLab 独立）与历史草案登记。
 - `workflows/RECIPES.md`：5 个核心业务工作流配方。
-- `plan/ROADMAP.md`、`plan/EXPERIMENTS.md`、`plan/PARALLEL.md`、`plan/TASKS.md`、`plan/tasks.json`：分阶段路线图、实证协议与 35 项并行任务 DAG。
+- `plan/ROADMAP.md`、`plan/EXPERIMENTS.md`、`plan/PARALLEL.md`、`plan/TASKS.md`、`plan/tasks.json`：分阶段路线图、实证协议与 37 项任务 DAG（含条件PDF接入与M1内部试用）。
 
 ## 自检命令
 ```bash
@@ -38,3 +38,5 @@ python -m unittest discover -s tests -v
 ```
 
 > **当前状态**：本仓已完成 V7.0 设计基线收敛与 Git 初始化快照；业务代码、阶段 0 真实样本实证、MS Office 真机验收尚未启动。
+
+当前用户授权仅覆盖规划修订与已有检查，暂不进入执行编码或Office实验。任务就绪不代表授权；详见START_HERE.md与plan/PARALLEL.md。现有6份Skill为初稿，能力待后续实证。

@@ -63,10 +63,17 @@ flowchart TD
 | **Office COM 桥** | PowerShell 7 薄脚本（交互桌面会话、单机串行、禁用宏、会话所有权防误杀） | MIT；借鉴 `physics-ppt-toolkit` 防误杀范式，Word/PPT/Excel 分别实测 | 阶段 0/1 本机已开 Office 窗口并发测试 |
 | **结构与符号校验** | `physics-symbols.json` + 可选调用 `FormulaOfficeMathValidator` | 不强迫发布包携带 .NET SDK | 按需启用 |
 | **本地预览界面** | Node 内置 HTTP + 单页静态页面（Edge `--app` 优先，自动回落默认浏览器） | 无重型桌面壳（不做 Electron/WPF） | 阶段 1 最小预览页实测 |
-| **打包与分发** | 资产包（KB 级先行）+ Inno Setup 6 用户态安装器（主）+ 便携 ZIP（辅） | 程序目录与用户数据目录彻底分离 | 阶段 4 干净非开发者办公机验收 |
+| **打包与分发** | 资产包（轻量先行，大小实测）+ Inno Setup 6 用户态安装器（主）+ 便携 ZIP（辅） | 程序目录与用户数据目录彻底分离 | 阶段 4 干净非开发者办公机验收 |
 
 ## 4. 目录布局与资产分层
 - **程序安装目录**：`%LOCALAPPDATA%\Programs\TeacherAIWorkspace\`（`runtime/`、`app/`、`tools/`），升级可整体替换。
 - **教学资产目录**（用户自选，与程序分离，支持备份与筛选导出）：`bank/`（SQLite + 哈希媒体）、`profiles/`（个人规范/蓝图/主题参数）、`templates/`、`golden/`（黄金样本）、`output/`（按任务分目录）。
 - **学生历史私密目录**（独立于教学资产，**默认避开 OneDrive 等云盘同步目录**，不进任何分享包与联网 Agent 工作区）：保存学生稳定标识、考试版本、总分/小题分、缺考与订正记录。
 - **Skill 划分**：维持 `.agents/skills/` 下现有 6 份（`teacher-question-processing`、`teacher-exam-assembly`、`teacher-document-production`、`teacher-quality-review`、`teacher-resource-workflow`、`learn-and-improve`），**不新增 Skill**，重点补齐工作流深度。
+
+## 5. 最终集成与能力边界
+- 终态为可安装本地工作台、独立资产/Skill和专用薄工具；CLI与最小本地界面共用业务服务，不另建编排平台。三种业务入口共用题目身份、版本与后半链。
+- PDF选型属于候选路线：M0-06完成且路线获采纳后由M1-06c接入；未验收前明确不支持。默认正文公式链无论是否进行轻量竞测，均须验证Word与PPT原生结构、编辑和渲染。
+- 共享材料依赖完整性与物理分页分离；近似重复不自动合并。模块共同遵守contracts中的semantic_ready与失效语义。
+- 发布采用不可变版本目录和完成清单，保留旧完整交付；私密历史数据库单独进行事务导入、幂等、审计、备份恢复与版本迁移，不随题库分享。
+- 代码目录互斥只减少文件冲突；公共配置、CLI、依赖锁文件及共享接口由整合者逐波次接入并验证真实调用。最终发行物须由最终合并commit重建并登记哈希。

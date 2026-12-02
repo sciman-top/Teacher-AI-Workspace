@@ -10,3 +10,11 @@
 - 建议裁决（REUSE/ADAPT/BUILD_LIMITED/SIMPLIFY/DEFER/DROP）：
 - 是否达到生产准入（默认否；需独立实证）：
 - 建议变更及回滚方法：
+
+## 派发前确认（沿用现有模板，不另建调度系统）
+- 输入commit / 获准样例 / 依赖接口及版本：
+- 拥有的文件与测试目录（owned_paths / test_scope）：
+- 整合者代改公共文件及接入请求（integration_requests）：
+- 逐操作资源（Office串行 / 宿主错峰 / 教师批量确认）：
+- 最低充分证据、失败出口与停止点：
+- 整合后的CLI/跨模块调用证据及未证明能力：
