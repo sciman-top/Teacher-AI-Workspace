@@ -17,7 +17,7 @@
 ## 文档导航（单一真源）
 - `AGENTS.md`：项目级最高执行规则（项目契约 2.0）。
 - `START_HERE.md`：协调者与并行 Agent 执行启动指南。
-- `DECISIONS.md`：关键裁决记录（D01–D23）与历史草案登记。
+- `DECISIONS.md`：关键裁决记录（D01–D26）与历史草案登记。
 - `contracts/README.md`：双轨 IR、三层版本状态、学生历史与资产包兼容契约。
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
@@ -41,3 +41,5 @@ python -m unittest discover -s tests -v
 
 ## 旧文档与当前阅读顺序
 先读本文件与START_HERE，再按任务读取当前docs/01–09、contracts和plan；裁决冲突核对DECISIONS的后续修订。6份历史草案保存在docs/archive，仅用于定向追溯，登记与维护边界见[docs/09_MIGRATION.md](docs/09_MIGRATION.md)。不按历史草案执行，也不把索引排除当成数据隔离。
+
+本轮深度审查修复已获授权，范围含既有交接校验器类型检查与针对性回归；产品任务、M0/Office实验仍按原闸门执行。最新范围与证据见`VALIDATION_REPORT.md`。

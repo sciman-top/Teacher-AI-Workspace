@@ -84,6 +84,26 @@ class HandoffTest(unittest.TestCase):
     def test_candidate(self):
         self.assertEqual(handoff(self.data, self.root), ['Q06-FIG01', 'Q08-FIG01'])
 
+    def test_version_requires_integer(self):
+        for value in (True, False, 1.0, '1', None, 0, 2):
+            with self.subTest(value=value):
+                self.data['version'] = value
+                with self.assertRaises(ValueError):
+                    handoff(self.data, self.root)
+
+    def test_rotation_requires_integer_quarter_turn(self):
+        for value in (False, True, 0.0, 90.0, '90', None, -90, 360):
+            with self.subTest(value=value):
+                self.data['items'][0]['rotation'] = value
+                with self.assertRaises(ValueError):
+                    handoff(self.data, self.root)
+
+    def test_integer_rotations_remain_supported(self):
+        for value in (0, 90, 180, 270):
+            with self.subTest(value=value):
+                self.data['items'][0]['rotation'] = value
+                self.assertEqual(handoff(self.data, self.root), ['Q06-FIG01', 'Q08-FIG01'])
+
     def test_unconfirmed(self):
         with self.assertRaises(ValueError):
             handoff(self.data, self.root, True)

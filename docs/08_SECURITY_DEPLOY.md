@@ -13,7 +13,14 @@
 ## 2. Windows 与 MS Office 自动化护栏
 - **交互会话限定**：遵循微软官方边界，Office COM 仅在教师本机交互桌面会话内使用，**单机串行、限时、关闭告警弹窗、禁用宏**。
 - **防误杀铁律**：借鉴 `physics-ppt-toolkit` 经验，严禁无条件调用 `Quit()` 关闭教师正在编辑的 Word/PowerPoint/Excel 窗口；仅回收本任务新建且确认无其他打开文档的实例。检测到冲突时提示等待或降级为“跳过 PDF，先交付 DOCX”。
+- **外部链接与状态恢复**：禁宏不等于禁止外部链接更新。打开前检查外部关系，禁止未经授权的自动链接更新；Word明确关闭任务会话的`Options.UpdateLinksAtOpen`，其他Office应用按其接口分别验证。不自动获取远端模板/链接对象；不能可靠阻断时停止该文档的自动转换。仅更改任务拥有会话，保存原设置并在finally恢复，不降低教师会话安全设置。
 - **分别验证**：Word、PowerPoint、Excel 的 COM 进程模型不同，必须分别在真机实测。
+
+### 本地工作台请求与文件边界（M1-12）
+- 显式绑定loopback地址，不省略host、不监听全网卡；校验允许的Host和Origin，不开放通配CORS。写操作仅接受携带有效会话令牌的同源请求，不用GET改变状态；令牌不写入日志或分享包。
+- 文件读取、上传和成品访问仅限已授权的当前任务目录，规范化并解析实际路径后核对边界，拒绝越界、符号链接/重解析点逃逸；不提供任意磁盘路径接口。上传实施体积限制，不执行上传内容。
+- M1-12负向验收覆盖非loopback监听检查、错误Host/Origin、缺失/错误令牌、越界路径及重解析点逃逸；全部拒绝且不改变任务内容。前端校验不能替代服务端验证。
+- 后续题库/成绩/迁移界面由整合者接入同一服务；学生明细只在获准本地私密环境显示，不进入剪贴板AI交接或教学资产下载接口。
 
 ## 3. 面向同行的分发、升级与备份恢复
 - **三形态分发**：
@@ -34,3 +41,5 @@
 - 私密学生历史与题库分别备份；重复导入幂等、失败事务回滚、改分可追溯、恢复及迁移失败恢复必须用合成数据验证。备份位置同样避开未经批准的同步/联网目录，不纳入分享包。
 - 聚合无姓名不等于匿名；运行时白名单、用途授权、自由文本排除与小样本审查不可由类型定义代替。私密真实数据接入仍需独立隔离核查。
 - M1可先发限定能力内部试用包；完整发行必须绑定最终源码commit与包哈希，重新构建后验收安装/升级/恢复。资产包不承诺固定KB大小，以实际许可、内容和测量为准。
+
+本轮护栏依据：[Node监听地址默认行为](https://nodejs.org/docs/latest-v24.x/api/net.html#serverlistenport-host-backlog-callback)、[Word AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/word.application.automationsecurity)、[Word UpdateLinksAtOpen](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)。文档依据不代替真机实测。

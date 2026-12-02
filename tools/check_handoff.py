@@ -17,7 +17,7 @@ def verify_hash(root,file,digest):
     if not isinstance(digest,str) or not SHA.fullmatch(digest): raise ValueError('bad hash')
     if file_hash(resolve(root,file))!=digest: raise ValueError('hash mismatch: '+file)
 def validate(data,root,require_complete=False):
-    if data['version']!=1: raise ValueError('unknown version')
+    if type(data['version']) is not int or data['version']!=1: raise ValueError('unknown version')
     verify_hash(root,data['source']['file'],data['source']['sha256'])
     seen=set(); pending=[]
     for i in data['items']:
@@ -25,7 +25,7 @@ def validate(data,root,require_complete=False):
         if not isinstance(k,str) or not re.fullmatch(r'[A-Za-z0-9_-]+',k) or k in seen: raise ValueError('invalid/duplicate id')
         seen.add(k)
         if type(i['page']) is not int or i['page']<1: raise ValueError('bad page')
-        if i['rotation'] not in (0,90,180,270) or i['coordinate_space']!='rendered_page_top_left_points': raise ValueError('unsupported coordinate space')
+        if type(i['rotation']) is not int or i['rotation'] not in (0,90,180,270) or i['coordinate_space']!='rendered_page_top_left_points': raise ValueError('unsupported coordinate space')
         size=i['page_size'];rect=i['rect']; status=i['status']
         if not isinstance(size,list) or len(size)!=2 or not all(number(x) and x>0 for x in size): raise ValueError('bad page size')
         if status not in ('candidate','confirmed','needs_human'): raise ValueError('bad status')
