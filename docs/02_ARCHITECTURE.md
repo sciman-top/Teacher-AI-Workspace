@@ -1,43 +1,71 @@
-# 02 工程终态与技术栈（可变基线）
+# 02 最终工程终态、架构与技术栈（V7.0 基线）
 
-## 1 逻辑架构
+## 1. 逻辑架构：一个中间结构，五个模块，三个入口
+
 ```mermaid
 flowchart TD
- A[现有Agent与订阅] --> B[项目级Skills与按需Workflow]
- B --> C[Profile/规范/模板/题库/案例]
- B --> D[现成工具/本地脚本/Office]
- D --> E[轻量检查]
- E -->|证据充分| F[成果]
- E -->|异常| G[人工局部确认/原生界面]
- G --> D
- F --> H[Evolution Core: 反馈/筛选/更新/淘汰]
- H --> B
- H --> C
+    subgraph Entries["三个入口（共用唯一内核与校验器）"]
+        E1["本地 Agent 直连<br/>(CLI + 6 个精简 Skill)"]
+        E2["剪贴板接力 + 单页最小预览<br/>(本地 HTTP + Edge/默认浏览器)"]
+        E3["无 AI 规则兜底<br/>(离线/应急)"]
+    end
+
+    subgraph Core["确定性内核（TypeScript / Node.js 24 试行）"]
+        M1["提取与配对"]
+        M2["科学选题"]
+        M3["答案处理"]
+        M4["原生排版与交付"]
+        M5["独立本地成绩与学生历史"]
+        IR["任务快照 / 中间结构<br/>(语义块 + 源引用 + 三层版本状态)"]
+        M1 --> IR
+        M2 <--> IR
+        M3 <--> IR
+        IR --> M4
+    end
+
+    subgraph Storage["数据与外置工具（严格分离）"]
+        S1["教学资产目录<br/>(SQLite 题库 / 媒体 / 规范 / 模板)"]
+        S2["学生历史私密目录<br/>(避开云盘同步，不进分享包)"]
+        T1["外置工具边界<br/>(Pandoc / OLE转换 / COM桥 / 校验器)"]
+    end
+
+    Entries --> Core
+    Core <--> S1
+    M5 <--> S2
+    M5 -. "仅获准汇总得分率(可选)" .-> M2
+    Core --> T1
 ```
-独立离线学生数据工具不接入联网宿主工作区。Evolution Core 是行为规范和项目资产维护过程，不是运行时服务。
 
-## 2 技术选择及条件
-| 层 | 默认候选 | 替代及边界 |
-|---|---|---|
-| Agent | Codex、Antigravity、WorkBuddy、ZCode、DSH、ChatGPT | 逐任务实测主备；聊天型宿主文件手动交接，不假定可运行本地程序 |
-| Skill | Agent Skills格式，`.agents/skills/` 单一源 | 宿主项目级入口实测；不用全局安装；不兼容则手动引用/受控同步 |
-| 脚本 | Python 3.11+ venv、标准库优先，pytest或unittest | Windows PowerShell用于简单启动；检查 native exit code；依赖仅按任务添加 |
-| Office | 原生Office/WPS优先实测，docxtpl/python-docx/python-pptx、Open XML SDK按需 | 新建和局改分流；不保证旧动画/OLE保真；COM仅交互会话、单机串行、另存 |
-| PDF | 已有切题工具、PDF.js、pypdf/pypdfium2候选 | PyMuPDF许可核查；OCR/PaddleOCR/Docling/MinerU按需求，禁止默认重模型部署 |
-| 题库 | 现成题库+开放导出 | 小规模JSONL/CSV；SQLite FTS5按需，中文短词LIKE/分词对照；不默认向量DB |
-| 视觉GUI | TeacherDB/ZhiTi/ExamSplit优先 | 必要时HTML+PDF.js+Canvas/SVG；PyQt候选，禁止先搭Electron/Tauri壳 |
-| 动画 | HTML/SVG/Canvas + Playwright | 复用已有动画，必要时单个组件，暂缓通用物理引擎 |
-| 媒体 | FFmpeg/LosslessCut | 不自研编辑器；下载及使用需授权 |
-| 安全学生工具 | 独立本地Python/openpyxl或现有Excel | 不连接联网Agent；OS权限及网络阻断实测，非真正物理气隙不要宣称air gap |
-| 版本 | Git/独立worktree | 规则/脚本版本化；真实大型/私密材料在本地权限目录，不进Git |
-| 测试 | unittest/pytest+真实渲染 | 少量缺陷注入、独立审查按需；不自研QA平台 |
+## 2. 中间结构（IR）与核心数据语义
+1. **混合表示（语义内容 + 原貌依据并存）**：
+   - 每个任务目录使用普通文件保存快照（`input/`、`ir/paper.json`、`ir/items/<题ID>.json`、`assets/`、`checks.json`、`output/`），内核函数直接调用并在检查点持久化。
+   - 每题同时保留**语义内容块**（供 AI 标注/精简与 PPT 排版）与**原始包/对象/区域引用**（供保真提取、OLE 转换与复核）。
+2. **三层内容状态与版本绑定**：
+   - 每题与答案严格分层：`source`（提取原值，只读） / `ai_draft`（AI 产出，可刷新） / `teacher_override`（教师手工修改/手绘/锁定）。
+   - `teacher_override` **必须绑定来源版本号**；源题干、选项或条件变动时，保留人工修改但不自动覆盖，标记为“待复核”并使旧批准状态失效。
+3. **原子单位与整体发布**：
+   - 共享材料题组作为原子单位处理，不随意拆散；显示题号仅作渲染层，答案与手绘图永远绑定稳定题 ID。
+   - 交付包先在暂存区完成校验，全部通过后再原子发布到 `01_交付物/`，杜绝新版学生卷混入旧版答案。
 
-## 3 宿主适配
-项目级核心Skill只有一份，优先宿主原生发现；验证发现/显式调用/脚本执行/文件权限/异常恢复/非项目不生效。Codex/Antigravity `.agents/skills/` 为优先路径；其他候选目录 `.zcode/skills/`、`.dsh/skills/`、`.workbuddy/skills/` 或企业CodeBuddy路径存在版本差异，先核实。ChatGPT普通聊天/项目/Work能力不同，手动上传必要非敏感资产即可。不能假定云端读取本地联接。Windows junction只在验证安全边界后使用；否则生成只读副本，清单记录源hash，禁止覆盖用户文件。默认不安装第三方Skill、不执行下载脚本。
+## 3. 技术栈选型（路线 A 暂定试行 + 独立工具边界）
+原则：**以 TypeScript / Node.js 24 ESM 作为集成主线（最大程度复用 `classroom-answer-toolkit` 已验证组件），但不为统一语言强行用 JS 解决所有 Office/PDF/Excel 问题**。
 
-## 4 集成阶梯与成本
-直接调用→文件交接→CLI→薄适配→组件吸收/上游PR→小型自研；能满足即停止。许可证不明确不得复制源代码。主/备路线记录能力/版本/额度/数据权限/输入/输出/实测结果；切换针对失败原因。不自建调度/自动路由。
-C0本地工具，C1已有订阅，C2明确免费额度，C3专用付费API默认关闭。付费必须明确本次价格上限、数据范围、重试次数及用户授权；未知费用停止。订阅不能擅自转为通用API或逆向凭证。记录操作时间、墙钟、额度、费用；无法取得Token则标unknown。
+| 能力域 | 选型方案 | 许可与边界 | 待实证复核点 |
+|---|---|---|---|
+| **内核与 CLI** | TypeScript + Node.js 24 ESM | MIT；CLI 与本地 HTTP 共用同一业务服务 | — |
+| **本地题库（阶段 2）** | SQLite（`node:sqlite`，Node 24.15+ RC；备选 `better-sqlite3`）+ 媒体目录 | 公有领域 / MIT；先结构化过滤，短词检索须验证连续匹配与单字降级 | 阶段 2 实测原生插件分发与在线备份恢复 |
+| **正文原生公式** | 保留 `Pandoc 3`（独立二进制调用）为现行主链；`temml` + `mathml2omml` 列为条件候选 | Pandoc 为 GPL-2.0+；`temml` 为 MIT，**`mathml2omml` 为 LGPL-3.0-or-later**（非 MIT），均须按分发方式履行许可义务 | 阶段 0 实测公式覆盖与 MS Office 渲染；不提前替换 Pandoc |
+| **正文 MathType OLE** | 待阶段 0 实证（先比较现有本地转换能力、LibreOffice 受限转换、已有解码实现与受控重建） | 不预设自研 MTEF 解码器 | **阶段 0 第一复核点**（以 `2026广州中考` 及学科网样本实测） |
+| **DOCX / PPTX 生成** | 窄组件吸收 `classroom-answer-toolkit` 导出器（`fflate` 拼装 OOXML），先修补多图与 WMF 漏图 | MIT；首期 PPT 走参数化主题槽 + 自生成 OOXML，不承诺任意外部母版 | 阶段 1 真机 Word/PowerPoint 打开与放映验收 |
+| **PDF 解析与裁图** | `pdfjs-dist`（渲染与坐标） | Apache-2.0；若复杂物理双栏提取不足，允许独立窄 Python 工具补位 | 阶段 0 文字 PDF 样本实测 |
+| **Excel 与原生图表** | 读写数据可用 `exceljs`（MIT）；**原生图表不采用 `exceljs` 模板读写往返** | `exceljs` 不支持创建原生 Chart 且不可默认往返保留图表；原生图表单独验证（定向改 ZIP / Excel COM / 独立工具） | 阶段 3 成绩模块单独验证 |
+| **Office COM 桥** | PowerShell 7 薄脚本（交互桌面会话、单机串行、禁用宏、会话所有权防误杀） | MIT；借鉴 `physics-ppt-toolkit` 防误杀范式，Word/PPT/Excel 分别实测 | 阶段 0/1 本机已开 Office 窗口并发测试 |
+| **结构与符号校验** | `physics-symbols.json` + 可选调用 `FormulaOfficeMathValidator` | 不强迫发布包携带 .NET SDK | 按需启用 |
+| **本地预览界面** | Node 内置 HTTP + 单页静态页面（Edge `--app` 优先，自动回落默认浏览器） | 无重型桌面壳（不做 Electron/WPF） | 阶段 1 最小预览页实测 |
+| **打包与分发** | 资产包（KB 级先行）+ Inno Setup 6 用户态安装器（主）+ 便携 ZIP（辅） | 程序目录与用户数据目录彻底分离 | 阶段 4 干净非开发者办公机验收 |
 
-## 5 数据与交接
-普通文件优先，必要时采用 contracts/ 最小清单；不强制所有Agent输出统一IR。每个任务独立目录，源、工作副本、输出、证据分离。用ID关联图片、原始页、题号；显式待处理状态；人工确认后锁定对应资产hash，输入变更则仅失效相关依赖。源坐标需注明页/单位/旋转/视口变换；不在未知坐标系自动裁切。任务中断可手动对话恢复，不需要状态机。禁止自动覆盖原始文件。
+## 4. 目录布局与资产分层
+- **程序安装目录**：`%LOCALAPPDATA%\Programs\TeacherAIWorkspace\`（`runtime/`、`app/`、`tools/`），升级可整体替换。
+- **教学资产目录**（用户自选，与程序分离，支持备份与筛选导出）：`bank/`（SQLite + 哈希媒体）、`profiles/`（个人规范/蓝图/主题参数）、`templates/`、`golden/`（黄金样本）、`output/`（按任务分目录）。
+- **学生历史私密目录**（独立于教学资产，**默认避开 OneDrive 等云盘同步目录**，不进任何分享包与联网 Agent 工作区）：保存学生稳定标识、考试版本、总分/小题分、缺考与订正记录。
+- **Skill 划分**：维持 `.agents/skills/` 下现有 6 份（`teacher-question-processing`、`teacher-exam-assembly`、`teacher-document-production`、`teacher-quality-review`、`teacher-resource-workflow`、`learn-and-improve`），**不新增 Skill**，重点补齐工作流深度。

@@ -1,31 +1,37 @@
-# Teacher AI Workspace V6.0 — Agent-first / Evolution-first
+# Teacher AI Workspace V7.0 — 初中物理教师 AI 教学与办公效率套件
 
-**2026-11-29 | 可执行研发引导包，不是已完成的软件**
+**2026-12-02 | 设计基线已收敛，待阶段 0 实证（尚无生产代码） | 代码许可：MIT**
 
-目标：用现有 Agent 的订阅和能力完成教学工作，持续积累教师个人专业资产；只补充高频、影响严重且低成本可解决的缺陷。优先本人（初中物理、Windows、Office/WPS），后续才以真实试用扩展至其他教师。与 ClassroomTools / ClassroomToolkit 通过 PPTX、HTML、媒体等成果交接，不重复开发课堂控制。
+## 项目定位
+打造一套面向初中物理教师（Windows + MS Office 主力环境）的轻量化本地教学与办公效率套件：**以有限确定性内核、可替换三轨入口与开放资产包，打通“多源试题与答案 → 科学选题 / 已选卷直入 → 答案精简 → 学生卷 / 答案 / 自适应讲评课件 + 学生历史成绩分析”的可靠交付链**，并支持向校内同行分享、升级与个人资产长期沉淀。
 
-## 从这里开始
-1. 阅读 `AGENTS.md` 和 `START_HERE.md`；按需查阅 `docs/`，不把整个仓库塞入模型上下文。
-2. 阅读 `plan/ROADMAP.md` 和 `plan/TASKS.md`；`plan/tasks.json` 是任务依赖的唯一机器可读源。执行 `python tools/check_plan.py` 与 `python -m unittest discover -s tests -v`（Python 3.11+，标准库）。
-3. 首轮只启动 M0/M1 的准备与实测；不提前开发全部候选功能。每个任务有独立交付目录 `runs/research/<ID>/`（本地忽略，不提交真实材料）。仅提交脱敏证据摘要。
-4. 使用 `.agents/skills/` 的项目级原创 Skill 初稿；第三方工具仅记录候选，不自动安装、不含密钥；先验证许可证、版本、联网行为及宿主支持。
-5. 实战使用时，将待处理公开或获准非敏感文件放在单独工作目录。原始学生数据、未公开试卷、账号密钥不可进入联网 Agent 工作区。
+## 七条核心前提（已确认）
+1. **正文公式原生**：正式可编辑 DOCX/PPTX 的正文公式必须为 Office 原生公式（OMML，含正文 MathType OLE）；图片内部公式与标注暂缓。
+2. **保存学生历史明细**：本地独立保存学生历史明细（绑定题目版本、考试版本、群体与时间），支持个体趋势与题目实测数据积累；默认不进分享包和联网 Agent 目录。
+3. **可沉淀可分发**：积累、迁移、升级和便捷分发是正式产品目标（程序、资产包、个人数据分离）。
+4. **学科网捷径与科学选题并存**：支持“学科网已选解析卷直接进入后半链”，同时支持多卷精选与长期题库科学选题。
+5. **教师修改受保护**：`source / ai_draft / teacher_override` 三层分离，人工修改绑定内容版本，源内容变更时标“待复核”而不静默覆盖。
+6. **实证驱动技术路线**：OLE 转原生公式、轻量公式链、Excel 原生图表均由限定实证决定，不预设自研重型解析器或提前替换 Pandoc。
+7. **诚实交付状态**：正式成果必须达标，局部不满足则明确标为草稿/缺项，不静默标合格。
 
-## 文档导航
-- `docs/01_PRODUCT.md`：产品、需求、业务矩阵、边界。
-- `docs/02_ARCHITECTURE.md`：终态、技术栈、宿主、集成与成本。
-- `docs/03_QUESTION_WORKFLOW.md`：文档清洗、切题、审校、题库、AI 组卷。
-- `docs/04_PRODUCTION.md`：Word/PPT、教研、动画、资源及媒体等。
-- `docs/05_QUALITY_HUMAN.md`：轻量验收、异常协作、试用与安全门禁。
-- `docs/06_EVOLUTION.md`：持续演进核心、变更权限、经验去重与淘汰。
-- `docs/07_ECOSYSTEM.md`：证据及工具准入矩阵。
-- `docs/08_SECURITY_DEPLOY.md`：离线学生数据、Windows/Office、部署。
-- `docs/09_MIGRATION.md`：旧版审计与迁移，保留/取消/暂缓。
-- `plan/`：路线图、独立任务卡、实验协议、并行交接和验收。
-- `workflows/RECIPES.md`：8个可直接交给Agent的业务配方。
-- `contracts/` 与 `examples/`：最小文件交接约定与合成样例（不是通用 IR）。
-- `profiles/`、`templates/`、`.agents/skills/`：可直接开始使用的规范及工作流初稿。
-- `tools/`、`tests/`：可运行的资料包检查及最小交接验证，不是生产引擎。
-- `VALIDATION_REPORT.md`：本次真实执行范围。
+## 文档导航（单一真源）
+- `AGENTS.md`：项目级最高执行规则。
+- `DECISIONS.md`：关键裁决记录（D01–D18）与历史草案登记。
+- `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
+- `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
+- `docs/03_QUESTION_WORKFLOW.md`：提取配对、分级图文候选、三层科学选题、答案精简与题库设计。
+- `docs/04_PRODUCTION.md`：Word/PDF/PPTX 排版交付、四档自适应讲评课件、手绘回填与成绩分析。
+- `docs/05_QUALITY_HUMAN.md`：轻量验收、异常人机协作与能力准入。
+- `docs/06_EVOLUTION.md`：资产演进与零强制复盘原则。
+- `docs/07_ECOSYSTEM.md`：外部开源生态与工具候选边界。
+- `docs/08_SECURITY_DEPLOY.md`：数据域隔离、Office COM 护栏、打包分发与备份恢复。
+- `docs/09_MIGRATION.md`：四个同级仓库吸收矩阵（PhysicsVizLab 独立）与历史草案登记。
+- `plan/ROADMAP.md`、`plan/TASKS.md`、`plan/tasks.json`：分阶段路线图与可执行任务 DAG。
 
-状态：所有生产路线尚未获准；真实 Windows、Office/WPS、第三方 Agent、真实试卷实测为后续任务。初始模板是版式规格而非已验收的原生 Office 模板；原生模板优先从本人满意的成果提炼。
+## 自检命令
+```bash
+python tools/check_plan.py
+python -m unittest discover -s tests -v
+```
+
+> **当前状态**：本仓已完成 V7.0 设计基线收敛与 Git 初始化快照；业务代码、阶段 0 真实样本实证、MS Office 真机验收尚未启动。
