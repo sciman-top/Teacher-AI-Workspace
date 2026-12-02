@@ -2,7 +2,7 @@
 
 ## 1. 并行编排原则
 - **先立脚手架、再放开并行**：Wave 0 须经 `M0-07` 汇总裁决并获编码授权，先由 `M1-00` 建立统一 `package.json`、`tsconfig.json`、`src/shared/` 与 CLI 骨架，再展开 Wave 2+ 多泳道并行开发。
-- **独立 worktree + 双写集互斥**：每个并行 Agent 在独立分支/worktree 工作（例如 `git worktree add ../taw-M1-01 -b feat/M1-01`），仅写入协调者核对后的 `owned_paths`（含报告目录和模块目录；`code_scope`为单目录兼容摘要）；公共文件（`DECISIONS.md`、`docs/`、`plan/`、`package.json`、`tsconfig.json`、`src/shared/`）统一由整合者合并。现有校验器仅检查单目录code_scope的依赖无关任务重叠；完整拥有文件见owned_paths，测试见test_scope，公共文件请求见integration_requests。新字段由协调者审阅，现有工具不自动校验或执行。
+- **独立 worktree + 双写集互斥**：每个并行 Agent 在独立分支/worktree 工作（例如 `git worktree add ../taw-M1-01 -b feat/M1-01`），仅写入协调者核对后的 `owned_paths`（含报告目录和模块目录；`code_scope` 为单目录兼容摘要）；公共文件（`DECISIONS.md`、`docs/`、`plan/`、`package.json`、`tsconfig.json`、`src/shared/`）统一由整合者合并。`tools/check_plan.py` 已静态校验 `code_scope`/`owned_paths`/`test_scope` 的大小写不敏感并行互斥、禁止盘符/越界路径及非 `runs/` 路径不命中 `.gitignore`；但实际运行时文件写入隔离与锁仍须由独立 worktree 与协调者把关。
 - **按泳道派发**：
   - **Agent A（提取与公式）**：负责 `Lane A`（`M0-02/03/05/06` → `M1-03` → `M1-06a/06b`）。其中 `M1-06a`（纯逻辑）与 `M1-06b`（`office`）解耦，代码可用共享样例提前开发；M1-07/11正式完成须等待M1-06b语义完整证据。
   - **Agent B（内核、选题与题库）**：负责 `Lane B`（`M1-00` → `M1-01/02` → `M1-07/11` → `M2-01..04` → `M4-03`）。
@@ -20,7 +20,7 @@
 | `teacher` | **集中批次确认** | 凑齐一个波次的异常与验收成果后一次提交，减少打扰 |
 
 ## 3. 波次交接与验收纪律
-- **运行查就绪**：执行 `python tools/check_plan.py --status <本地状态文件.json>` 获取当前依赖已满足的任务；`required` 前置仅在 `done` 时放行，`blocked` 永远阻断下游（`conditional` 前置允许 `done/skipped/deferred`）。就绪仅作协调参考，不构成自动授权。
+- **运行查就绪**：执行 `python tools/check_plan.py --status <本地状态文件.json>` 获取当前依赖已满足的任务；`required` 前置仅在 `done` 时放行，`blocked` 永远阻断下游；`conditional` 任务依赖的 `conditional` 前置（如 `M1-06c → M0-06`）也必须为 `done` 才放行（`required` 下游依赖 `conditional` 前置时仍允许 `done/skipped/deferred`）。就绪仅作协调参考，不构成自动授权。
 - **任务交付包**：每个任务在 `runs/research/<ID>/` 输出 `report.md`（参考 `templates/task-report.md`）与 `metrics.json`（参考 `examples/metrics.json`），记录实际命令、真实证据、失败项、降级方案与未验证边界。
 - **失败回滚**：整合者合并前跑通相关单测与 `check_plan.py`；合并失败或回归不通过立即回滚对应 commit，不影响其他泳道进度。
 
@@ -29,9 +29,7 @@
 - 并行开发共用M1-00最小版本/来源/semantic_ready/失效样例。生产完成按depends_on等待完整模块；提前使用样例的编码不得标记任务done或真实能力通过。
 - 公共配置、CLI、锁文件与共享类型只由整合者修改；请求放本任务报告目录，整合者逐波接入并记录合并后commit与最低调用证据。新增依赖必须核对许可/分发边界。模块测试优先放各自声明的__tests__/，公共集成测试归整合者。
 - resource是摘要，resource_notes列逐操作约束。纯代码可并行，Office只在实际打开/转换/打印/放映时串行；教师与宿主资源另排队，不能以windows/teacher标签豁免Office锁。新资源需求先登记，不越界执行。
-- 所有owned_paths须人工规范化为仓内相对路径（禁盘符绝对路径、越界和含糊通配写入），现有校验器不完整覆盖Windows路径，不作为写入安全边界；校验器补强暂缓至获编码授权。
-- M1-06c必须M0-06=done且路线采纳才启动，即使旧ready允许conditional前置skipped/deferred也不能越过launch_gate；不采纳则保持待支持，不阻断DOCX主链。任何支持PDF的正式发行都要关联其验收证据。
-- M1-15用于早期内部试用；完整发行由M4-02在M2-04/M3-04/M4-03完成后对最终合并版本重建，M4-04验收同一发行物哈希。
-- 当前授权只做规划修订和已有检查，不自动激活研究、宿主或Office实证，更不启动任何编码。计划全部pending；后续明确实验包授权可以成组覆盖，避免重复确认。
-
-本轮审查修复授权补充（2026-12-02）：用户已授权落实本次审查的4项契约修复和2项补强，包含check_handoff.py精确整数类型修复及回归测试；旧“仅文档、不改tools/tests”的限制对这批修复不再适用。此授权不自动启动37项产品任务、M0/Office实验或产品工程实现，既定实证与编码闸门保留。
+- 所有 `owned_paths` 与 `test_scope` 均由 `tools/check_plan.py` 静态拦截盘符/越界/通配符/大小写不敏感冲突与 `.gitignore` 冲突；但静态检查不替代实际 worktree 隔离或运行时写入权限控制。
+- `M1-06c` 必须 `M0-06=done` 且路线采纳才启动（`check_plan.py` 已在 `M0-06` 为 `skipped/deferred` 时阻断其就绪）；不采纳则保持待支持，不阻断 DOCX 主链。任何支持 PDF 的正式发行都要关联其验收证据。
+- `M1-15` 用于早期内部试用（含未签名 SmartScreen 与包体早测）；完整发行由 `M4-02` 在 `M2-04/M3-04/M4-03` 完成后对最终合并版本重建，`M4-04` 验收同一发行物哈希。
+- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20–D27），全部 37 项产品任务仍 `pending`，本文件不重复维护授权正文。

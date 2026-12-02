@@ -1,4 +1,4 @@
-import copy, json, sys, tempfile, unittest
+import copy, json, os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,7 +9,7 @@ from check_handoff import validate as handoff, file_hash
 
 class PlanTest(unittest.TestCase):
     def setUp(self):
-        self.tasks = json.loads((ROOT / 'plan/tasks.json').read_text(encoding='utf-8'))
+        self.tasks = json.loads((ROOT / 'plan/tasks.json').read_text(encoding='utf-8-sig'))
 
     def test_valid(self):
         self.assertEqual(len(plan(self.tasks)), len(self.tasks))
@@ -48,6 +48,30 @@ class PlanTest(unittest.TestCase):
     def test_parallel_code_scope_overlap(self):
         by = {t['id']: t for t in self.tasks}
         by['M1-02']['code_scope'] = 'src/ir/sub/'
+        by['M1-02']['owned_paths'] = ['runs/research/M1-02/', 'src/ir/sub/']
+        with self.assertRaises(ValueError):
+            plan(self.tasks)
+
+    def test_owned_paths_case_insensitive_overlap(self):
+        by = {t['id']: t for t in self.tasks}
+        by['M1-02']['owned_paths'].append('SRC/IR/extra.ts')
+        with self.assertRaises(ValueError):
+            plan(self.tasks)
+
+    def test_windows_drive_and_wildcard_paths_rejected(self):
+        by = {t['id']: t for t in self.tasks}
+        for bad in ('C:/src/state/', 'src/state/*', 'src\\state\\'):
+            with self.subTest(bad=bad):
+                tasks_copy = copy.deepcopy(self.tasks)
+                t = next(x for x in tasks_copy if x['id'] == 'M1-02')
+                t['owned_paths'].append(bad)
+                with self.assertRaises(ValueError):
+                    plan(tasks_copy)
+
+    def test_ignored_dir_scope_rejected(self):
+        by = {t['id']: t for t in self.tasks}
+        by['M4-01']['code_scope'] = 'dist/asset-pack/'
+        by['M4-01']['owned_paths'] = ['runs/research/M4-01/', 'dist/asset-pack/']
         with self.assertRaises(ValueError):
             plan(self.tasks)
 
@@ -62,18 +86,81 @@ class PlanTest(unittest.TestCase):
         out_done = [t['id'] for t in ready(self.tasks, {'M0-02': 'done'})]
         self.assertIn('M0-03', out_done)
 
+    def test_conditional_chain_requires_done_prereq(self):
+        base = {t['id']: 'done' for t in self.tasks if t['wave'] < 3}
+        for skipped_state in ('skipped', 'deferred'):
+            with self.subTest(state=skipped_state):
+                st = dict(base)
+                st['M0-05'] = 'skipped'
+                st['M0-06'] = skipped_state
+                out = [t['id'] for t in ready(self.tasks, st)]
+                self.assertNotIn('M1-06c', out)
+        st_done = dict(base)
+        st_done['M0-05'] = 'skipped'
+        st_done['M0-06'] = 'done'
+        out_done = [t['id'] for t in ready(self.tasks, st_done)]
+        self.assertIn('M1-06c', out_done)
+
+    def test_tasks_md_synced_with_tasks_json(self):
+        by = {t['id']: t for t in self.tasks}
+        md_rows = {}
+        for line in (ROOT / 'plan/TASKS.md').read_text(encoding='utf-8').splitlines():
+            if line.startswith('| M'):
+                tid, lane, title, deps, res, act, cs = [c.strip() for c in line.strip('|').split('|')]
+                md_rows[tid] = {
+                    'lane': lane,
+                    'title': title,
+                    'depends_on': [] if deps == '—' else [x.strip() for x in deps.split(',')],
+                    'resource': res,
+                    'activation': act,
+                    'code_scope': '' if cs == '—' else cs,
+                }
+        self.assertEqual(set(md_rows), set(by))
+        for tid, row in md_rows.items():
+            t = by[tid]
+            for k in ('lane', 'title', 'resource', 'activation', 'code_scope'):
+                self.assertEqual(row[k], t[k], f'{tid}.{k} mismatch')
+            self.assertEqual(set(row['depends_on']), set(t['depends_on']), f'{tid}.depends_on mismatch')
+
+    def test_cli_handles_bom_status_and_non_utf8_stdout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            st_path = Path(tmp) / 'status.json'
+            st_path.write_bytes(b'\xef\xbb\xbf' + json.dumps({'M0-01': 'done'}).encode('utf-8'))
+            env = dict(os.environ, PYTHONIOENCODING='cp1252')
+            proc = subprocess.run(
+                [sys.executable, '-B', str(ROOT / 'tools/check_plan.py'), '--status', str(st_path)],
+                capture_output=True,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode('utf-8', errors='replace'))
+
     def test_skill_metadata(self):
-        for p in (ROOT / '.agents/skills').glob('*/SKILL.md'):
+        skills = sorted((ROOT / '.agents/skills').glob('*/SKILL.md'))
+        self.assertEqual(len(skills), 6)
+        name_re = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+        for p in skills:
             s = p.read_text(encoding='utf-8')
-            self.assertTrue(s.startswith('---\nname: ' + p.parent.name + '\n'))
-            self.assertIn('description:', s)
+            m = re.match(r'^---\n(.*?)\n---\n', s, re.DOTALL)
+            self.assertIsNotNone(m, f'missing closed frontmatter in {p}')
+            fm = m.group(1)
+            nm = re.search(r'^name:\s*(.+?)\s*$', fm, re.MULTILINE)
+            dm = re.search(r'^description:\s*"?(.+?)"?\s*$', fm, re.MULTILINE)
+            self.assertIsNotNone(nm, f'missing name in {p}')
+            self.assertIsNotNone(dm, f'missing description in {p}')
+            name_val = nm.group(1).strip()
+            desc_val = dm.group(1).strip()
+            self.assertEqual(name_val, p.parent.name)
+            self.assertRegex(name_val, name_re)
+            self.assertLessEqual(len(name_val), 64)
+            self.assertTrue(1 <= len(desc_val) <= 1024)
 
 
 class HandoffTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.data = json.loads((ROOT / 'examples/handoff.json').read_text(encoding='utf-8'))
+        self.data = json.loads((ROOT / 'examples/handoff.json').read_text(encoding='utf-8-sig'))
         p = self.root / 'source.pdf'
         p.write_bytes(b'synthetic bytes, not a real PDF')
         self.data['source']['sha256'] = file_hash(p)
@@ -95,7 +182,7 @@ class HandoffTest(unittest.TestCase):
         for value in (False, True, 0.0, 90.0, '90', None, -90, 360):
             with self.subTest(value=value):
                 self.data['items'][0]['rotation'] = value
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, 'rotation'):
                     handoff(self.data, self.root)
 
     def test_integer_rotations_remain_supported(self):
@@ -103,6 +190,34 @@ class HandoffTest(unittest.TestCase):
             with self.subTest(value=value):
                 self.data['items'][0]['rotation'] = value
                 self.assertEqual(handoff(self.data, self.root), ['Q06-FIG01', 'Q08-FIG01'])
+
+    def test_malformed_top_level_and_missing_keys_raise_value_error(self):
+        for bad in ([], 'not-a-dict', {}, {'version': 1}, {'version': 1, 'source': 'bad', 'items': []}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    handoff(bad, self.root)
+        del self.data['items'][0]['page']
+        with self.assertRaises(ValueError):
+            handoff(self.data, self.root)
+
+    def test_candidate_with_unsafe_file_or_bad_hash_rejected(self):
+        self.data['items'][0]['file'] = '../escape.png'
+        with self.assertRaises(ValueError):
+            handoff(self.data, self.root)
+        self.data['items'][0]['file'] = None
+        self.data['items'][0]['sha256'] = 'not-a-sha256'
+        with self.assertRaises(ValueError):
+            handoff(self.data, self.root)
+
+    def test_cli_handles_bom_manifest(self):
+        manifest = self.root / 'handoff.json'
+        manifest.write_bytes(b'\xef\xbb\xbf' + json.dumps(self.data).encode('utf-8'))
+        proc = subprocess.run(
+            [sys.executable, '-B', str(ROOT / 'tools/check_handoff.py'), str(manifest)],
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode('utf-8', errors='replace'))
 
     def test_unconfirmed(self):
         with self.assertRaises(ValueError):

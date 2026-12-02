@@ -20,12 +20,10 @@
 
 执行 `python tools/check_plan.py` 校验计划 DAG 与并行写集；执行 `python tools/check_plan.py --status <本地状态文件.json>` 查看当前依赖已满足的任务（仅作协调参考，不构成执行授权）。
 
-## 当前授权与停止点（2026-12-02）
-用户已授权按评审自动修复规划基线，但明确暂不进入执行编码。本次只维护文档与任务数据并运行已有基线检查；不启动M0转换/Office/宿主探测，不编写产品或校验器代码，不将任务状态改为完成。后续实验可按明确输入、输出、允许的Office操作和恢复边界成组授权，无需机械逐项重复询问；本次文档授权不代替实验或编码授权。
-
-现有6份Skill仍为初稿，M1-13完成前不视为已可用产品入口；旧CLI示例属于目标接口。派发前读取owned_paths/test_scope/integration_requests/stop_condition，code_scope仅为旧校验器的单目录兼容视图，不能代表完整写入授权。
+## 当前授权与停止点（单一真源，2026-12-02）
+- **已授权范围**：规划文档、`plan/tasks.json`、根配置与既有基线工具/测试（`tools/`、`tests/`）的审查修复与基线自检（沿革见 `DECISIONS.md` D20–D27）。
+- **明确未授权**：37 项产品任务（全部保持 `pending`）、Wave 0 实证、Office COM 真机实验、业务工程编码及自动 `git commit` 均**尚未授权**；任务就绪仅作协调参考，不构成执行授权。后续实验可按明确输入、输出、允许的 Office 操作和恢复边界成组授权，无需机械逐项重复询问。
+- **使用前注意**：现有 6 份 Skill 仍为初稿，`M1-13` 完成前不视为已可用产品入口；旧 CLI 示例属于目标接口。派发前须核对任务卡的 `owned_paths`、`test_scope`、`integration_requests`、`launch_gate` 与 `stop_condition`（`check_plan.py` 已补强 `owned_paths`/`test_scope`/`.gitignore`/条件链校验，但不代表实际运行时锁或授权）。
 
 ## 历史资料读取
-旧讨论稿已归档至docs/archive，默认不加载；需追溯特定依据时按docs/09_MIGRATION.md登记定向读取。DECISIONS保留历史，不将D19旧计数与纸型当成现行规格；当前任务数、依赖及状态以plan/tasks.json与获准运行状态为准。索引忽略规则仅按宿主能力生效，不保证任何Agent无法读取文件。
-
-本轮审查修复授权补充（2026-12-02）：用户已授权落实本次审查的4项契约修复和2项补强，包含check_handoff.py精确整数类型修复及回归测试；旧“仅文档、不改tools/tests”的限制对这批修复不再适用。此授权不自动启动37项产品任务、M0/Office实验或产品工程实现，既定实证与编码闸门保留。
+旧讨论稿已归档至 `docs/archive`，默认不加载；需追溯特定依据时按 `docs/09_MIGRATION.md` 登记定向读取。`DECISIONS.md` 保留裁决沿革，不将 D19 旧计数与纸型当成现行规格；当前任务数、依赖及状态以 `plan/tasks.json` 与获准运行状态为准。索引忽略规则仅按宿主能力生效，不保证任何 Agent 无法读取文件。

@@ -34,4 +34,4 @@ __pycache__/
 .ruff_cache/
 *.log
 .env
-.env.local
+.env.*

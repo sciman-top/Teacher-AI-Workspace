@@ -54,12 +54,12 @@ flowchart TD
 | 能力域 | 选型方案 | 许可与边界 | 待实证复核点 |
 |---|---|---|---|
 | **内核与 CLI** | TypeScript + Node.js 24 ESM | MIT；CLI 与本地 HTTP 共用同一业务服务 | — |
-| **本地题库（阶段 2）** | SQLite（`node:sqlite`，Node 24.15+ RC；备选 `better-sqlite3`）+ 媒体目录 | 公有领域 / MIT；先结构化过滤，短词检索须验证连续匹配与单字降级 | 阶段 2 实测原生插件分发与在线备份恢复 |
-| **正文原生公式** | 保留 `Pandoc 3`（独立二进制调用）为现行主链；`temml` + `mathml2omml` 列为条件候选 | Pandoc 为 GPL-2.0+；`temml` 为 MIT，**`mathml2omml` 为 LGPL-3.0-or-later**（非 MIT），均须按分发方式履行许可义务 | 阶段 0 实测公式覆盖、Word/PowerPoint `<a14:m><m:oMath>` 渲染与 `FormulaOfficeMathValidator`；不提前替换 Pandoc |
+| **本地题库（阶段 2）** | SQLite（`node:sqlite`，Node 24.15+ Stability 1.2 RC；备选 `better-sqlite3`）+ 媒体目录 | 公有领域 / MIT；注意 `DatabaseSync` 同步阻塞事件循环、默认 `defensive` 与 `0/1` 布尔语义；检索优先结构化过滤 + 原文 `INSTR`/连续匹配（FTS5 `trigram` 不支持 1–2 字中文 `MATCH`） | 阶段 2 实测 `sqlite.backup()` 在线备份恢复与检索延迟 |
+| **正文原生公式** | 保留 `Pandoc 3`（独立二进制调用，默认 `--sandbox` 与超时）为现行主链；`temml` + `mathml2omml` 列为条件候选 | Pandoc 为 GPL-2.0+；`temml` 为 MIT，**`mathml2omml` 为 LGPL-3.0-or-later**（非 MIT），均须按分发方式履行许可义务 | 阶段 0 实测公式覆盖、Word 与 PowerPoint `mc:AlternateContent` + `<a14:m><m:oMath>` 桌面双击编辑态与 `FormulaOfficeMathValidator`；不提前替换 Pandoc |
 | **正文 MathType OLE** | 待阶段 0 实证（先比较现有本地转换能力、LibreOffice 受限转换、已有解码实现与受控重建） | 不预设自研 MTEF 解码器 | **阶段 0 第一复核点**（以 `2026广州中考` 及学科网样本实测） |
-| **DOCX / PPTX 生成** | 窄组件吸收 `classroom-answer-toolkit` 导出器（`fflate` 拼装 OOXML），先修补多图与 WMF 漏图（预检须在调用 Pandoc 前直扫 DOCX ZIP XML） | MIT；首期 PPT 走参数化主题槽 + 自生成 OOXML，不承诺任意外部母版 | 阶段 1 真机 Word/PowerPoint 打开与放映验收 |
+| **DOCX / PPTX 生成** | 窄组件吸收 `classroom-answer-toolkit` 导出器（`fflate` 拼装 OOXML），先修补多图与 WMF 漏图（预检须在调用 Pandoc 前直扫 DOCX ZIP XML 与全部 `_rels` 外链） | MIT；首期 PPT 走参数化主题槽 + 自生成 OOXML，不承诺任意外部母版 | 阶段 1 真机 Word/PowerPoint 打开与放映验收 |
 | **图片轻处理（裁边缩放）** | 优先纯 JS/WASM 零原生依赖方案（`M1-10` 选型） | 优先 MIT/Apache-2.0；避免为简单裁白边引入 `sharp`/`@napi-rs/canvas` 原生 `.node` 与 VC++ 运行库打包风险 | 阶段 1/4 干净办公机无运行库依赖验证 |
-| **PDF 解析与裁图** | `pdfjs-dist`（渲染与坐标） | Apache-2.0；若复杂物理双栏提取不足，允许独立窄 Python 工具补位 | 阶段 0 文字 PDF 样本实测 |
+| **PDF 解析与裁图** | `pdfjs-dist`（文本与坐标；页面渲染另核零原生依赖路线） | Apache-2.0；Node 端 `page.render()` 默认依赖原生 `canvas`/`@napi-rs/canvas`，若冲突或双栏提取不足允许浏览器渲染/独立窄工具补位 | 阶段 0 文字 PDF 文本坐标与裁图渲染双项实测 |
 | **Excel 与原生图表** | 读写数据可用 `exceljs`（MIT）；**原生图表不采用 `exceljs` 模板读写往返** | `exceljs` 不支持创建原生 Chart 且不可默认往返保留图表；原生图表单独验证（定向改 ZIP / Excel COM / 独立工具） | 阶段 3 成绩模块单独验证 |
 | **Office COM 桥** | PowerShell 7 薄脚本（交互桌面会话、单机串行、禁用宏、会话所有权防误杀） | MIT；借鉴 `physics-ppt-toolkit` 防误杀范式，Word/PPT/Excel 分别实测 | 阶段 0/1 本机已开 Office 窗口并发测试 |
 | **结构与符号校验** | `physics-symbols.json` + 可选调用 `FormulaOfficeMathValidator` | 不强迫发布包携带 .NET SDK | 按需启用 |

@@ -13,7 +13,7 @@
 ## 2. Windows 与 MS Office 自动化护栏
 - **交互会话限定**：遵循微软官方边界，Office COM 仅在教师本机交互桌面会话内使用，**单机串行、限时、关闭告警弹窗、禁用宏**。
 - **防误杀铁律**：借鉴 `physics-ppt-toolkit` 经验，严禁无条件调用 `Quit()` 关闭教师正在编辑的 Word/PowerPoint/Excel 窗口；仅回收本任务新建且确认无其他打开文档的实例。检测到冲突时提示等待或降级为“跳过 PDF，先交付 DOCX”。
-- **外部链接与状态恢复**：禁宏不等于禁止外部链接更新。打开前检查外部关系，禁止未经授权的自动链接更新；Word明确关闭任务会话的`Options.UpdateLinksAtOpen`，其他Office应用按其接口分别验证。不自动获取远端模板/链接对象；不能可靠阻断时停止该文档的自动转换。仅更改任务拥有会话，保存原设置并在finally恢复，不降低教师会话安全设置。
+- **外部链接、旧 `.doc` 与 Pandoc 沙箱**：禁宏不等于禁止外部链接或远程模板加载。对 `.docx` 须在打开 Word COM 前静态扫描临时副本 ZIP 的全部 `_rels` 与域，主动拦截/剥离 `TargetMode="External"` 关系（含远程 `w:attachedTemplate`）及可疑外部域（如 `INCLUDEPICTURE`/`INCLUDETEXT`）；注意 Microsoft Word 的 `Options.UpdateLinksAtOpen` 属用户级持久选项而非单会话隔离属性，在并发存在教师 Word 窗口或进程异常中止绕过 `finally` 时会污染全局设置，因此须优先通过静态剥离/拒收防外连，避免在有并发 Word 实例时改动该全局开关。旧二进制 `.doc` 无法走 DOCX ZIP 预检，默认仅对教师显式确认信任来源（或先经安全检查/手动另存 `.docx`）才允许进入本机 Word COM。调用 Pandoc 处理外部文档或 Markdown 时默认启用 `--sandbox` 与显式超时。其他 Office 应用按其接口分别验证，不能可靠阻断时停止该文档自动转换。
 - **分别验证**：Word、PowerPoint、Excel 的 COM 进程模型不同，必须分别在真机实测。
 
 ### 本地工作台请求与文件边界（M1-12）
@@ -42,4 +42,4 @@
 - 聚合无姓名不等于匿名；运行时白名单、用途授权、自由文本排除与小样本审查不可由类型定义代替。私密真实数据接入仍需独立隔离核查。
 - M1可先发限定能力内部试用包；完整发行必须绑定最终源码commit与包哈希，重新构建后验收安装/升级/恢复。资产包不承诺固定KB大小，以实际许可、内容和测量为准。
 
-本轮护栏依据：[Node监听地址默认行为](https://nodejs.org/docs/latest-v24.x/api/net.html#serverlistenport-host-backlog-callback)、[Word AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/word.application.automationsecurity)、[Word UpdateLinksAtOpen](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)。文档依据不代替真机实测。
+本轮护栏依据：[Node监听地址默认行为](https://nodejs.org/docs/latest-v24.x/api/net.html#serverlistenport-host-backlog-callback)、[Word AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/word.application.automationsecurity)、[Word UpdateLinksAtOpen](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)（用户级 General 选项）、[Pandoc `--sandbox`](https://pandoc.org/MANUAL.html)。文档依据不代替真机实测。

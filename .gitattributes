@@ -1,0 +1,23 @@
+# Explicit line-ending rules for cross-worktree consistency on Windows/Linux
+* text=auto eol=lf
+
+# Windows PowerShell & batch scripts
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.doc binary
+*.pptx binary
+*.xlsx binary
+*.zip binary
+*.sqlite binary
+*.db binary

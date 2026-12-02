@@ -3,8 +3,15 @@ output/
 local-data/
 private/
 private-data/
+.worktrees/
+.txn/
+.tmp*/
+.local/
 node_modules/
 dist/
+dist-offline/
+build/
+obj/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
@@ -14,4 +21,8 @@ dist/
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
 plan/status.local.json
