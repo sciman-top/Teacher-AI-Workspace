@@ -1,6 +1,6 @@
 {
   "example_only": true,
-  "schema_note": "V7.0 最小示意样例；完整双轨 IR、版本绑定、semantic_ready 与批准失效契约见 contracts/README.md，正式 Schema 在 M1-01 落地。",
+  "schema_note": "V7.0 最小示意样例；完整双轨 IR、公式块三件套（latex/omml/source_ref）、版本绑定、semantic_ready 与批准失效契约见 contracts/README.md，正式 Schema 在 M1-01 落地。本例题干不含公式，故 formulas 为空；answers.ai_draft.presentation 中的 LaTeX 即规范线性形式。",
   "id": "demo-q1",
   "group_id": null,
   "source": {
@@ -29,6 +29,7 @@
   },
   "semantic": {
     "stem": "某电阻两端电压 6 V，通过的电流 2 A，求电阻。",
+    "formulas": [],
     "assets": [],
     "semantic_ready": true,
     "missing_parts": []

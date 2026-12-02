@@ -4,7 +4,7 @@
 
 | 配方 | 适用场景与入口示例 | 协同顺序 / Skill 与内核命令 | 默认产出与保底策略 |
 |---|---|---|---|
-| **R01 学科网已选解析卷直入后半链（首期捷径）** | 教师已在学科网挑好一份解析版 `.docx`，只需精简答案并一键出齐打印与投影材料 | `teacher-question-processing`（`scan/extract`）→ `teacher-exam-assembly`（`answers prepare/apply` 四层校验）→ `teacher-document-production`（`render`）→ `teacher-quality-review` | 默认四件套：学生卷（DOCX+PDF）、精简版答案（DOCX+PDF）、原解析版答案（DOCX+PDF）、讲评课件（PPTX）；无法转原生 OMML 的局部标明缺项走草稿 |
+| **R01 已选解析卷直入后半链（M1A 首期快轨）** | 教师已从任意合规来源（教研/校本卷、市/区模拟卷、个人整理卷或题库网站等）挑好一份解析版 `.docx`，只需出齐学生卷、精简答案与讲评课件 | `teacher-question-processing`（`scan/extract` + WMF 代理）→ `teacher-exam-assembly`（`answers prepare/apply` 四层校验）→ `teacher-document-production`（学生卷 OOXML 原位安全剥离 + 精简答案与 PPTX 渲染）→ `teacher-quality-review` | 学生卷（DOCX+PDF）、精简版答案（DOCX+PDF）、讲评课件（PPTX），原解析版默认保留原件/OLE 转换副本并按需导 PDF；无法转原生 OMML 的局部标明缺项走草稿 |
 | **R02 文件夹多卷精选组卷** | 放入 2–8 份空白版/解析版试卷，按本章教学目标与时长组一套 20 题单元练习 | `teacher-question-processing`（预检/配对/相似题聚类）→ `teacher-exam-assembly`（分级图文候选 → 三层科学选题 → 单题秒换 → 答案精简）→ `teacher-document-production`（默认四件套，可选 `--only` 错题子集 PPT）→ 可选沉淀入库 | 组卷细目表 + 默认四件套；支持本地 Agent 直连、单页预览剪贴板接力或无 AI 规则兜底 |
 | **R03 长期题库智能组卷（阶段 2）** | 从本地 SQLite 题库按章节、已学进度、冷却期与本班薄弱点组单元测/复习卷 | `teacher-exam-assembly`（`bank` 检索 + `candidates/check` 三层选题 + 单题秒换）→ `teacher-document-production` → `teacher-quality-review` | 默认四件套 + 更新使用记录（区分选择/导出/实际考过）；候选不足时扩大搜索并显式披露短缺原因 |
 | **R04 作图题手绘回填与局部重渲染** | 为组卷中的受力/光路/电路作图题补入手绘答案图，或教师手工修改某题精简答案后更新成品 | 自动导出 `work/drawing-templates/` 空白底图 → 教师在对话粘贴或放入任务目录并指明题号小问 → 写入 `teacher_override`（绑定来源版本）→ 局部重跑 `render` 与暂存区校验发布 | 同步更新答案 DOCX/PDF 与讲评 PPTX，不重跑提取/选题、不覆盖其他题人工修改 |

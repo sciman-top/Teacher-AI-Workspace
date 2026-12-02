@@ -1,7 +1,7 @@
 """Advisory plan validation, not authorization or a scheduler."""
 from __future__ import annotations
 
-import argparse, fnmatch, json, sys
+import argparse, json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,20 +15,24 @@ REQUIRED_TEXT_FIELDS = (
 )
 
 
-def _load_gitignore_dirs(root: Path = ROOT) -> tuple[str, ...]:
-    gi = root / '.gitignore'
-    if not gi.is_file():
-        return ()
-    dirs = []
-    for raw in gi.read_text(encoding='utf-8-sig').splitlines():
-        line = raw.strip()
-        if not line or line.startswith('#') or line.startswith('!'):
-            continue
-        if line.startswith('/'):
-            line = line[1:]
-        if line.endswith('/'):
-            dirs.append(line.lower())
-    return tuple(dirs)
+def _ignored_paths(paths, root: Path = ROOT) -> set[str]:
+    # Let Git interpret nested rules, negations, directory and file patterns.
+    # Query directory spelling too: owned_paths may omit the trailing slash.
+    queries = {q for p in paths if not p.lower().startswith('runs/')
+               for q in (p, p.rstrip('/') + '/')}
+    if not queries:
+        return set()
+    try:
+        result = subprocess.run(
+            ['git', '-C', str(root), 'check-ignore', '--no-index', '--stdin', '-z'],
+            input=('\0'.join(sorted(queries)) + '\0').encode('utf-8'),
+            capture_output=True, check=False, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError('cannot check Git ignore rules') from exc
+    if result.returncode not in (0, 1):
+        raise ValueError('cannot check Git ignore rules: ' + result.stderr.decode('utf-8', errors='replace').strip())
+    return {p.rstrip('/') for p in result.stdout.decode('utf-8').split('\0') if p}
 
 
 def _validate_repo_path(path: str, task_id: str, field: str, require_dir: bool = False) -> None:
@@ -41,7 +45,8 @@ def _validate_repo_path(path: str, task_id: str, field: str, require_dir: bool =
         or path.startswith('/')
         or '\\' in path
         or ':' in path
-        or any(seg in ('', '.', '..') for seg in parts)
+        or any(seg in ('', '.', '..') or seg.endswith(('.', ' ')) for seg in parts)
+        or any(ord(ch) < 32 for ch in path)
         or any(ch in path for ch in '*?[]')
         or (require_dir and not path.endswith('/'))
     ):
@@ -52,26 +57,6 @@ def _paths_overlap(a: str, b: str) -> bool:
     pa = a.lower().rstrip('/')
     pb = b.lower().rstrip('/')
     return pa == pb or pb.startswith(pa + '/') or pa.startswith(pb + '/')
-
-
-def _matches_ignored_dir(path: str, ignored_dirs: tuple[str, ...]) -> str | None:
-    lp = path.lower()
-    if lp.startswith('runs/'):
-        return None
-    parts = lp.rstrip('/').split('/')
-    for rule in ignored_dirs:
-        rule_base = rule.rstrip('/')
-        if any(ch in rule_base for ch in '*?['):
-            if '/' not in rule_base:
-                if fnmatch.fnmatchcase(parts[0], rule_base):
-                    return rule
-            elif fnmatch.fnmatchcase(lp.rstrip('/'), rule_base) or any(
-                fnmatch.fnmatchcase('/'.join(parts[:i]), rule_base) for i in range(1, len(parts) + 1)
-            ):
-                return rule
-        elif lp == rule or lp.startswith(rule) or lp == rule_base:
-            return rule
-    return None
 
 
 def _ancestors(by: dict) -> dict:
@@ -91,7 +76,7 @@ def _ancestors(by: dict) -> dict:
     return memo
 
 
-def validate(tasks, ignored_dirs=None):
+def validate(tasks):
     if not isinstance(tasks, list) or not tasks or not all(isinstance(t, dict) for t in tasks):
         raise ValueError('tasks must be a non-empty list of objects')
     if any(not isinstance(t.get('id'), str) or not t['id'].strip() for t in tasks):
@@ -100,12 +85,8 @@ def validate(tasks, ignored_dirs=None):
     if len(by) != len(tasks):
         raise ValueError('duplicate task id')
 
-    if ignored_dirs is None:
-        ignored_dirs = _load_gitignore_dirs()
-    else:
-        ignored_dirs = tuple(d.lower() for d in ignored_dirs)
-
     scopes = set()
+    declared_paths = []
     for t in tasks:
         tid = t['id']
         ws = t.get('write_scope')
@@ -134,18 +115,14 @@ def validate(tasks, ignored_dirs=None):
             raise ValueError(f"bad code_scope for {tid}")
         if cs:
             _validate_repo_path(cs, tid, 'code_scope', require_dir=True)
-            hit = _matches_ignored_dir(cs, ignored_dirs)
-            if hit:
-                raise ValueError(f"code_scope ignored by .gitignore ({hit}) for {tid}: {cs}")
+            declared_paths.append((tid, 'code_scope', cs))
 
         owned = t.get('owned_paths')
         if not isinstance(owned, list) or not owned:
             raise ValueError(f"missing owned_paths for {tid}")
         for p in owned:
             _validate_repo_path(p, tid, 'owned_paths')
-            hit = _matches_ignored_dir(p, ignored_dirs)
-            if hit:
-                raise ValueError(f"owned_paths ignored by .gitignore ({hit}) for {tid}: {p}")
+            declared_paths.append((tid, 'owned_paths', p))
         if ws not in owned:
             raise ValueError(f"owned_paths must include write_scope for {tid}")
         if cs and cs not in owned:
@@ -156,13 +133,16 @@ def validate(tasks, ignored_dirs=None):
             raise ValueError(f"bad test_scope for {tid}")
         for p in tscope:
             _validate_repo_path(p, tid, 'test_scope')
-            hit = _matches_ignored_dir(p, ignored_dirs)
-            if hit:
-                raise ValueError(f"test_scope ignored by .gitignore ({hit}) for {tid}: {p}")
+            declared_paths.append((tid, 'test_scope', p))
 
         ireq = t.get('integration_requests')
         if not isinstance(ireq, list) or not all(isinstance(x, str) and x.strip() for x in ireq):
             raise ValueError(f"bad integration_requests for {tid}")
+
+    ignored = _ignored_paths(p for _, _, p in declared_paths)
+    for tid, field, path in declared_paths:
+        if path.rstrip('/') in ignored:
+            raise ValueError(f"{field} ignored by Git for {tid}: {path}")
 
     visiting, done = set(), set()
 
@@ -221,7 +201,8 @@ def _dep_satisfied(task: dict, dep_task: dict, dep_status: str) -> bool:
 
 def ready(tasks, status=None):
     by = validate(tasks)
-    status = status or {}
+    if status is None:
+        status = {}
     if not isinstance(status, dict) or set(status) - by.keys() or any(v not in VALID_STATUSES for v in status.values()):
         raise ValueError('invalid status')
     # Dependency-satisfied for coordinator review, never automatic execution authorization.

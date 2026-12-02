@@ -1,9 +1,10 @@
 import copy, json, os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from check_plan import validate as plan, ready
+from check_plan import validate as plan, ready, _ignored_paths
 from check_handoff import validate as handoff, file_hash
 
 
@@ -34,6 +35,18 @@ class PlanTest(unittest.TestCase):
     def test_status(self):
         with self.assertRaises(ValueError):
             ready(self.tasks, {'unknown': 'done'})
+
+    def test_falsey_non_object_status_rejected(self):
+        for status in ([], False, 0, ''):
+            with self.subTest(status=status), self.assertRaisesRegex(ValueError, 'invalid status'):
+                ready(self.tasks, status)
+        self.assertEqual(ready(self.tasks, None), ready(self.tasks, {}))
+
+    def test_formula_benchmark_waits_for_office_safety(self):
+        for status in ('pending', 'running', 'blocked', 'skipped', 'deferred'):
+            with self.subTest(status=status):
+                self.assertNotIn('M0-05', [t['id'] for t in ready(self.tasks, {'M0-04': status})])
+        self.assertIn('M0-05', [t['id'] for t in ready(self.tasks, {'M0-04': 'done'})])
 
     def test_scope(self):
         self.tasks[0]['write_scope'] = 'docs/'
@@ -68,6 +81,8 @@ class PlanTest(unittest.TestCase):
         for bad in (
             'C:/src/state/', 'src/state/*', 'src\\state\\',
             ' src/state/', 'src/state/ ', './src/state/', 'src//state/', 'src/state[0]/',
+            'src/ir./', 'src/ir /', 'src/state./nested/', 'src/state /nested/',
+            'src/state/line\nname',
         ):
             with self.subTest(bad=bad):
                 tasks_copy = copy.deepcopy(self.tasks)
@@ -85,6 +100,31 @@ class PlanTest(unittest.TestCase):
                 by['M4-01']['owned_paths'] = ['runs/research/M4-01/', bad_scope]
                 with self.assertRaises(ValueError):
                     plan(tasks_copy)
+
+    def test_nested_ignored_dirs_and_files_rejected(self):
+        for field in ('owned_paths', 'test_scope'):
+            for bad in ('src/state/node_modules/', 'src/state/dist/', 'src/state/dist',
+                        'src/state/.tmp-cache/', 'src/state/.env', 'src/state/data.db'):
+                with self.subTest(field=field, path=bad):
+                    tasks = copy.deepcopy(self.tasks)
+                    next(t for t in tasks if t['id'] == 'M1-02')[field].append(bad)
+                    with self.assertRaisesRegex(ValueError, 'ignored by Git'):
+                        plan(tasks)
+
+    def test_git_ignore_rules_use_nested_and_negation_semantics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(['git', 'init', '--quiet', str(root)], check=True, capture_output=True)
+            (root / '.gitignore').write_text('cache/\n*.tmp\n!keep.tmp\n/root-only/\n', encoding='utf-8')
+            paths = ['src/cache/a.ts', 'src/a.tmp', 'src/keep.tmp',
+                     'root-only/a.ts', 'src/root-only/a.ts', 'runs/research/report.tmp']
+            self.assertEqual(_ignored_paths(paths, root),
+                             {'src/cache/a.ts', 'src/a.tmp', 'root-only/a.ts'})
+
+    def test_git_ignore_failure_is_not_a_pass(self):
+        with patch('check_plan.subprocess.run', side_effect=FileNotFoundError('git')):
+            with self.assertRaisesRegex(ValueError, 'cannot check Git'):
+                plan(self.tasks)
 
     def test_bad_lane_or_resource(self):
         self.tasks[0]['lane'] = 'Z'
@@ -111,7 +151,7 @@ class PlanTest(unittest.TestCase):
                 self.assertIn('M0-07', [t['id'] for t in ready(self.tasks, st)])
 
         base_m1 = {t['id']: 'done' for t in self.tasks if t['wave'] < 4 and t['id'] != 'M1-06c'}
-        base_m1.update({'M1-12': 'done', 'M1-13': 'done'})
+        base_m1.update({'M1-12': 'done', 'M1-13': 'done', 'M1-14a': 'done'})
         for blocking in ('pending', 'running', 'blocked'):
             with self.subTest(m1_06c=blocking):
                 st = dict(base_m1, **{'M1-06c': blocking})
@@ -120,6 +160,26 @@ class PlanTest(unittest.TestCase):
             with self.subTest(m1_06c=passing):
                 st = dict(base_m1, **{'M1-06c': passing})
                 self.assertIn('M1-14', [t['id'] for t in ready(self.tasks, st)])
+
+    def test_m1a_fast_track_and_m3_release_decoupling(self):
+        # M1-14a should become ready once M1-08 & M1-09 are done, without waiting for M1-11/M1-12/M1-13/M1-06c.
+        st_m1a = {'M1-08': 'done', 'M1-09': 'done'}
+        self.assertIn('M1-14a', [t['id'] for t in ready(self.tasks, st_m1a)])
+        # M1-14 must wait for M1-14a.
+        base_m1b = {t['id']: 'done' for t in self.tasks if t['wave'] < 4 and t['id'] != 'M1-06c'}
+        base_m1b.update({'M1-06c': 'skipped', 'M1-12': 'done', 'M1-13': 'done'})
+        self.assertNotIn('M1-14', [t['id'] for t in ready(self.tasks, base_m1b)])
+        # M4-02 core release must NOT be blocked by independent optional M3-04.
+        for m3_state in ('pending', 'blocked', 'deferred'):
+            with self.subTest(m3_04=m3_state):
+                st_m4 = {
+                    'M1-14': 'done',
+                    'M2-04': 'done',
+                    'M4-01': 'done',
+                    'M4-03': 'done',
+                    'M3-04': m3_state,
+                }
+                self.assertIn('M4-02', [t['id'] for t in ready(self.tasks, st_m4)])
 
     def test_conditional_chain_requires_done_prereq(self):
         base = {t['id']: 'done' for t in self.tasks if t['wave'] < 3}
@@ -137,10 +197,30 @@ class PlanTest(unittest.TestCase):
         self.assertIn('M1-06c', out_done)
 
     def test_tools_use_future_annotations_for_py39_compat(self):
-        for rel in ('tools/check_plan.py', 'tools/check_handoff.py'):
+        for rel in ('tools/check_plan.py', 'tools/check_handoff.py', 'tools/render_tasks_md.py'):
             with self.subTest(file=rel):
                 src = (ROOT / rel).read_text(encoding='utf-8')
                 self.assertIn('from __future__ import annotations', src)
+
+    def test_render_tasks_md_check_passes_and_detects_drift(self):
+        proc = subprocess.run(
+            [sys.executable, '-B', str(ROOT / 'tools/render_tasks_md.py'), '--check'],
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode('utf-8', errors='replace'))
+        with tempfile.TemporaryDirectory() as tmp:
+            drifted = Path(tmp) / 'TASKS.md'
+            drifted.write_text('# drifted\n', encoding='utf-8')
+            bad = subprocess.run(
+                [
+                    sys.executable, '-B', str(ROOT / 'tools/render_tasks_md.py'),
+                    '--check', '--output', str(drifted),
+                ],
+                capture_output=True,
+                check=False,
+            )
+            self.assertNotEqual(bad.returncode, 0)
 
     def test_tasks_md_synced_with_tasks_json(self):
         by = {t['id']: t for t in self.tasks}
@@ -184,7 +264,9 @@ class PlanTest(unittest.TestCase):
 
     def test_skill_metadata(self):
         skills = sorted((ROOT / '.agents/skills').glob('*/SKILL.md'))
-        self.assertEqual(len(skills), 6)
+        self.assertEqual(len(skills), 5)
+        self.assertFalse((ROOT / '.agents/skills/teacher-resource-workflow').exists())
+        self.assertTrue((ROOT / 'docs/archive/skills/teacher-resource-workflow/SKILL.md').exists())
         name_re = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
         for p in skills:
             s = p.read_text(encoding='utf-8')
@@ -201,6 +283,34 @@ class PlanTest(unittest.TestCase):
             self.assertRegex(name_val, name_re)
             self.assertLessEqual(len(name_val), 64)
             self.assertTrue(1 <= len(desc_val) <= 1024)
+
+    def test_d32_factual_corrections_stay_in_effect(self):
+        # D32: the two package names D31 recorded as MTEF decoders were wrong (one absent from
+        # PyPI, one an OMML -> MathType encoder). They must not return to the active baseline.
+        active_docs = [
+            ROOT / 'docs/02_ARCHITECTURE.md',
+            ROOT / 'docs/07_ECOSYSTEM.md',
+            ROOT / 'docs/08_SECURITY_DEPLOY.md',
+            ROOT / 'plan/EXPERIMENTS.md',
+            ROOT / 'contracts/README.md',
+            ROOT / 'README.md',
+            ROOT / 'plan/ROADMAP.md',
+            ROOT / 'plan/PARALLEL.md',
+        ]
+        texts = [json.dumps(self.tasks, ensure_ascii=False)]
+        texts += [p.read_text(encoding='utf-8-sig') for p in active_docs]
+        for text in texts:
+            self.assertNotIn('mathtypejx', text)
+            self.assertNotIn('omml-converter', text)
+            # Official Pandoc code signing is unverified; no active doc may state it as fact.
+            self.assertNotIn('官方已签名', text)
+        m0_03 = next(t for t in self.tasks if t['id'] == 'M0-03')
+        self.assertIn('Convert Equation to Office Math', m0_03['steps'])
+        self.assertIn('mtef-go', m0_03['steps'])
+        self.assertIn('latex', m0_03['acceptance'])
+        contracts = (ROOT / 'contracts/README.md').read_text(encoding='utf-8-sig')
+        for key in ('`latex`', '`omml`', '`source_ref`'):
+            self.assertIn(key, contracts)
 
 
 class HandoffTest(unittest.TestCase):
