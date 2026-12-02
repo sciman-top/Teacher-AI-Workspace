@@ -1,0 +1,9 @@
+runs/
+local-data/
+private-data/
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+plan/status.local.json

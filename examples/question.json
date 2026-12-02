@@ -1,0 +1,25 @@
+{
+  "id": "demo-q1",
+  "source": {
+    "document": "synthetic-demo",
+    "page": 1,
+    "question_no": "1"
+  },
+  "subject": "物理",
+  "grade": "九年级",
+  "curriculum": "待定",
+  "chapter": "欧姆定律",
+  "knowledge_points": [
+    "欧姆定律"
+  ],
+  "question_type": "计算",
+  "difficulty": "基础",
+  "difficulty_origin": "AI估计",
+  "content": "某电阻两端电压6 V，通过的电流2 A，求电阻。",
+  "answer": "3 Ω",
+  "answer_status": "present",
+  "answer_verification": "unverified",
+  "assets": [],
+  "status": "draft",
+  "example_only": true
+}

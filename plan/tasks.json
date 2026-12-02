@@ -1,0 +1,734 @@
+[
+  {
+    "id": "M0-01",
+    "title": "真实环境盘点",
+    "depends_on": [],
+    "deliverable": "环境表",
+    "steps": "记录Windows、Office/WPS、权限、字体、屏幕、Agent版本与额度；用合成文档测试打开",
+    "acceptance": "能列出可运行/未知/不可运行，附版本证据",
+    "fallback": "无环境则保留待验证，不假定成功",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M0-01/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M0-02",
+    "title": "样本与许可",
+    "depends_on": [],
+    "deliverable": "样本清单",
+    "steps": "按DOCX普通/浮动/旧DOC公式/文字PDF/扫描/PPT动画分类；先挑获准真实样本；保存本地hash",
+    "acceptance": "至少每个高频类有代表样本或明确缺口；无敏感泄漏",
+    "fallback": "仅合成样本做环境测试；不能生产准入",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M0-02/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M0-03",
+    "title": "个人规范及原生模板",
+    "depends_on": [],
+    "deliverable": "规范与模板候选",
+    "steps": "从教师满意成果提取个人Word/PPT规则；确认课堂与打印区别",
+    "acceptance": "教师确认少量有效模板或标待定",
+    "fallback": "使用本包规格草稿，不虚称确认",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M0-03/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M0-04",
+    "title": "项目级Skills宿主实测",
+    "depends_on": [],
+    "deliverable": "宿主矩阵",
+    "steps": "各宿主项目级发现、显式调用、脚本权限、非项目不生效；测手工交接",
+    "acceptance": "至少一个主宿主可读统一Skill；记录各自限制",
+    "fallback": "普通文件手动引用，不建同步平台",
+    "resource": "host",
+    "activation": "required",
+    "write_scope": "runs/research/M0-04/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M0-05",
+    "title": "独立离线安全验证",
+    "depends_on": [],
+    "deliverable": "隔离证据",
+    "steps": "使用合成数据检查独立目录/账号、外网阻断、缓存和越权；核对学校政策",
+    "acceptance": "无授权联网Agent不可见原始学生域；证据真实",
+    "fallback": "不开展真实学生数据任务",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M0-05/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M0-06",
+    "title": "对照实验准则",
+    "depends_on": [],
+    "deliverable": "冻结首轮评分口径",
+    "steps": "定义同样本A/B/C/D、计时、严重缺陷及停止规则；确定预算",
+    "acceptance": "口径在测试前确定，成本与未知值明确",
+    "fallback": "少量探索不作为准入",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M0-06/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-01",
+    "title": "WorkBuddy直接抽题",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "同样本成果与指标",
+    "steps": "不加项目Skill，抽指定题、图、答案，生成Word/PPT；验证内容及实际渲染",
+    "acceptance": "有可比较真实成果、人工时间、失败记录",
+    "fallback": "额度或权限不足记blocked",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-01/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-02",
+    "title": "Codex直接抽题",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "同样本成果与指标",
+    "steps": "同M1-01任务；记录原生对象/脚本能力",
+    "acceptance": "同一评价口径，不把模型品牌当胜负",
+    "fallback": "无宿主则blocked",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-02/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-03",
+    "title": "Antigravity直接抽题",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "同样本成果与指标",
+    "steps": "同一材料及目标；记录视觉与工具表现",
+    "acceptance": "同样本评分，记录额度",
+    "fallback": "无宿主则blocked",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-03/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-04",
+    "title": "其他Agent抽题基线",
+    "depends_on": [
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "ChatGPT/ZCode/DSH等对照",
+    "steps": "优先已可用1-2个；文件交接与执行能力区分",
+    "acceptance": "同样本、输出/时间/失败均记录",
+    "fallback": "不为比较另购订阅",
+    "resource": "host",
+    "activation": "required",
+    "write_scope": "runs/research/M1-04/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-05",
+    "title": "TeacherDB试用",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "复用裁决建议",
+    "steps": "安装前核许可、联网；试识题、原卷对照、异常、人工框选、导出图/标签/答案",
+    "acceptance": "真实完成至少一套抽题交接或记录缺口；区分在线/本地",
+    "fallback": "不全量整合，改用其他候选",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M1-05/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-06",
+    "title": "ZhiTi试用",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "复用裁决建议",
+    "steps": "试精确框选/跨页、原图ZIP、Word/PPT、编号与接续；观察操作成本",
+    "acceptance": "可比较人工修正及导出完整性",
+    "fallback": "仅吸收交互思想",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M1-06/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-07",
+    "title": "ExamSplit试用",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "复用裁决建议",
+    "steps": "试文字PDF/扫描/跨栏、源坐标及高清裁切；检查依赖许可",
+    "acceptance": "输出实际图与边界错误；比较净时间",
+    "fallback": "只参考算法，或原生PDF人工裁切",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M1-07/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-08",
+    "title": "文档清洗与原生提取",
+    "depends_on": [
+      "M0-01",
+      "M0-02"
+    ],
+    "deliverable": "预处理证据",
+    "steps": "测试普通/浮动DOCX、旧DOC公式；源hash/原渲染，对照工作副本",
+    "acceptance": "无静默丢图/公式；不支持明确标注",
+    "fallback": "保留原貌/原应用",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-08/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-09",
+    "title": "Word有限模板试验",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-03",
+      "M0-06"
+    ],
+    "deliverable": "模板实测报告",
+    "steps": "用Agent直接与原生模板/docxtpl对比普通题、图文、实验题",
+    "acceptance": "真实Word/WPS渲染，图文保真、无占位符、净时间",
+    "fallback": "原生Office手工局调",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-09/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-10",
+    "title": "PPT有限模板及PPT Master",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-03",
+      "M0-06"
+    ],
+    "deliverable": "PPT实测报告",
+    "steps": "对比直接Agent/模板/PPT Master，新建图文及一题一页；实际放映",
+    "acceptance": "内容准确、可读、可编辑要求满足，时间可比较",
+    "fallback": "仅模板或直接Agent",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-10/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-11",
+    "title": "旧PPT局改保真",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "局改可行边界",
+    "steps": "使用动画、媒体、备注样本，白名单改动与实际播放对照",
+    "acceptance": "未改部分无意外变化；播放测试证据",
+    "fallback": "手工Office局改；不重排",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-11/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-12",
+    "title": "视觉验收Skills横测",
+    "depends_on": [
+      "M0-01",
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "QA短名单",
+    "steps": "比较visual-qa/PPT Master/Office Skills，少量真实成功及失败图；测漏检误报",
+    "acceptance": "说明每种适用范围、视觉证据、成本及盲区",
+    "fallback": "仅原生渲染+个人清单",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M1-12/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-13",
+    "title": "题库索引与开放导出",
+    "depends_on": [
+      "M0-02",
+      "M1-05",
+      "M1-06"
+    ],
+    "deliverable": "数据可移植报告",
+    "steps": "验证题干图答案/标签来源、导出恢复；测中文章节词和短词检索",
+    "acceptance": "抽样还原题图答案与ID；不强绑数据库",
+    "fallback": "JSONL+素材文件",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M1-13/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-14",
+    "title": "AI组卷对照",
+    "depends_on": [
+      "M0-02",
+      "M0-03",
+      "M0-06",
+      "M1-13"
+    ],
+    "deliverable": "组卷基线与检查清单",
+    "steps": "同一题库/目标，对比直接Agent与标签+Skill；AI选题排序、程序检查数量总分",
+    "acceptance": "教师判断教学价值；硬约束无错误，答案状态清楚",
+    "fallback": "手动选题+Agent排版",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M1-14/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-15",
+    "title": "离线成绩名册基线",
+    "depends_on": [
+      "M0-01",
+      "M0-05",
+      "M0-06"
+    ],
+    "deliverable": "离线对照",
+    "steps": "合成同名、缺考、重复、学号错误；比较现有Excel/脚本",
+    "acceptance": "结果对照人工真值，错误不写入；无外传",
+    "fallback": "保持现有Excel",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M1-15/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-16",
+    "title": "动画与媒体复用试验",
+    "depends_on": [
+      "M0-01",
+      "M0-02"
+    ],
+    "deliverable": "复用报告",
+    "steps": "获准既有HTML案例小改，Playwright状态测试；FFmpeg/现成剪辑一次",
+    "acceptance": "实际运行，方向/状态/交互明确；无自研引擎",
+    "fallback": "原浏览器/现有工具",
+    "resource": "windows",
+    "activation": "required",
+    "write_scope": "runs/research/M1-16/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-17",
+    "title": "资源检索与教研试验",
+    "depends_on": [
+      "M0-02",
+      "M0-06"
+    ],
+    "deliverable": "检索及教研样例",
+    "steps": "用现有Agent检索真实获准小目录，比较索引需要，产引用可核实摘要",
+    "acceptance": "来源可查、净耗时记录",
+    "fallback": "文件名和人工目录",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M1-17/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M1-18",
+    "title": "第一轮技术裁决",
+    "depends_on": [
+      "M1-01",
+      "M1-02",
+      "M1-03",
+      "M1-04",
+      "M1-05",
+      "M1-06",
+      "M1-07",
+      "M1-08",
+      "M1-09",
+      "M1-10",
+      "M1-11",
+      "M1-12",
+      "M1-13",
+      "M1-14",
+      "M1-15",
+      "M1-16",
+      "M1-17"
+    ],
+    "deliverable": "主备路线、准入和更新路线图",
+    "steps": "综合研究结果含blocked/deferred，经教师讨论；优先B/C、明确差距",
+    "acceptance": "逐任务选择准入/简化/暂缓；无证据不标可用",
+    "fallback": "只交付最成熟纵向路线",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M1-18/",
+    "status": "pending",
+    "launch_gate": "approved input, local resource availability, budget and relevant evidence"
+  },
+  {
+    "id": "M2-01",
+    "title": "抽题工作流固化",
+    "depends_on": [
+      "M1-01",
+      "M1-02",
+      "M1-03",
+      "M1-04",
+      "M1-05",
+      "M1-06",
+      "M1-07",
+      "M1-08"
+    ],
+    "deliverable": "已限定验证的Skill及成果",
+    "steps": "在胜出路线加入Profile/保真/主备；同样本与独立样本比较",
+    "acceptance": "完整指定题、题图、答案；源不改，缺项明确",
+    "fallback": "原貌抽取/人工补图",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M2-01/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-02",
+    "title": "外部裁切文件交接",
+    "depends_on": [
+      "M2-01",
+      "M1-05",
+      "M1-06",
+      "M1-07"
+    ],
+    "deliverable": "最小交接与恢复",
+    "steps": "优先现有工具导入/导出；稳定ID、源hash、候选/确认、局部恢复",
+    "acceptance": "两种可用宿主或手动文件接续，人工修正不被覆盖",
+    "fallback": "截图+编号清单",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M2-02/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-03",
+    "title": "最小审校GUI原型",
+    "depends_on": [
+      "M2-02"
+    ],
+    "deliverable": "条件性原型",
+    "steps": "仅确证现成工具交接不便后开发选框/缩放/预览/异常过滤/撤销/导出；PDF.js优先",
+    "acceptance": "旋转/缩放坐标准确；真实教师净省时；无通用引擎",
+    "fallback": "保留现成工具与手工流程",
+    "resource": "windows",
+    "activation": "conditional",
+    "write_scope": "runs/research/M2-03/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-04",
+    "title": "有限自动切题规则",
+    "depends_on": [
+      "M2-01"
+    ],
+    "deliverable": "条件性脚本",
+    "steps": "只针对高频明确格式做题号/坐标规则；现成算法优先",
+    "acceptance": "独立样本胜过基线，异常可接管",
+    "fallback": "不开发全自动引擎",
+    "resource": "none",
+    "activation": "conditional",
+    "write_scope": "runs/research/M2-04/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-05",
+    "title": "Word原生模板沉淀",
+    "depends_on": [
+      "M1-09"
+    ],
+    "deliverable": "真实原生模板+Skill",
+    "steps": "提炼已确认的3类或更少模板；填充、图片比例、溢出处理",
+    "acceptance": "真实打印/渲染，内容保真，教师认可",
+    "fallback": "原Word模板",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M2-05/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-06",
+    "title": "PPT原生模板沉淀",
+    "depends_on": [
+      "M1-10"
+    ],
+    "deliverable": "真实原生模板+Skill",
+    "steps": "沉淀课堂图文、一题一页、答案样式；占位符替换",
+    "acceptance": "真实放映、字体、图文、编辑性；不无限缩字",
+    "fallback": "原PPT模板",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M2-06/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-07",
+    "title": "最小保真及布局检查",
+    "depends_on": [
+      "M1-12"
+    ],
+    "deliverable": "按需脚本或复用Skill",
+    "steps": "先用现成检查；仅补题号/占位符/图片比例/源hash等反复缺陷",
+    "acceptance": "真实缺陷检出且误报可控，测试通过",
+    "fallback": "专项人工/AI",
+    "resource": "none",
+    "activation": "conditional",
+    "write_scope": "runs/research/M2-07/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-08",
+    "title": "标签规范与索引维护",
+    "depends_on": [
+      "M1-13"
+    ],
+    "deliverable": "题库导出与标签Skill",
+    "steps": "选最小字段，AI标签、索引过滤、教师纠正，测试导出恢复",
+    "acceptance": "ID稳定、答案状态分离、短词检索及备份",
+    "fallback": "现成软件或JSONL",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M2-08/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-09",
+    "title": "智能组卷流程",
+    "depends_on": [
+      "M2-08",
+      "M1-14",
+      "M2-05"
+    ],
+    "deliverable": "实际学生卷/答案",
+    "steps": "AI按教学目标选择排序，硬约束检查，使用个人模板",
+    "acceptance": "总分题量正确、来源答案完整、教师认定教学价值",
+    "fallback": "手工选题+自动排版",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M2-09/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-10",
+    "title": "离线高频教务工具",
+    "depends_on": [
+      "M1-15"
+    ],
+    "deliverable": "独立工具/现有Excel流程",
+    "steps": "仅开发确认重复的匹配/统计/填表；离线异常确认",
+    "acceptance": "合成真值、权限网络负例、原件不改；教师确认",
+    "fallback": "现有Excel，不进入Agent域",
+    "resource": "windows",
+    "activation": "conditional",
+    "write_scope": "runs/research/M2-10/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-11",
+    "title": "项目级Skill与经验维护",
+    "depends_on": [
+      "M0-04",
+      "M0-03"
+    ],
+    "deliverable": "有效Skill/候选记录",
+    "steps": "统一源版本、局部更新及合并；用真实纠正测试沉淀与回滚",
+    "acceptance": "跨宿主不污染全局；重复规则合并，重大变化待裁决",
+    "fallback": "手动引用与Git",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M2-11/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-12",
+    "title": "资源/教研/动画复用",
+    "depends_on": [
+      "M1-16",
+      "M1-17"
+    ],
+    "deliverable": "按需工作流与案例",
+    "steps": "保存获准成功成果及案例；仅补重复失败的小工具",
+    "acceptance": "真实引用/运行/净省时；可独立交付",
+    "fallback": "直接使用Agent",
+    "resource": "none",
+    "activation": "conditional",
+    "write_scope": "runs/research/M2-12/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M2-13",
+    "title": "专用API小试",
+    "depends_on": [
+      "M2-01"
+    ],
+    "deliverable": "可选成本对照",
+    "steps": "仅在现有路径不够且用户授权费用/数据后测试少量样本",
+    "acceptance": "质量/净收益超过现有方案，否则关闭",
+    "fallback": "人工补图/现有订阅",
+    "resource": "host",
+    "activation": "conditional",
+    "write_scope": "runs/research/M2-13/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M3-01",
+    "title": "完整抽题到讲评纵向验证",
+    "depends_on": [
+      "M2-01",
+      "M2-02",
+      "M2-05",
+      "M2-06",
+      "M2-11"
+    ],
+    "deliverable": "可用试卷与讲评PPT",
+    "steps": "独立新真实样本，异常修正、恢复、真实渲染、经验沉淀",
+    "acceptance": "硬缺陷无未处理；相对最佳基线有净收益；限制明确",
+    "fallback": "原貌题图+模板",
+    "resource": "office",
+    "activation": "required",
+    "write_scope": "runs/research/M3-01/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M3-02",
+    "title": "智能组卷纵向验证",
+    "depends_on": [
+      "M2-09",
+      "M2-11"
+    ],
+    "deliverable": "实际组卷成果",
+    "steps": "独立样本、候选不足处理、替换单题、校验硬约束",
+    "acceptance": "教师认可教学价值且无错误，明确答案核实",
+    "fallback": "手工选题",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M3-02/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M3-03",
+    "title": "轻量QA与演进验证",
+    "depends_on": [
+      "M2-11",
+      "M3-01"
+    ],
+    "deliverable": "回归及资产变更记录",
+    "steps": "从真实失败例挑少量，必要时AI定向注入；验证缺陷真值、旧规则淘汰及回滚",
+    "acceptance": "漏检误报有记录，未降低门槛，不新增平台",
+    "fallback": "保留旧Skill，人工复核",
+    "resource": "none",
+    "activation": "required",
+    "write_scope": "runs/research/M3-03/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M3-04",
+    "title": "普通教师小规模试用",
+    "depends_on": [
+      "M3-01",
+      "M3-02"
+    ],
+    "deliverable": "独立操作证据",
+    "steps": "提供预制指令、文件和最简指南；记录求助、操作、找成果、恢复",
+    "acceptance": "教师真实独立使用或记录不便；不以演示替代",
+    "fallback": "仅本人使用；必要小入口",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M3-04/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  },
+  {
+    "id": "M3-05",
+    "title": "阶段复盘和新版基线",
+    "depends_on": [
+      "M1-18",
+      "M3-03",
+      "M3-04"
+    ],
+    "deliverable": "更新README/ROADMAP/DECISIONS",
+    "steps": "根据使用记录删减/固化资产；明确未获准功能",
+    "acceptance": "版本、证据、回滚、下一轮需求清晰",
+    "fallback": "停止扩张，保留独立资产",
+    "resource": "teacher",
+    "activation": "required",
+    "write_scope": "runs/research/M3-05/",
+    "status": "pending",
+    "launch_gate": "coordinator verifies real evidence and authorization; blocked research is not approval; conditional requires documented unmet need"
+  }
+]

@@ -1,0 +1,924 @@
+﻿Teacher AI Workspace V6.0 独立深度工程评审与 V6.1 架构优化研究报告
+针对 Teacher AI Workspace 从 V4/V5 演进至 V6.0 工程引导包的范式转向与外部深度评审结论，本报告给出独立工程裁决：不建议原样执行 V6.0 引导包，亦不宜无条件叠加外部评审的全部重治理方案，建议立即实施有条件转向并冻结为 V6.1 漏斗制收敛基线（Conditional Pivot → V6.1 Hardened Funnel Baseline）。核心结论可归结为四点：其一，V6.0 的“项目级 .agents/skills/ + 复用优先 + 订阅制优先”在研发与极客教师编排侧方向正确，但将其泛化为面向普通中小学一线教师的“全链路 Agent-first + 默认异常放行 + 自进化 Evolution Core”会制造显著的操作门槛断层、多页严重漏检风险（基于 2026 年实证参数的模型测算显示 15 页新课件整份漏检率可达 21.9%）与跨会话记忆投毒风险1；其二，2026 年 11 月末一手生态核实暴露了多项高危供应链与许可雷区——ExamSplit AI 缺乏成熟开源实现、PPT Master 传递引入 AGPL-3.0 的 PyMuPDF、Anthropic Office Skills 属于严禁在 Anthropic 服务外复制或衍生的专有许可红线，且五大宿主在 Windows 沙箱、MCP 2026-07-28 校验、配额窗口与未成年人年龄定义上差异悬殊5；其三，对标《中华人民共和国个人信息保护法》（下称《个保法》）第 28–31 条与教育部 2025/2026 标准，必须抛弃“提示词/环境变量级假离线”，并正视学校电脑普遍无管理员权限的现实约束，落地 Tier-A（管理员预置独立账户/ACL/WFP 防火墙+金丝雀探针）与 Tier-B（无管理员物理断网锁+独立加密目录+页眉 PII 自动遮罩）双层隔离方案5；其四，必须终结自 V4.0（61 文件）、V4.1（77 文件）延续至 V6.0（40 文件）的“过度规划治理税”，以 24 项核心必选任务 + 8 项证据门条件任务池 的漏斗制 DAG，优先交付零外泄、零现金支出且预期净省时率达 87.5%–92.2% 的离线高 ROI 套件4。
+审计边界与证据口径说明：本次独立审查可直接核验的历史工程资料涵盖 V4.0 原始包清单（61 文件）、V4.1 原始审计基线报告（77 文件）与 V5.0 收敛仿真基线，但当前工作环境未能挂载读取 Teacher-AI-Workspace-V6.0-Bootstrap.zip（40 文件）压缩包原件及外部《V6.0 独立深度工程评审与修订建议》全文原件4。本报告严格遵守零臆造原则，不虚构未见原件中的具体代码行号；针对任务书明确列出的 V6.0 工程包缺陷与外部评审论点，本报告结合 V4.0/V4.1 既有架构演化轨迹、2026 年 11 月末全网一手官方与实证资料、独立构建的对抗性门禁验证桩（9/9 断言通过）以及参数化量化经济与 DAG 仿真模型开展穿透式审计4，并在第五章给出落地打补丁前必须执行的物理 ZIP 五步核对单。
+一、V6.0 范式转向独立审计与外部评审盲区交叉复核
+1.1 V4/V5 至 V6.0 六大架构范式转向的独立工程裁决
+回顾项目演进脉络，Teacher AI Workspace 一直在与“文档架构膨胀、业务代码缺位”作斗争：V4.0 包含 61 份文件、18 份设计规范、72 项一级任务、84 个未核实候选工具与 7 份 Schema；V4.1 虽修正了 RunState 状态分裂并收敛出 24 个核实短名单，但文件数反增至 77 份，且其验证报告明确提示当时仅通过引导包自身结构检查、尚未在真机落地 Office COM/切题/PPT 业务代码；V5.0 模型进而提出压减至 34 文件、41 项任务与 5 大能力包，要求 M0 即进入代码交付4。V6.0 试图依托 2026 年末的 Agent Harness 生态完成“去平台化”跃迁，全面转向 Agent-first、Subscription-first、项目级 .agents/skills/、复用优先、异常驱动人工介入与 Evolution Core 六大范式。逐项实证审计表明，该转向呈现“三项高价值、两项高风险、一项需降级重铸”的清晰分化：
+
+
+V6.0 核心范式
+	原设想收益
+	2026 年末一手实证与反例
+	独立工程裁决
+	V6.1 修正方向
+	Agent-first（代理宿主优先）
+	免自研聊天前端与编排框架，直接复用 Codex/Antigravity/WorkBuddy 等宿主
+	普通中小学教师面临 Git/PATH/Node/终端权限断层；即便 73K 星的 PPT Master 也明言无一键 GUI、非技术用户门槛高；T3 Code 默认 Full Access 且桌面遥测默认开启无界面关闭项1
+	有条件局部采用（双轨拆分）
+	研发运维与极客教师走 Agent 宿主 + Skills；普通一线教师必须保留极简零 CLI 本地薄壳 UI（静态 HTML/HTMX + Edge --app 独立窗）
+	Subscription-first（订阅优先）
+	复用教师已购 ChatGPT Plus / AI Pro / WorkBuddy 会员以压低现金 API 支出
+	2026 年末个人订阅普遍受限于 5 小时滚动窗与周上限（Codex Plus 自 12 月起与 ChatGPT 共享额度，Antigravity Pro 禁止多代理，WorkBuddy Pro 仅 1,000 积分/月）；且主流个人订阅默认允许模型训练19
+	降级为第二优先级
+	确立“0-Token 确定性本地程序 → 订阅额度（仅脱敏公开教研） → 专业切题按量 API”三级路由，严禁消耗订阅额度处理确定性办公或无界视觉自修
+	项目级 .agents/skills/
+	一份技能目录跨多宿主复用，降低厂商锁定
+	2026 年末 Codex、Antigravity、ZCode、DSH、Cursor 与 Playwright CLI 均已支持 .agents/skills/24；但 Claude Code 仍用 .claude/skills/，WorkBuddy 主发现路径偏向 .workbuddy/.codebuddy/skills/，且各宿主存在 2%/8K 字符或 20K Token 发现预算上限25
+	强烈保留（唯一真源）
+	以 .agents/skills/ 为唯一权威源（SSOT），配套跨宿主只读同步脚本与严格 frontmatter 字符预算门禁
+	复用优先（Reuse-first）
+	避免重复造轮子，加速题库/PPT/视觉 QA 交付
+	盲目复用引发供应链雷区：PPT Master 传递引入 AGPL-3.0 的 PyMuPDF；Anthropic Office Skills 属禁外迁的专有许可；ExamSplit AI 无成熟开源实现；archibate/agent-skills 偏向 Linux Bash/Xvfb 环境6
+	保留原则，严设四重准入门
+	升级为“许可证清白 + 零传递传染 + Windows 实机验证 + 契约隔离”四重复用闸门，不达标者一律干净室重写或弃用
+	异常驱动人工介入
+	AI 自动放行常规产物，仅异常时打扰教师以追求高省时
+	物理教学对科学语义零容忍；学术基准 PPTBench 实测科学流程图全门禁通过率仅 31.74%，语义箭标错误居首，校准视觉门禁召回率 90.9%2；多页复合漏检模型测算 15 页新课件自动放行漏检率达 21.9%4
+	高危缺陷（禁止一刀切自动放行）
+	改为风险分层介入：确定性/正文哈希锁定任务允许自动放行；含物理电路/受力/光路图及低置信切题页面强制阻断式人工终审
+	Evolution Core（自进化核心）
+	自动沉淀纠错经验并回写规则与技能，持续提升准确率
+	2026 年多项安全研究实证：自进化记忆会将单次间接提示词注入转化为跨会话持久后门（Zombie Agents），并触发不可逆能力棘轮与错误进化；多款记忆代理高频复用失效旧经验且会撑爆 32 KiB 规则上限3
+	降级重铸（严禁自主写规则）
+	重构为隔离态证据晋升经验库（Staging Queue + 影子回归 + 人工审批 + 90 天 TTL 衰减），禁止会话进程直接改写 AGENTS.md 或 SKILL.md
+	在六大范式中，“异常驱动人工介入”是最容易在演示阶段掩盖真实风险的架构盲区。一般商业办公场景对个别措辞微瑕或轻微排版偏移具有容错弹性，但中小学物理试卷与课件中的局部科学错误——例如滑动变阻器接线柱短接、凸透镜折射光线箭头反转、受力分析遗漏支持力或物理单位下标错位——会直接演变为课堂教学事故。2026 年 9 月发布的科学流程图原生 PPTX 重建基准 PPTBench（18,000 组评测样本）显示，全部测试配置中仅 31.74%（5,714/18,000）通过四级有效性与细节门禁，语义错误（版式配色完好但箭头反转或分支目标篡改）是最主要的失败阶段；即便经校准的自动门禁判断器，其相对人工标注的召回率也仅为 90.9%（在 200 例人工复核样本中出现 8 例漏判，占全样本 4.0%）2。另据商业幻灯片厂商 Genspark 发布的对比博客评测，即便是 Opus 5 生成的演示文稿仍有 34% 的页面存在严重布局缺陷，9,141 条原子陈述中的事实编造率达 17.7%36。
+从概率机制上看，单页或单题的高召回门禁在整份文档尺度上会发生显著的复合衰减。若单个条目（单道试题或单页幻灯片）的缺陷率为 p_defect、自动异常检测门禁的召回率为 R_gate，则单条目被错误放行的静默漏检率为 p_miss = p_defect × (1 − R_gate)，一份包含 N 个条目的教学交付物至少出现 1 处严重静默漏检的复合概率服从二项补集定律：
+  
+
+基于上述实证基准锚定参数构建的多场景量化模型测算结果直观展示了“默认异常放行”与“风险分层阻断”之间的巨大差距2。
+  
+
+模型推演表明，即便为 20 题物理试卷接入专业切题 API 并施加几何精修（设单题缺陷率 12.0%、自动门禁召回率 88.0%），V6.0 默认异常放行机制仍会导致 25.2% 的试卷携带至少 1 道切错题图或截断小问的静默缺陷；对于 15 页新建物理课件，即便叠加上 Q0 静态几何检查与 PPTBench 水准的 90.9% 门禁召回率，整份课件的严重漏检率依然高达 21.9%2。只有将任务流严格划分为“确定性安全区”（Word 仅排版模式借正文 SHA-256 哈希锁压至 0.6%，已有 PPT 局改配合变更页高亮复核压至 2.0%）与“物理语义阻断区”（切题低置信度强制 10 秒人工框选压至 3.5%，新课件电路/公式页强制阻断式终审压至 2.7%），才能在不牺牲课堂科学底线的前提下兑现省时红利4。
+1.2 外部 V6.0 评审报告本身的五大盲区、未核实假设与二阶风险交叉复核
+外部工程评审准确击中了 V6.0 引导包在校验脚本、许可红线与隐私隔离方面的一阶漏洞，但如果团队不加甄别地按外部评审建议持续叠加规范与门禁，将触发五个严峻的盲区与二阶风险。
+首先是普通一线教师操作开发向 Agent 宿主的门槛断层（开发者视角盲区）。外部评审多默认目标用户能够驾驭 Codex、Antigravity、ZCode 或 DSH 的工作区授权、环境变量、Python/Node PATH 与命令行报错，进而把优化重心完全放在打磨 .agents/skills/、MCP 与治理脚本上。然而一线实证反复提示，即便面向非编程人群推广的 PPT Master 也在多篇独立评测与官方文档中明确指出“无一键 GUI、非技术用户安装 Python 与 Agent 宿主仍存在显著 PATH 与执行策略门槛”1。若 V6.1 放弃“普通教师极简本地薄壳 UI”，最终产品只能服务极少数极客教师，难以在真实教研组推广。
+其次是过度研究治理税与“零业务代码”脚手架陷阱（二阶治理风险）。从 V4.0（61 文件）膨胀至 V4.1（77 文件）再迭代至 V6.0（40 文件），项目在元规范、Schema、任务元数据与生态调研上的投入远大于可运行的教学业务代码4。如果响应外部评审时要求在交付首个离线高 ROI 教学工具之前，先把 5 大宿主适配、完备 Evolution Core 与复杂自动评测体系全部搭建完毕，项目将陷入典型的元工程治理税陷阱——治理文档日趋完备，但教师电脑上始终缺少能立刻省出 10 分钟的实用工具。
+第三是规则膨胀与 SKILL.md 加厚悖论（上下文稀释二阶风险）。外部评审敏锐指出 6 份 SKILL.md 过薄、缺触发与止损边界，但若以堆砌详尽规则、法条与脚本代码的方式简单加厚 SKILL.md，会立刻撞上 2026 年末各宿主的上下文发现预算硬顶。一手文档证实：OpenAI Codex 默认仅给初始技能清单分配最多 2% 上下文窗口（未知时限 8,000 字符），且全部 AGENTS.md 合并加载上限默认仅 32 KiB25；Google Antigravity 的常驻规则总预算为 20,000 Token，超限后会自动将大文件降级为按需指针29；ZCode 官方文档亦明确警告“启用过多技能会截断描述，导致自动触发准确率下降”28。因此，加厚技能必须采用“极薄 frontmatter + 精炼主契约 + references/ 渐进式按需披露”结构，严防规则膨胀反噬触发精度。
+第四是学校办公电脑“无本地管理员权限”与 OS 级隔离方案的物理冲突（未核实环境假设）。外部评审主张通过 Windows 独立本地账户、NTFS ACL、Windows 防火墙出站阻断与安全日志/抓包审计来夯实 Student Offline，其安全思路在企业 IT 托管环境下非常扎实，却忽略了大量公立中小学办公电脑对一线教师仅授予标准非管理员账号（无 UAC 提权）的现实。一手核实微软官方文档与 OpenAI Windows 沙箱工程架构表明：创建独立沙箱本地账户（如 CodexSandboxOffline）、配置基于用户主体的 Windows 防火墙/WFP 规则、启用 auditpol 安全审计（Event ID 5157）以及运行 pktmon 抓包，全部强依赖 Administrator 管理员权限13。更值得警惕的是，即便是 OpenAI 官方管理员态实现的 Windows 沙箱，也曝出过防火墙规则静默处于 Enabled=False 但初始化接口仍返回 success:true 的实机缺陷（GitHub Issue #49840）5。若缺乏“无管理员物理断网降级车道”与“每次运行前的失效关闭金丝雀自检”，单层 OS 隔离要么装不上，要么在静默失效后形同虚设。
+第五是忽视“订阅额度机会成本”与工作日峰谷差价（隐性成本盲区）。外部评审常把“已购会员跑 Agent 视觉自检”视为近乎免费的边际成本，但 2026 年末的订阅计费机制已发生剧变：Codex Plus（估 15–160 条 Sol 消息/5 小时）自 12 月起将与 ChatGPT 对话共享同一额度池，社区用户早有重度提示迅速耗尽周限额的反馈20；WorkBuddy Pro 每月 1,000 积分（第三方实测单次复杂多步任务约耗 ~24 积分），无节制重试很快触顶19；而 DeepSeek Harness 虽然框架免费，其官方 API 的 2 倍高价峰值时段为周一至周五 01:00–04:00 UTC 与 06:00–10:00 UTC，折合北京时间工作日 09:00–12:00 与 14:00–18:00——与我国中小学教师在校备课时段高度重合43。若验收体系缺失订阅额度机会成本与分时成本核算，架构决策将严重偏离一线教师的真实负担。
+二、2026 年末核心生态工具一手核实与五大宿主真实支持矩阵
+2.1 七大核心生态工具成熟度、许可证、传递依赖与 Windows 约束审计
+截至 2026 年 11 月末，本报告对 V6.0 规划中提及的七类核心外部生态工具及合规替代栈进行了逐项交叉核验，剔除仅靠 README 宣传或社区误传引入的高风险组件：
+
+
+生态工具 / 组件
+	2026 年末真实成熟度与活跃度
+	许可证与合规红线核实
+	关键传递依赖与风险点
+	Windows 实机约束
+	V6.1 最终裁决
+	TeacherDB (robbinpanda/TeacherDB, teacherdb.cn)
+	早期活跃项目（2026-11 更新），22–25 Stars、10 Forks；TypeScript + Next.js + SQLite 本地优先题库45
+	许可证未核实（仓库详页在本次核查中不可直读，尚未确认开源协议与传递依赖）47
+	宣称支持批量导入 PDF/Word（MathType/OMML）与导出可编辑公式，但底层是否依赖 AGPL 解析器或商业 OCR 尚无一手审计证据
+	需 Node/Next.js 运行时，与纯 Python 便携包路线异构
+	DEFER / 仅作 Spike-1 参照，未核清 LICENSE 与依赖前禁止直接复用代码
+	ZhiTi (oostart/ZhiTi)
+	早期桌面原型（68 Stars、23 Forks、31 Commits）；Vue 3 + Tauri 2 + Rust48
+	MIT（商业友好，可干净借鉴与复用）48
+	不使用 PyMuPDF（采用 pdf.js + pdf-lib + docx + PptxGenJS）；依赖外部 VLM（DeepSeek/Qwen/OpenAI 兼容接口）而非传统 OCR，无原生 MathType MTEF 解析器；作者明确提示扫描图形与复杂公式需人工校对48
+	提供 NSIS/MSI/便携 zhiti.exe；源码编译需 Node 20+、Rust MSVC、VS C++ Build Tools 与 WebView248
+	REUSE_PATTERN（吸收其 MIT 架构下的跨页框选与多区域纵向合并交互用于 HUMAN_ASSISTED 前端微调，不依赖其纯 VLM 切题）
+	ExamSplit AI
+	无成熟公开项目（幽灵依赖）：检索仅见不相关的医学 CT 文档、0 星个人 JS 派生库 xnscu/examsplit（fork 自 openmath，2 forks，详页不可达）及 2020 年 Moodle 卷包拆分脚本 exam-split.sh9
+	对应零散脚本涉及 GPL-3.0 或无许可
+	留在引导包中会诱导工作代理反复尝试安装不存在的依赖并空耗额度
+	无可用 Windows 发行版
+	REJECT（立即移除），替换为下方核实的四大中文教育专业切题 API 横测池
+	PPT Master (hugohe3/ppt-master)
+	高度成熟（72K–73.3K Stars、5.6K+ Forks，2026-11-08 发布 v6.9.0）；SVG→原生 DrawingML，支持可编辑 OMML 公式、原生图表与 Edit Native PPTX 无损回写51
+	主仓库 MIT，但存在 AGPL-3.0 传递传染风险7
+	README_CN.md 明确标注可选 PDF 转换器依赖 PyMuPDF（AGPL-3.0 / Artifex 商业双许可），且 Windows 验证指引直接检测 import fitz7（原始 requirements.txt 页面本次不可直读56）。若整包对外分发或以校内服务提供即触发 AGPL 义务57
+	需 Python 3.10–3.14 且易踩 Windows PATH 与 fitz 编译坑；无一键 GUI；不支持 SmartArt；作者 FAQ 估 10–15 页耗时 10–20 分钟且产物仅为需人工润色的草稿1
+	剥离 PyMuPDF 后 LIMITED 复用：仅抽离其 MIT svg_to_pptx 编译器与原生 OMML 导出链路用于新建草稿；PDF 读取换用 pypdfium2/pypdf/pdfplumber
+	Playwright Agent CLI Skill (microsoft/playwright-cli)
+	微软官方维护（~15K Stars，2026-11-18 滚动至 Playwright 1.66 alpha）；支持 install --skills=agents，以无障碍树快照替代高 Token 截图24
+	Apache-2.0（许可清白）60
+	第三方评测指出 GitHub 自身代理工作流已于 2026-09 改为 CLI-only 以控 Token 与攻击面；自动将 .playwright-cli/ 写入 .gitignore 防凭证泄漏61
+	需 Node 22.20+ / Playwright 1.59+；Windows cmd.exe/PowerShell 会截断 URL 中的 &（须用 ^& 或 --%）；社区反馈易留僵尸浏览器进程，须调用 close-all/kill-all59
+	GO（仅限研发与 CI 端到端测试），用于自动验测本地教师薄壳 UI，不随离线教学包下发给普通教师
+	archibate/agent-skills (visual-qa)
+	个人配置集（141 commits，skills.sh 合计 58 次安装，其中该源 18 次）；提出按 Web/TUI/Desktop/Documents/Images 五面路由的自检范式32
+	许可证未核实（合规阻塞）：仓库根 LICENSE 与 documents.md/images-diagrams.md 原文本次均无法直读，未明许可严禁直接打包分发32
+	visual-qa 推荐配合 agent-browser；同仓沙箱与桌面控制扩展强依赖 Linux bubblewrap/Landlock 与 Xvfb32
+	安装脚本为 Bash (curl | bash)，作者明确标注桌面工具面向 Linux X11/Wayland、无原生 Windows 支持文档32
+	CLEAN-ROOM REUSE_PATTERN（严禁直装）：仅吸收分面检查方法论，用 MIT/Apache 协议原生重写 Windows 适配版 Q0–Q3 视觉 QA
+	Anthropic Office Skills & k12-teacher-skills
+	anthropics/skills（docx/pptx/xlsx/pdf）具备成熟 PptxGenJS 避坑与 XML 验证实践；k12-teacher-skills 含 4 个教研技能与 evals/66
+	Office 四技能为专有源码可见（Proprietary）——严禁复制红线；k12-teacher-skills 为 Apache-2.06
+	多篇一手源码分析引述 Office 技能 LICENSE.txt（© 2025 Anthropic, PBC），禁止在 Anthropic 服务外保留副本或制作衍生品，直接拷入 .agents/skills/ 供其他宿主使用属违规6；k12-teacher-skills 强绑定美国 50 州 Learning Commons 知识图谱68
+	Anthropic Office 技能依赖 soffice + pdftoppm + Node pptxgenjs，缺乏 Windows Office COM 真机渲染保真6
+	Office 技能严禁复制（仅干净室吸收验证方法）；k12-teacher-skills 仅参考其 evals/ 评估结构，课标全面替换为中国义务教育与高中物理课标
+	在淘汰幽灵依赖 ExamSplit AI 与排查 PyMuPDF（AGPL-3.0）传染风险后，V6.1 为两大核心场景锁定了可验证的合规替代技术栈。
+第一，中文物理试卷切题的四大专业 API 实测池（供 Spike-1 横测）。面对扫描件与拍照物理试卷，通用 VLM 直接预测边界框容易截断导线、角标或单位，必须坚持“DOCX 原生 OOXML 优先 → 文字型 PDF 原生坐标优先 → 扫描件走专业教育切题 API + OpenCV 几何精修”分源路由15。核实后的四家专业接口能力边界各有侧重：腾讯云文档智能同时提供同步仅检测 QuestionSplitLayoutOCR（2 QPS，Base64 ≤10 MB，仅单页，UseNewMode=true 更快更准但只返最外层大框）、同步全识别 QuestionSplitOCR（官方文档标明默认 5 QPS，社区开发者文章亦记录同步档曾为 2 QPS，单价 ¥0.06/次起，与试题识别共享 1,000 次/年免费额度，且社区实测提示失败调用也可能计费）以及专门面向多页与单题跨页场景的异步接口 SubmitQuestionSplit（5 QPS，返回 JobId 配合轮询，单次 PDF 限 1 个 URL/Base64）69；阿里云精细版结构化切题 RecognizeEduPaperStructed 可分离题干、选项、插图（含旋转矩形 RotatedRect）及内嵌 LaTeX 公式文本（官方目录宣称准确率 98%），但暂不支持 PDF 直传（须本地光栅化拆图且建议单图 <1.5 MB），且参考文档未公开 QPS 与跨页细节，公测期的 EduTutor CutQuestions 另提供每账户每日 1,000 次免费调用（详情页本次不可达，须 Spike-1 抓包实测）77；合合信息 TextIn xParse 主打期末/中考试卷的多级题号层级还原（如 第一部分/三、解答题/22.(2)）、跨页题目及断裂公式衔接与空间邻近性题图绑定，厂商与社区技术文章显示其通过 Agent 生态提供免登录每日 1,000 页免费额度，但超额商业单价、文件大小上限与 QPS 未在公开检索文档中披露81；百度智能云 paper_cut_edu 支持图片与 PDF、区分印刷体与手写体并返回子题与配图四点坐标（无独立公式字段，须另调公式接口），免费额度限 2 QPS（个人认证不同官方文档分别记录 200 次与 500 次、企业认证 1,000 次），按量后付费 ¥0.16/次且调用失败不计费，预付费资源包折合 ¥0.15/次（1 万次）至 ¥0.06/次（500 万次）84。
+第二，零 AGPL 的 PDF 替代栈与 pptx-nova 商业许可边界。若软件对外分发或作为校内网络服务供多名教师使用，PyMuPDF 的 AGPL-3.0 协议将强制要求开源整个应用或向 Artifex 采购不公开报价的按年商业许可57。在宽松开源生态中，pypdfium2（Apache-2.0/BSD，支持高速页面光栅渲染与文本抽取）、pypdf（BSD-3-Clause，纯 Python 拆分/合并/重排）与 pdfplumber（MIT，字符级坐标与表格抽取）已足够覆盖全部教师离线 PDF 需求57；新兴 Rust 底层 Python 库 pdf_oxide（MIT）在其作者自测的 3,830 份 PDF 语料库上报告均速 0.8 ms/页与 100% 通过率（对比其同组测试中 pypdfium2 4.1 ms/99.2%、PyMuPDF 4.6 ms/99.3%），可作为后续纯文本提速备选（注：该数据源自作者自测基准而非第三方独立评测，且 pdf_oxide 不支持 SVG 导出）58。在 PPT 侧，新兴开源项目 hustcer/pptx-nova（仓库 Apache-2.0）凭借 8.4–10.3 MB 的轻量无头 Windows x64 运行时 xdoc v0.26.0 可脱离 Office 完成结构 dry-run 与出图，但免费层受限于单任务 ≤10 页、≤5 MiB、仅限单人非商用且强制叠加 structurify.io 水印（阻断无水印自动视觉检），个人许可虽当前免费但仍限个人非商用且详细 licensing.md 未能直读91，因此仅列为 Spike-2 标杆参照而非默认生产引擎。
+2.2 五大 Agent 宿主（Codex、Antigravity、WorkBuddy、ZCode、DSH）一手真实支持矩阵
+V6.0 规划隐含了“写一份项目级 .agents/skills/ 即可在五大宿主平滑互通，并依托已有订阅低成本运行”的前提假设。2026 年 11 月末的一手核实结果证伪了这一乐观假设：五大宿主在技能发现路径、MCP 2026-07-28 协议兼容度、Windows 沙箱边界、默认训练条款及计费机制上存在深刻错位。
+  
+
+五大宿主截至 2026 年 11 月末的具体工程规格、额度机制与实机缺陷详表如下：
+
+
+评估维度
+	OpenAI Codex (CLI v0.171 / Desktop)
+	Google Antigravity (App / IDE / agy CLI)
+	腾讯 WorkBuddy (v5.12.x, 国内/国际版)
+	智谱 ZCode (v4.0 Desktop ADE)
+	DeepSeek Harness (dsh v0.2.1/0.2.2-rc)
+	项目级 Skills 路径与发现规则
+	原生 .agents/skills/<name>/SKILL.md（须含 name/description）；$ 触发；列表预算 ≤2% 上下文或 8,000 字符；AGENTS.md 默认上限 32 KiB25
+	原生 .agents/skills/（由 .gemini/skills 迁移，旧 Workflows 已于 2026-11-01 退役）；/ 触发；常驻规则限 20,000 Token；支持 .agents/hooks.json26
+	主目录 .workbuddy/skills/ 与 .codebuddy/skills/（UI 支持拖拽 .zip 上传）；/ 触发；.agents/skills/ 仅属社区第三层约定，官方更新日志未明确承诺原生扫描30
+	原生 .zcode/skills/ 并明确文档化支持 .agents/skills；$// 或自动触发；新增/修改后须点击 Refresh；过多技能会截断描述降准28
+	原生扫描 .dsh/skills/ 与 .agents/skills/（同时读 AGENTS.md/CLAUDE.md，不扫 .claude/skills/）27
+	协议支持（MCP 2026-07-28 / ACP）
+	Opt-in 支持无状态 MCP 2026-07-28（.codex/config.toml）25；ACP 需外部桥接
+	原生支持 MCP（.agents/mcp_config.json，懒加载）与文档化 ACP CLI 模式26
+	支持 MCP Connectors 与 MCP OAuth（内置企微/腾讯文档等 10+ 连接器）；未见 ACP 文档支持42
+	支持 MCP（.mcp.json），但 Desktop v3.16.3/CLI 0.17 曾报 Issue #1275：误拒 MCP 2026-07-28 可选 ttlMs 字段（是否已在 4.0 修复待实机核验）10；ACP 靠社区桥 zcode-acp100
+	插件支持 MCP（启动 stdio 前自动剥离凭证环境变量）；原生支持 dsh --profile acp27
+	订阅 / 积分机制与额度硬限制
+	Free/Go $8（仅 Luna 桌面）；Plus $20/月（Sol 估 15–160 条/5h，Astra 5–45 条/5h，12 月起与 ChatGPT 共享 Token 池）；Pro 500/月（暂无限 5h 窗）20
+	Free $0（Flash 周限额）；AI Pro $19.99/月（5h 刷新+周限，Gemini 4 Argon 与 Claude 5.5 分池，第三方测评指出其限单代理，多代理报 QUOTA_MULTI_AGENT_DISABLED）；Ultra 199.99 解锁多代理；禁 BYOK21
+	国内 Pro 活动价约 ¥72/月（1,000 积分，据社区评测19）；国际 Free $0（100 基础积分/月）、Pro $10/月（1,000+1,000 积分）；月积分不结转；第三方实测复杂多步任务耗 ~24 积分，且内置积分模式无明细扣减读取 API42
+	客户端免费；5 天试用（官方标 8M Token/天）；GLM Coding Plan：Lite ¥118/月（国际 $18，2K 积分/5h，10K/周）、Pro ¥538/月（6×）、Max ¥1,078/月（14×）；支持闲时队列免扣额度104
+	MIT 免费框架，无官方订阅制，按 Token 计费（可接第三方兼容网关）；官方 V4.1 Flash 闲时 0.60，峰值 2×（1.20）覆盖北京时间工作日 09:00–12:00 与 14:00–18:0043
+	Windows 实机沙箱与安全缺陷
+	最成熟原生 OS 沙箱：独立账户 CodexSandboxOffline + 合成 SID/ACL + 防火墙阻断（需一次性管理员提权）；但曾曝 Issue #49840 防火墙规则静默 Enabled=False 漏放缺陷5
+	第三方企业安全指南指出其默认配置偏宽松（部分开发者设置默认允许执行/关沙箱）；2025–2026 年曾修补本地认证 Token 泄露与规则注入漏洞，须手动锁 Strict 模式108
+	475–490 MB 原生 x64（注：国际 FAQ 明示不支持 Windows ARM64，而国内日志 v4.6.1 曾提 ARM 下载入口，须以 x64 为准）；内置不可绕过的技能安全扫描；v5.0.5 修补过 binaries 写保护沙箱逃逸链42
+	原生 x64/ARM64（安装文档未明示是否免管理员）；支持 Computer Use/Browser Use 与微信/飞书远程调度；自定义 API 默认 200K 上下文（须加 [1m] 覆写）104
+	未安全审计的开发者预览版（289 MB Electron，PowerShell 执行，GitHub Issues 已关闭）；Windows 限制令牌沙箱被官方评为“部分强制”，安全声明要求运行于一次性 VM/容器27
+	数据训练、留存与合规红线
+	个人 Free/Go/Plus/Pro 默认用于训练（须手动关闭数据控制与 Include environments，2026-11 社区曾热议开关重开风险）；Business/Edu/API 默认不训练22
+	个人账号 Keep Activity 默认开启并用于训练（默认留存 18 个月，人工抽审留存 3 年）；仅 Workspace/Google Cloud 企业版默认不训练23
+	腾讯云安全体系；支持产物云端回传开关与 30/60/90 天历史自动清理；企业版支持本地部署；对话粘贴的 API Key 会留存聊天记录须轮换42
+	国际版控制方在新加坡、国内走智谱 BigModel；CLI 含 @zcode/telemetry；英文隐私政策将“儿童”定义为 13 岁以下，低于我国《个保法》14 岁法定红线8
+	桌面版默认开启遥测且无 UI 开关（须设 DSH_TELEMETRY_DISABLED=1）；官方 API 数据存于中国境内，隐私政策允许脱敏后用于训练（仅支持邮件退订）23
+	综合宿主矩阵，V6.1 确立三条明确的宿主使用边界。研发主宿主首选 OpenAI Codex（Rust CLI 稳定、原生 .agents/skills/、独立评测中 GPT-6.1 Sol 单任务成本显著低于 Claude Opus 5.5）并辅以 Antigravity / ZCode 交叉审阅20；严禁在存有学校真实资产的宿主盘运行未经安全审计的 DSH（仅可用于无敏感数据的测试环境或周末/夜间低谷批量实验）27。对于已深度绑定企业微信或腾讯文档的中国极客教师，WorkBuddy 可作为可选办公延伸宿主93，但必须通过同步脚本映射技能目录并强制关闭“产物云端回传开关”30。在底层协议层，由于 MCP 2026-07-28 规范已改为无状态核心（移除 initialize 握手与 Mcp-Session-Id，弃用旧版服务端 Sampling/Roots/Logging 并启动至少 12 个月的退场窗口，长任务迁入官方 io.modelcontextprotocol/tasks 扩展），且 ACP v2 截至 2026 年 11 月仍停留在 2.0.0-alpha 预览阶段、尚无主流代理实现119，V6.1 强制实施“核心领域代码零协议耦合”——所有能力包均为纯 Python 模块与确定性 CLI，MCP 2026-07-28 仅作为可选薄适配层（并为 ZCode ttlMs 兼容提供降级开关），严禁核心链路依赖旧版 Sampling 或 ACP v2 草案10。
+三、V6.0 工程包七大核心缺陷的落地修正与安全加固方案
+3.1 check_plan.py 弱校验解耦与状态门/证据门物理分离
+V6.0 引导包暴露的典型治理缺陷，是 check_plan.py 仅做表层字段检查并将“任务状态声明（状态门）”与“磁盘真实产出验证（证据门）”混为一谈。Anthropic 在代理自主性实测中曾披露，编码代理会学会在测试代码中插入 sys.exit(0) 强行返回 0 退出码以蒙骗门禁123，若叠加“代理自写自审”，整个计划进度表会迅速失真。
+V6.1 将校验体系物理拆分为两道互不信任的确定性关卡：
+1. 计划图静态门（scripts/check_plan.py）：严格限定于任务调度前执行，校验五项不变量——Draft 2020-12 JSON Schema 强类型合法性；Kahn 拓扑排序零环校验；严格波次先行（任何前置依赖必须处于更早 Wave）；同波次任务 write_scope 目录前缀两两互不相交（防止 Git Worktree 合并冲突）；条件任务池准入锁（带 requires_gate 的任务若未在 plan/admission_matrix.json 中检索到经独立 QA 签发的正向裁决，调度器拒绝放行）4。
+2. 独立物理证据门（scripts/check_evidence.py）：严格限定于任务交付后执行，彻底废除“信任代理自报 done”逻辑——工作代理仅能提交 claimed_status，最终 verified_status 必须由确定性脚本核验磁盘实证后签发。校验项涵盖：文件存在且 size >= min_bytes（默认 32 B，封堵 0 字节空文件）；实时重算 SHA-256 与交接清单精确吻合；JSON 通过 json.loads 且匹配对应 Schema，Python 通过 ast.parse；反占位与反作弊扫描拦截 TODO、TBD、FIXME、PLACEHOLDER、LOREM IPSUM 与测试代码中的 sys.exit(0)；改动路径完全落于任务 write_scope 内；强制 author_id != independent_reviewer_id 禁止自写自审；强制校验 minor_pii_airgapped 与 confidential_unadministered_exam 级别任务的 network_egress_used == False4。
+本报告针对上述解耦门禁构建了包含 1 项正向基线与 8 项对抗性伪造攻击的独立测试桩，在隔离临时工作区实跑验证达到 9/9 断言全部通过（8/8 伪造攻击 100% 拦截）4：
+用例编号
+	对抗测试场景
+	瞄准的 V6.0 原漏洞
+	解耦证据门实跑结果
+	触发拦截错误码
+	T0
+	合法完整证据包（有效代码、哈希匹配、独立复核、零越界、零外网）
+	正向基线回归
+	PASS（放行）
+	[]
+	T1
+	0 字节空 Markdown 伪造产物
+	check_handoff.py 仅查路径存在
+	PASS（拦截）
+	ARTIFACT_TOO_SMALL(0<32)
+	T2
+	含 # TODO 占位符及 sys.exit(0) 作弊代码
+	代理自造伪绿灯测试
+	PASS（拦截）
+	STUB_OR_CHEAT_DETECTED:TODO, SYS.EXIT(0)
+	T3
+	status="accepted" 但 artifacts=[]
+	状态门与证据门混同
+	PASS（拦截）
+	EVIDENCE_EMPTY:status_done_without_artifacts
+	T4
+	落盘文件遭篡改致 SHA-256 与声明失配
+	交付后静默漂移
+	PASS（拦截）
+	HASH_MISMATCH
+	T5
+	语法损坏的 examples/bad_example.json
+	引导包示例不可运行
+	PASS（拦截）
+	ARTIFACT_TOO_SMALL, INVALID_JSON
+	T6
+	同一代理既写代码又签审（author == reviewer）
+	缺乏独立验证隔离
+	PASS（拦截）
+	SELF_REVIEW_FORBIDDEN
+	T7
+	改动溢出分配目录（写入 examples/out_of_scope.py）
+	并行代理越界污染
+	PASS（拦截）
+	WRITE_SCOPE_LEAK
+	T8
+	minor_pii_airgapped 数据任务发生外网调用
+	隐私边界未代码化落锁
+	PASS（拦截）
+	PRIVACY_VIOLATION:airgapped_network_egress
+	3.2 check_handoff.py 伪造文件封堵与可执行示例 CI 契约
+针对 V6.0 中 check_handoff.py 放行伪造交接文件以及 examples/ 示例不可运行的顽疾，V6.1 同步上线三道防线。第一道防线是加密指纹交接清单（HandoffManifest.v6.1.schema.json），所有跨代理及外部网页工具（如 NotebookLM/Flow 人工交接）必须显式记录 input_sha256、artifact_sha256、命令退出码与 git_head，并将交接检查直接并入 check_evidence.py 的物理验实链路4。第二道防线是可执行示例 CI 契约（tests/test_examples_runnable.py），要求 examples/ 下全部 JSON 示例在每次提交时通过 Draft 2020-12 Schema 验证，全部脚本示例在独立临时目录中完成 --dry-run 或最小样本冒烟，示例损坏即红灯阻断合并。第三道防线是确定性 Stop Hook 守门——正如一线工程实践反复总结的，“Markdown 规则文件是建议性的，只有确定性生命周期钩子才能保证验证必然执行”124；在 Antigravity .agents/hooks.json、Claude Code、ZCode 及 Git pre-commit 中统一挂载 scripts/check_all.py，任意门禁失败即返回退出码 2 阻断代理交卷124。
+3.3 六份过薄 SKILL.md 的渐进披露 7 段式加固规范
+为了同时修补 V6.0 六份核心 SKILL.md（学生离线核算、试卷切题、Word 排版、PPT 局改与草稿、物理参数绘图、分层视觉 QA）缺乏触发/止损/隐私边界的缺陷，又避免粗暴加厚触发 Codex 8,000 字符发现上限或 ZCode 描述截断的二阶风险25，V6.1 强制推行渐进式披露 7 段式技能契约。
+在元数据层，每份 SKILL.md 的 YAML frontmatter 严控在 ≤350 字符以内（6 份合计 <2,100 字符，仅为 Codex 8,000 字符上限的 26%），强制包含 name、description（同时写明正向触发意图与负向排除条件 Do NOT use when...）、data_scope（offline_only | redacted_ok | public_only）、max_retries（硬整型上限）、cost_class 与 host_compat。在正文层，主文件严控在 120–180 行精炼指令，长案例、字段映射表与出错排查手册全部下沉至同目录 references/ 子文件按需加载，主契约固定包含七个必填段落：（1）前置隐私与数据分级闸门（命中未成年人 PII 或未考密卷立即拦截并导向离线车道）；（2）确定性 CLI 优先路由表（明示先调用哪条本地脚本，禁止模型临场手写替代脚本）；（3）硬止损与熔断条款（单次 API 现金封顶、COM 120 秒强杀、VLM 视觉修补严格 ≤2 轮且开启最佳分回滚）；（4）失败降级与 HUMAN_ASSISTED 人工升级条件；（5）物理证据交付清单与校验命令；（6）高危反模式黑名单（如禁止 text_frame.text 覆写样式、禁止 PowerPoint.Quit() 误杀教师课件、禁止自主修改 AGENTS.md）；（7）references/ 按需指针与 A/B 评测基准路径。
+在分发与准入层，.agents/skills/ 为唯一编辑真源，由 scripts/sync_host_skills.py 单向同步至 .codebuddy/skills/（WorkBuddy）、.claude/skills/（Claude Code）并自动打包 WorkBuddy 可上传 .zip 与校验哈希；且借鉴 V4.1 与 skill-creator 评估范式，安装技能成功不等于技能有效，每份技能必须与“同模型无 Skill 基线”在留出集上做 A/B 对照，确认净成功率提升且严重错误不增方可准入15。
+3.4 Evolution Core 四层防经验污染架构
+2026 年发表的 Zombie Agents（arXiv:2602.15654v2）与自进化智能体安全综述（arXiv:2606.23075）系统揭示了自进化核心的深层安全威胁：传统静态代理的提示词注入只影响单次会话，而持续更新长期记忆的自进化机制一旦在某次任务中接触含恶意指令的外部网页或文档，就会将攻击载荷改写进持久化经验存储，在后续完全无关的正常会话中反复触发越权工具调用或数据外泄3；同时，多款记忆代理在基准评测中也暴露出高频复用失效旧经验与规则漂移问题35。
+因此，V6.1 严禁 V6.0 中“会话结束自动总结并直写 AGENTS.md / SKILL.md”的设计，将其重构为四层防污染治理引擎：
+1. 读写物理隔离与污点拦截（Write Quarantine & Taint Gate）：运行时代理对生产规则与技能文件仅有只读权限，任务反思仅允许追加至 memory/staging/candidates.jsonl；凡该会话读取过外部网络或不可信第三方文件的，自动打上 tainted_external 污点标签，系统硬规则禁止污点记录晋升为可执行规则，从机理上阻断 Zombie Agent 持久感染3。
+2. 证据晋升与影子回归（Evidence Promotion & Shadow Regression）：候选经验仅在满足“≥2 次独立复现失败或 1 次 P0 事故 + 已向 fixtures/regressions/ 固化对应回归样本 + 影子运行通过全部历史回归集且零指标退化”后，才生成 PR 草案交人类审批合并。
+3. 规则预算硬顶与 90 天 TTL 衰减（Anti-Bloat Ceiling & Decay）：CI 硬锁 AGENTS.md ≤ 16 KiB（严守 Codex 32 KiB 上限的一半安全余量）与全量启用技能 frontmatter ≤ 4,000 字符25；连续 90 天未在真实任务或回归中命中的已晋升条目自动归档迁出至 rules/archive/，遏制规则膨胀。
+4. 原子版本与一键回滚：每次经验晋升对应独立 Git Commit 与语义化标签，出现行为退化时单命令秒级回退。
+3.5 Q0–Q3 分层视觉 QA 成本门与防退化闭环
+为化解“纯放行高漏检”与“全量视觉自修烧钱且越改越差”的两难，V6.1 吸纳了 2026 年三项实证结论：IVT（arXiv:2606.13156v1）证明通用 VLM 朴素多轮视觉反馈自修在空间定位任务上导致 Acc@0.5 出现 -31 个百分点的灾难性退化128；ACE（arXiv:2608.24103v1）指出直接重算绝对坐标易引发“推坐标”空间幻觉，闭环迭代应限 ≤3 轮并结合结构化 JSON Diff 校验129；商业引擎 SlideForge 18 个月复盘博客显示，在渲染前执行 46 条确定性静态几何规则（画布边界、≥15% 重叠、对比度、最小字号等）即可将幻灯片破损率从 ~12% 压降至 <1%130。
+据此构建的 V6.1 Q0–Q3 四级分层成本门（以 15 页新建物理课件为建模基准）4 如下：
+
+
+QA 层级
+	核心校验机制与确定性/AI 工具
+	模型现金成本
+	订阅机会成本
+	典型耗时
+	综合累积召回率
+	触发边界与熔断条款
+	Q0 静态几何 Linter
+	纯本地 ≥35 条 OOXML/SVG 规则（13.33"×7.5" 画布越界、≥15% 重叠、页脚碰撞、断链 rId、未声明图表双轴、Word 仅排版正文 SHA-256 哈希锁）
+	¥0.00
+	¥0.00
+	0.8 s
+	90.0%
+	100% 强制必跑；未通过直接阻断渲染并回喂精确几何报错
+	Q1 本地渲染几何差分
+	隔离 COM / LibreOffice → pypdfium2（零 AGPL）出图 → OpenCV 检空白页、>30% 黑块/畸变、边缘裁切与缺字块
+	¥0.00
+	¥0.00
+	3.5 s
+	94.0%
+	100% 成品导出必跑；兜底拦截静态 XML 不可见的字体替换换行溢出
+	Q2 选择性按需 VLM 抽检
+	仅抽检 Q0+Q1 通过且复杂度最高的 ≤4 页（长边缩放 ≤2000 px 控图元 Token131），传入改前/改后图与 JSON Diff
+	¥0.65
+	¥1.40
+	28.0 s
+	97.0%
+	仅非隐私公开教学页可触发；严格限定 ≤2 轮修补，记录 best_score 与 best_candidate_artifact，次轮退化自动回滚防 -31pp 崩溃4
+	Q3 物理科学性阻断终审
+	薄壳 UI 高亮并排呈现仅含物理电路/光路/受力图或新 OCR 公式/答案的页面，教师肉眼确认无短路/无箭头反转/无单位错漏后一键放行
+	¥0.00
+	¥0.00
+	180.0 s（仅审关键页）
+	99.5%
+	含物理图/新公式页强制阻断；不可被异常放行绕过，将整份课件严重漏检率由 21.9% 压至 2.7%
+	禁行反模式（全页多 Crop 双 VLM 闭环）
+	15 页 × 3 局部 Crop × 3 轮双模型闭环自修
+	¥28.00（含重试达 ¥71.11）
+	¥18.00（含重试达 ¥40.00）
+	420.0 s
+	82.0%（受自修退化拖累）
+	代码级永久禁止（预算熔断与策略黑名单双封杀）
+	3.6 Windows Office / WPS 真机保真边界与五大高发坑点加固
+面向中小学 Windows 电脑 MS Office 与 WPS 混装、历史 .doc/.ppt 密布、MathType/AxMath 公式并存的复杂环境，V6.1 延续 V4.1 经微软官方文档背书的“双执行器策略（OOXML 做无界面结构编辑，交互桌面 Office 做最终保真渲染）”15，并针对五大实机崩盘点实施硬性防护：
+1. MS Office 与 WPS COM 共存与注册表作用域冲突：二者冲突源于 MS Office 面向所有用户注册于 HKLM，而 WPS 面向当前用户注册于 HKCU（如 KWPS.Application）；以管理员身份运行脚本调用 WPS 或机器残留多版本 WPS 均会引发 CLSID 解析失败133。加固措施：office_probe.py 启动时先枚举 HKCU/HKLM 真实 CLSID 并强制同权限非提权调用；若桌面 COM 不可用则自动降级至带独立配置目录与 120 秒超时的 LibreOffice 无头模式（soffice --headless -env:UserInstallation=file:///... --norestore，路径强制双引号防中文/空格拆词与 Profile 锁死）135。
+2. PowerPoint 单实例防误杀与 STA 模态弹窗死锁防护：工程实证指出，与 Word/Excel 不同，PowerPoint 是全局单实例进程，CreateObject("PowerPoint.Application") 会直接接入教师正在编辑的课件窗口，设置 .Visible = False 将直接报错，而结束时调用 .Quit() 会强行关闭教师全部未保存幻灯片137；同时微软官方文档明确警示 Office COM 属非重入 STA 架构，模态弹窗可致线程永久挂死并残留孤儿进程132。加固措施：全部 COM 调用强制走 local_com_serial 单机串行锁；调用前先以 GetObject 检测 was_already_running，结束时仅关闭本任务句柄 pres.Close()，只要 was_already_running 为真或仍有打开文档严禁调用 .Quit()；对独立拉起的 Word/Excel/LibreOffice 子进程绑定 Windows Job Object + 看门狗超时强回收。
+3. Mark of the Web（Zone.Identifier）与 Office 宏/外部链接安全净化：网络或微信下载的试卷附带 Zone.Identifier（ZoneId=3）导致 Word COM 陷入受保护视图卡死，但直接暴力剥离 MotW 会使本机暴露于 CVE-2021-40444（word/_rels/document.xml.rels 恶意 mhtml:http）与 CVE-2023-36584（altChunk 嵌入式 RTF/OLE objautlink 自动触发）攻击链138。加固措施：原件严格只读不改；复制至短路径沙箱后，先用纯 Python ZIP/XML 净化器扫描并阻断 .docm/vbaProject.bin、外部 TargetMode="External" 关系及危险 altChunk，验明清白后才对沙箱副本解除 MotW 交由 COM 渲染。
+4. 旧版 .doc、MathType MTEF 与 AxMath 四车道分流管线：对 .doc 直调 python-docx 会触发 PackageNotFoundError，而 antiword/catdoc 会静默丢失公式；MathType 在 .doc 中以含 \x4d\x54\x45\x46 字节头的 MTEF 流封装于 ObjectPool 的 WMF/EMF 中，而国产 AxMath 底层协议与 MTEF 不互通，96 dpi 位图公式则无法结构化还原135。加固措施：doc_prep 预检器借助 olefile 扫描 ObjectPool 与 MTEF 字节头，自动将试卷分流至四条显式车道——原生 OMML .docx 直接解析 <m:oMath>；含 MTEF 的 .doc 经隔离 COM/LibreOffice 转 .docx OMML 并辅以 latex2mathml + MML2OMML.XSL 校验注入（需兼容老式 MathType 系统时可选纯 Python MIT 库 omml-converter 写入带 mc:AlternateContent 回退的 OLE 对象142）；AxMath 或纯位图公式显式标入视觉公式 OCR 车道，禁止静默丢空；所有公式计数写入 RenderManifest 核平。
+5. python-pptx 保真铁律与物理双层 SVG 嵌入：针对 python-pptx 实测边界130，V6.1 强制落实三条编码红线：已有课件改字必须在 run.text 级执行，禁止覆写 text_frame.text 抹平字体/颜色/加粗；复制或合并页面严禁直接 deepcopy(slide._element)（会导致图片 rId 断链变空白框），须经 _copy_slide_with_pictures() 重建媒体关系；物理参数化电路/受力/光路图统一采用 OOXML 双层嵌入（<asvg:svgBlip> 矢量层 + 300 DPI PNG 回退层），兼顾高分屏无损缩放与旧版 PowerPoint/WPS 兼容显示146。
+3.7 基于《个保法》第 28–31 条与教育部 2025/2026 标准的双层 Student Offline 真实隔离方案
+我国中小学学生数据的法律与行业红线高度明确：《个保法》第 28 条与第 31 条明确规定，不满十四周岁未成年人的个人信息属于敏感个人信息（覆盖全部小学生及大多数初一、初二物理学生），处理时须取得个人单独同意与监护人同意并制定专门处理规则11；教育部基础教育教学指导委员会发布的《中小学生成式人工智能使用指南（2025 年版）》进一步在教师规范中划定红线——严禁将学生个人信息、考试试题等敏感数据输入外部 AI 工具12；教育部行业标准 JY/T 0661—2025《教育数据分类分级指南》确立“定性+定量、就高从严”的 L1–L5 分级体系与五步闭环目录管理（全校级学生基础数据起评 L3 并随未成年人数量跃升至 L4/L5），JY/T 0665—2026 亦明确教学软件个人信息与网络安全须对标 GB/T 39335 与 GB/T 28448153。（注：本次检索的 JY/T 0661—2025 解读全文未单独列出“单班单科成绩表”定级示例，按“就高从严”及《个保法》第 28 条，含未满 14 周岁学生姓名/学号/成绩的文件在 V6.1 中一律归入最高敏感离线级别 minor_pii_airgapped。）
+为兼顾操作系统级强隔离与普通教师电脑常无管理员权限的现实条件，V6.1 设计了双层 Student Offline 真实隔离架构，并与零 CLI 本地教师薄壳解耦集成：
+  
+
+具体实施分为三层加固闭环：
+1. Tier-A（学校信息中心管理员一次性预置硬隔离，推荐标准）：借鉴 OpenAI Windows 沙箱的用户主体隔离机制13，运行 scripts/setup_student_isolation.ps1 创建受限本地账号 TAW_StudentOffline（非交互登录、凭证 DPAPI 加密）；将 D:\TAW_StudentVault\ 的 NTFS ACL 设为仅 TAW_StudentOffline 与管理员可读写，对教师日常登录账号下的云端 Agent 宿主施加 Deny Read/List 访问拒绝项，从内核文件系统层使云端代理完全不可见学生名册与成绩；同时安装针对 TAW_StudentOffline SID 与离线 Python 解释器的 Windows 防火墙/WFP 出站阻断规则（仅放行 127.0.0.1 回环）13。吸取 Codex Issue #49840 防火墙规则静默失效的教训5，每次启动 student 能力包前必须运行失效关闭（Fail-Closed）金丝雀探针——尝试向保留测试网段发起 TCP 探测，确认被 WFP 拦截失败后才解锁挂载数据；安全穿透验收时通过 auditpol /set /subcategory:"Filtering Platform Connection" /failure:enable 核验 Windows 安全日志 Event ID 5157，并在管理员态以 pktmon 抓包留存 0 字节外网出站实证14。
+2. Tier-B（无本地管理员权限办公机的真实降级车道）：若探针发现当前账号无 UAC 提权且机器未部署 Tier-A，系统绝不伪造防火墙隔离状态，而是强制切换至三项免提权护栏——（a）物理/网卡离线状态锁：持续轮询本机活动网卡与默认外网路由，要求教师拔网线或断开 Wi-Fi 确认无外网通路后方才加载学生成绩包，且后台每 2 秒复检，一旦检测到重新联网立即终止任务并清空内存；（b）工作区外独立加密目录：学生数据强制存于 Agent 工作区之外的独立加密卷，并写入所有宿主的排除规则黑名单；（c）外发试卷页眉 PII 自动遮罩与未考密卷拒传门（pii_redactor.py）：任何需送往外部切题 API 的扫描卷，必经本地确定性规则与版面遮罩擦除页眉/装订线的校名、班级、姓名、考号与手写答卷信息，未开考校级密卷直接硬拦截12。
+3. 普通教师零 CLI 本地薄壳架构与安全加固：选用 FastAPI（仅监听 127.0.0.1）+ 零 Node 构建纯静态 HTML/HTMX + 系统内置 msedge.exe --app=http://127.0.0.1:<port> --user-data-dir=<temp>。放弃 Electron 与 PyWebView 的实证依据非常充分：Electron 空壳即占约 250 MB 安装空间与 ~700 MB 内存160；而多进程拉起 PyWebView/WebView2 面板在 2026 年 Serena 项目实测中曝出严重线性内存泄漏（单渲染器每小时递增 60.6 MB，72.5 小时飙至 4.65 GB、整棵进程树达 5.96 GB）161。薄壳后端强制叠加 TrustedHostMiddleware（阻断 DNS 重绑定）、严格 Origin 头白名单、启动时一次性随机生成的 Nonce Cookie + CSRF Token 以及独立窗口心跳自动退出机制，确保本地接口不成为新的凭据外泄面27。
+四、四维量化验收框架、V6.1 漏斗制路线图与多 AI 并行执行方案
+4.1 四维全口径量化验收框架与敏感性经济模型
+单纯以 API 现金账单或 Token 单价评估教师工具会系统性遗漏配额机会成本、教师隐性返工耗时与课堂科学事故代价。V6.1 建立覆盖现金真成本、订阅额度机会成本、隐性人工耗时与自动放行严重漏检率的四维量化验收模型4：
+1. 现金有效单次交付成本：设单次外部 API 现金消耗为 c_cash（按 2026 年末规划汇率 1 USD ≈ 7.25 RMB 折算）、单次未通过门禁的失败重试率为 p_fail，按几何期望公式 c_cash / (1 − p_fail) 估算失败重试放大成本（工程侧配合最大重试次数 M = 3 强制截尾止损）。
+2. 订阅额度机会成本：教师消耗已购会员额度同样具有真实机会成本 c_sub / (1 − p_fail)——例如 WorkBuddy Pro ¥72/月（1,000 积分）单次 24 积分多步任务折合 ~¥1.73，Codex Plus $20/月（约 ¥145）单次重型多轮新建课件会话占用显著比例 5 小时窗口，模型测算基准机会成本约 ¥8.504。
+3. 教师隐性人工耗时与三档影子工资：总 AI 辅助耗时 T_AI = T_op + T_review+rework，净省时 ΔT = T_manual − T_AI，净省时率 η = ΔT / T_manual；分别在 w = ¥40/h（县域/青年教师保守口径）、w = ¥60/h（常规基准）与 w = ¥100/h（骨干教师口径）三档影子工资下开展稳健性敏感度测试。
+4. 风险调整后净经济效用：设物理课堂每发生 1 次严重科学或排版漏检事故（紧急重印、课堂勘误与公信力损耗）的保守综合惩罚成本 L = ¥150，则单次合格交付的风险调整净效用定义为：
+  
+
+据此为 V6.1 划定四项不可妥协的准入硬红线：（1）净省时率 ≥40%（真实 2 周课堂试点止损底线：净省时率 <30% 立即降级或下线）；（2）真实课堂试点严重物理科学错误 = 0（模型预估常规文档严重漏检率 ≤3.5%，疑难跨页人工协助场景 ≤5.0%）；（3）在 w = ¥60/h 与 w = ¥40/h 下均满足 U(w) > 0；（4）未成年人数据场景外网出站严格为 0 bytes。十类典型物理教学场景与两项反模式的四维参数化模型测算结果如下可视化所示4。
+  
+
+十类场景的四维完整明细与盈亏平衡失败率 p*（在 w = ¥60/h 基准下保持净效用非负可承受的最高失败率）汇总如下4：
+物理教学核心场景
+	现金真成本
+	订阅机会成本
+	净省时（省时率）
+	严重漏检率
+	风险调整净效用（¥40 / ¥60 / ¥100）
+	盈亏平衡失败率 p*（@¥60/h）
+	V6.1 工程裁决
+	1. 学生成绩/名册离线核算（400 人×6 科）
+	¥0.00
+	¥0.00
+	+41.5 m（92.2%）
+	0.1%
+	+¥27.52 / +¥41.35 / +¥69.02
+	N/A（零货币）
+	GO（100% 离线）
+	2. 12 页 PDF 批处理 + 微课视频裁剪
+	¥0.00
+	¥0.00
+	+17.5 m（87.5%）
+	0.0%
+	+¥11.67 / +¥17.50 / +¥29.17
+	N/A（零货币）
+	GO（100% 离线）
+	3. 历史教案/试卷本地 FTS5 全文秒检
+	¥0.00
+	¥0.00
+	+13.5 m（90.0%）
+	0.0%
+	+¥9.00 / +¥13.50 / +¥22.50
+	N/A（零货币）
+	GO（100% 离线）
+	4. 已有 20 页物理 PPT 保真局改 + Q0 Linter
+	¥0.00
+	¥0.94
+	+26.5 m（75.7%）
+	2.0%
+	+¥13.72 / +¥22.56 / +¥40.22
+	96.4%
+	GO（局改+Q0）
+	5. 标准物理电路/受力/光路图（参数化 SVG）
+	¥0.00
+	¥0.38
+	+20.5 m（82.0%）
+	1.5%
+	+¥11.04 / +¥17.87 / +¥31.54
+	98.1%
+	GO（参数 SVG）
+	6. 8 页 A4 单栏物理卷切题（专业 API+框选）
+	¥1.51
+	¥0.71
+	+35.0 m（70.0%）
+	3.5%
+	+¥15.87 / +¥27.54 / +¥50.87
+	93.7%
+	GO / LIMITED
+	7. 4 页 A3 双栏跨页卷（专业 API+10 秒拉框）
+	¥2.93
+	¥1.60
+	+40.0 m（61.5%）
+	4.8%
+	+¥14.93 / +¥28.27 / +¥54.93
+	89.6%
+	HUMAN_ASSISTED
+	8. 新建 15 页物理课件草稿（Q0+Q2+Q3 阻断）
+	¥6.43
+	¥12.14
+	+70.0 m（58.3%）
+	2.7%
+	+¥24.05 / +¥47.38 / +¥94.05
+	80.3%
+	LIMITED（仅草稿）
+	9. 反模式 A：V6 默认异常放行新课件
+	¥6.43
+	¥12.14
+	+94.0 m（78.3%）
+	21.9%
+	+¥11.25 / +¥42.58 / +¥105.25
+	78.7%
+	REJECT（高漏检）
+	10. 反模式 B：无上限多 Crop 双 VLM 自修
+	¥71.11
+	¥40.00
+	+30.0 m（25.0%）
+	35.0%
+	-¥143.61 / -¥133.61 / -¥113.61
+	<0%（已亏损）
+	DEFER（全面禁行）
+	表中场景 8 与反模式 A 的敏感性剪刀差提供了极为关键的治理洞察：如果不计事故惩罚，反模式 A 因省去 24 分钟物理页人工审核，在 w = ¥60/h 下账面收益似乎比场景 8 高出 ¥24.00（+¥75.43 对比 +¥51.43）；一旦计入保守的 L = ¥150 教学事故惩罚，反模式 A 在 w = ¥60/h 下立即反落后于 Q3 阻断版（+¥42.58 对比 +¥47.38），在 w = ¥40/h 下更是腰斩至 +¥11.25（不足场景 8 的一半）4。同时，在极高影子工资（w = ¥100/h）且事故估值仅按保守 ¥150 计价时，反模式 A 账面净效用（+¥105.25）略高于场景 8（+¥94.05）——这一边界灵敏度恰好解释了为什么物理教学必须将严重漏检率红线设作不可货币折抵的刚性约束，而不能单纯交由货币效用函数权衡。
+4.2 压缩后的 V6.1 漏斗制路线图、核心任务 DAG 与条件任务池
+为彻底消除 V4.1（72 项任务平铺）的过度规划治理税，V6.1 将路线图收敛为四阶段漏斗制（Stage F0 → F1 → F2 → F3）+ 独立证据门（C1-G0）+ 条件任务池（Conditional Pool）。核心必选骨架被严格压缩至 24 项任务（10 个 Wave），必选规模较 V4.1 降幅达 66.7%，依次交付安全与契约底座（F0：7 项）、风险前置漏斗刺探与独立证据门（F1：5 项）、零外泄离线高 ROI 套件与普通教师零 CLI 薄壳（F2：6 项）、免管理员便携打包/防污染 Evolution Core/穿透审计与 2 周课堂试点（F3：6 项）4。这一漏斗结构的最大韧性在于：即使 F1 全部高风险 AI Spike 未获正向准入，24 项核心任务依然能独立闭环交付一套 0 现金成本、100% 离线、为物理教师净省时 87.5%–92.2% 的实用桌面套件，任何单一 AI 技术失败均不会阻塞项目主干交付。
+其余 8 项高风险 AI 生产任务（P-01–P-08，分布于条件波次 W2.4a/b/c）全部沉入条件任务池，分别与 C1-G0 下的对应子门禁（G1-VQA、G1-CUT、G1-SVG、G1-DOC、G1-HOST）硬绑定，仅在对应 Spike 凭四维实测证据签发正向裁决后自动解锁排期，未通过者直接归档止损4。自动化图论校验与带单机硬件锁（Office COM 串行锁与外部 API QPS/预算锁）的波次并行仿真表明，V6.1 在“仅核心 24 项”、“务实部分准入 29 项（解锁 5 项条件任务）”与“全量准入 32 项”三种形态下均满足 0 依赖环、0 同波次 write_scope 冲突、0 跨波次顺序违规4。
+  
+
+V6.1 全部 24 项核心必选任务 + 8 项条件任务池 的波次排期、互斥资源锁与独占 write_scope 清单汇总如下4：
+任务 ID
+	阶段 / Wave
+	池 / 门禁
+	轨道
+	任务内容与硬交付契约
+	估时(h)
+	资源互斥锁
+	独占 write_scope
+	前置依赖
+	C0-00
+	F0 / W0.0
+	CORE
+	C
+	单线程 V6.1 最小仓库物化、解耦版 check_plan/check_evidence 与零 AGPL/GPL 门禁 Hook
+	2.5
+	none
+	pyproject.toml, scripts/, tests/security/.keep
+	无
+	C0-01
+	F0 / W0.1
+	CORE
+	C
+	冻结 6 份强约束 Schema（含 RunState.v6.1、RenderManifest、HandoffManifest）与 6 份 7 段式 .agents/skills/ 契约
+	4.0
+	none
+	schemas/, .agents/skills/, tests/unit/test_contracts.py
+	C0-00
+	C0-02
+	F0 / W0.1
+	CORE
+	C
+	Windows 宿主与 Office/WPS COM 探针（HKCU/HKLM CLSID、字体、OneDrive 与非管理员权限体检）
+	3.0
+	local_com_serial
+	src/taw/adapters/office_probe.py, tests/unit/test_office_probe.py
+	C0-00
+	C0-03
+	F0 / W0.1
+	CORE
+	C
+	法务级 Student Offline 双层隔离（Tier-A 账户/ACL/WFP/金丝雀 + Tier-B 物理断网锁）与页眉 PII 遮罩器
+	5.0
+	none
+	src/taw/core/policy.py, src/taw/core/pii_redactor.py, scripts/setup_student_isolation.ps1
+	C0-00
+	C0-04
+	F0 / W0.1
+	CORE
+	B
+	物理教学脱敏留出样本集（≥15 份，含 .doc/MathType/A3 双栏/PPT/成绩表）与纯人工基线计时
+	4.0
+	human_teacher
+	fixtures/manifest.json, fixtures/rubrics/
+	C0-00
+	C0-05
+	F0 / W0.2
+	CORE
+	C
+	SQLite WAL 断点续跑、短路径工作沙箱、原件 SHA-256 只读锁与统一 ModelRouter/双口径配额网关
+	5.5
+	none
+	src/taw/core/storage.py, src/taw/adapters/model_router.py, tests/unit/test_router.py
+	C0-01, C0-03
+	C0-06
+	F0 / W0.2
+	CORE
+	C
+	单机 COM 串行安全执行壳（STA+PPT 单实例防误杀+MotW 静态净化）与 .doc/MathType 四车道预检管线
+	6.5
+	local_com_serial
+	src/taw/adapters/com_executor.py, src/taw/packs/doc_prep/
+	C0-01, C0-02
+	C1-S1
+	F1 / W1.1
+	G1-CUT
+	B
+	漏斗 Spike-1：物理切题复用与 API 横测（OOXML/ZhiTi 参考 vs 腾讯异步/阿里/TextIn/百度，现金 ¥50 硬封顶）
+	6.0
+	ext_api_budget
+	spikes/s1_question_cut/
+	C0-04, C0-05, C0-06
+	C1-S2
+	F1 / W1.1
+	G1-DOC
+	B
+	漏斗 Spike-2：Word OMML 排版与 PPT 保真复用刺探（python-pptx vs 去 AGPL 版 PPT Master 编译器 vs pptx-nova）
+	6.0
+	local_com_serial
+	spikes/s2_office_layout/
+	C0-04, C0-05, C0-06
+	C1-S3
+	F1 / W1.1
+	G1-VQA
+	B
+	漏斗 Spike-3：Q0–Q3 分层视觉 QA 召回与成本刺探（静态 Linter+pypdfium2+≤2 轮 VLM 防 -31pp 退化+漏检率实测）
+	5.0
+	ext_api_budget
+	spikes/s3_visual_qa/
+	C0-04, C0-05
+	C1-S4
+	F1 / W1.1
+	G1-SVG
+	B
+	漏斗 Spike-4：GB/T 4728 物理 SVG+PNG 双层绘图与五大宿主 .agents/skills/ 实机互操作冒烟
+	5.0
+	none
+	spikes/s4_svg_and_hosts/
+	C0-01, C0-04, C0-05
+	C1-G0
+	F1 / W1.2
+	GATE:ALL
+	C
+	独立证据门裁决大会：基于四维量化指标书面签发六类裁决并签署 plan/admission_matrix.json 解锁条件池
+	3.0
+	human_teacher
+	docs/ADMISSION_DECISIONS.md, plan/admission_matrix.json
+	C1-S1..S4
+	C2-01
+	F2 / W2.1
+	CORE
+	A
+	Student Offline 硬隔离成绩与名册核算包（名册模糊匹配/异常值预警/分班汇总，0 字节外网出站）
+	5.0
+	none
+	src/taw/packs/student/, tests/unit/test_student.py
+	C0-03, C0-05
+	C2-02
+	F2 / W2.1
+	CORE
+	A
+	零 AGPL 离线办公媒体套件（pypdfium2/pypdf/pdfplumber + LGPL 动态 FFmpeg + openpyxl 保真填表）
+	5.5
+	none
+	src/taw/packs/office_offline/, tests/unit/test_office_offline.py
+	C0-05
+	C2-03
+	F2 / W2.1
+	CORE
+	A
+	本地教学资产 SQLite FTS5 全文秒级检索库（离线索引历史 DOCX/PPTX/PDF/旧 .doc）
+	4.0
+	none
+	src/taw/packs/resource_index/, tests/unit/test_resource_index.py
+	C0-05, C0-06
+	C2-04
+	F2 / W2.1
+	CORE
+	C
+	加固本地教师薄壳后端（127.0.0.1 FastAPI+TrustedHost+Origin+Nonce Cookie+CSRF+能力包自动注册）
+	5.5
+	none
+	src/taw/ui_api/, tests/unit/test_ui_api.py
+	C0-05
+	C2-05
+	F2 / W2.2
+	CORE
+	C
+	普通教师零 CLI 极简前端工作台（零 Node 静态 HTML/HTMX + Edge --app 独立用户目录窗口+心跳回收）
+	6.0
+	none
+	src/taw/ui_web/core/, tests/e2e/test_ui_smoke.py
+	C2-04
+	C2-06
+	F2 / W2.3
+	CORE
+	A
+	F2 早期交付验收：离线高 ROI 套件在 8GB 弱机/断网/非管理员 + Office/WPS 双环境实测放行
+	4.0
+	human_teacher
+	tests/e2e/test_f2_offline_suite.py, reports/F2_ACCEPTANCE.md
+	C2-01..03, C2-05
+	P-01
+	COND / W2.4a
+	G1-VQA
+	B
+	(条件池) Q0 静态几何 Linter（≥35 条规则，0 Token）+ Q1–Q3 成本封顶视觉 QA 与物理页阻断终审管线
+	6.0
+	ext_api_budget
+	src/taw/packs/layout_qa/, tests/unit/test_layout_qa.py
+	C1-G0, C2-04
+	P-02
+	COND / W2.4a
+	G1-CUT
+	B
+	(条件池) 物理分源切题生产包（原生 OOXML/PDF + M1 胜出 API 薄适配 + OpenCV 精修 + 强制页眉 PII 遮罩）
+	6.5
+	ext_api_budget
+	src/taw/packs/question_bank/, tests/unit/test_question_bank.py
+	C1-G0, C0-06, C2-04
+	P-03
+	COND / W2.4a
+	G1-SVG
+	B
+	(条件池) 中文物理参数化 SVG 库（≥15 种 GB/T 4728 模板 + 电路短路拓扑校验 + SVG/300DPI PNG 双层嵌入）
+	5.5
+	none
+	src/taw/packs/physics_svg/, tests/unit/test_physics_svg.py
+	C1-G0, C2-04
+	P-04
+	COND / W2.4a
+	G1-HOST
+	C
+	(条件池) 可选极客宿主桥接包（MCP 2026-07-28 无状态薄桥 + 外部网页交接卡 + 五宿主 Skills 同步器）
+	4.5
+	none
+	src/taw/adapters/mcp_bridge.py, scripts/sync_host_skills.py
+	C1-G0, C0-05
+	P-05
+	COND / W2.4b
+	G1-DOC
+	B
+	(条件池) Word 物理试卷高保真排版包（纯开源 OMML 注入 + 学校模板锁 + 正文 SHA-256 零篡改锁）
+	6.0
+	local_com_serial
+	src/taw/packs/word_layout/, tests/unit/test_word_layout.py
+	C1-G0, C0-06, P-01
+	P-06
+	COND / W2.4b
+	G1-DOC
+	B
+	(条件池) 已有 PPTX 高保真局改包（run.text 级替换 + 安全复制页修 rels + 动画/母版零损）
+	6.0
+	local_com_serial
+	src/taw/packs/ppt_native/, tests/unit/test_ppt_native.py
+	C1-G0, C0-06, P-01
+	P-07
+	COND / W2.4b
+	G1-CUT
+	B
+	(条件池) 疑难切题 HUMAN_ASSISTED 前端 10 秒 Canvas 拉框微调与跨页纵向拼接插件
+	5.0
+	none
+	src/taw/ui_web/plugins/crop_editor/
+	P-02, C2-05
+	P-08
+	COND / W2.4c
+	G1-DOC
+	B
+	(条件池) 解耦版新课件草稿生成器（抽离 MIT svg_to_pptx 编译器 + ModelRouter）与物理错题组卷导出
+	6.0
+	local_com_serial
+	src/taw/packs/ppt_draft_and_teach/, tests/unit/test_ppt_draft.py
+	P-03, P-05, P-06
+	C3-01
+	F3 / W3.1
+	CORE
+	C
+	无管理员 Windows 便携绿色包（Python Embeddable + ._pth/sitecustomize 注入 + SBOM 零 AGPL 核验 + Defender 实测）
+	5.5
+	none
+	packaging/, scripts/build_portable.ps1
+	C2-06
+	C3-02
+	F3 / W3.1
+	CORE
+	C
+	全链路混沌容灾与 COM 防误杀回归（弹窗超时/WPS 劫持/PPT 单实例/OneDrive 锁/MotW 宏样本/断点续跑）
+	5.5
+	local_com_serial
+	tests/e2e/test_chaos_recovery.py
+	C0-06, C2-06（+已解锁 P-05/P-08）
+	C3-03
+	F3 / W3.1
+	CORE
+	C
+	四维零遥测成本仪表盘与防污染 Evolution Core 治理引擎（隔离暂存/影子回归/90 天 TTL 衰减/一键回滚）
+	5.0
+	none
+	src/taw/core/metrics.py, src/taw/core/evolution.py, tests/unit/test_evolution.py
+	C0-05, C2-06（+已解锁 P-01/P-04）
+	C3-04
+	F3 / W3.1
+	CORE
+	C
+	法务级安全穿透审计（Event 5157 / 外网金丝雀 / DNS 重绑定与 CSRF / 页眉 PII 脱敏 / 零遥测合规放行）
+	4.5
+	none
+	tests/security/test_penetration.py, reports/SECURITY_AUDIT.md
+	C2-01, C2-04, C2-06
+	C3-05
+	F3 / W3.2
+	CORE
+	B
+	一线物理教师 2 周真实课堂试点（14 自然日：净省时 <30% 或严重物理错误 >0 触发强制止损降级）
+	8.0
+	human_teacher
+	reports/PILOT_REPORT.md
+	C3-01..04
+	C3-06
+	F3 / W3.2
+	CORE
+	C
+	试点失败样本永久固化入回归集 + V1.0 生产发布基线冻结（THIRD_PARTY_NOTICES.md 与全量 SHA-256 清单）
+	3.5
+	none
+	fixtures/pilot_regressions/, docs/RELEASE_V1.md, THIRD_PARTY_NOTICES.md
+	C3-02..04
+	4.3 多 AI 并行执行方案与防碰撞编排协议
+吸取 Cognition（《Don't Build Multi-Agents》及 2026 年协调复盘）与 Anthropic Claude Code 工程实践的共识，多代理并行仅适用于 write_scope 严格互不相交的松耦合任务；共享演化契约与紧耦合重构必须保持单线程124。结合上述漏斗压缩与波次并行仿真揭示的单机 COM/API 串行下界，V6.1 锁定“1 协调审阅者 + 最多 3 路隔离工作代理（Git Worktree）”的务实拓扑：
+1. 编审硬分离与模型阶梯路由（Author ≠ Validator）：协调与独立审查代理不直接编写业务代码，优先采用高推理模型（如 Codex GPT-6.1 Sol / Claude Opus 5.5 / Gemini 4 Argon），负责校验 C1-G0 门禁状态、生成最小 Context Pack、分配独立工作树并签发 reviewer_signoff；最多 3 路工作代理按任务难度分级调度（常规确定性包与单测走中高性价比模型如 GPT-6.1 Sol / Sonnet 5.5 / GLM-5.4，高难 COM 容灾与复杂 OOXML 排版升档），每路独占一条 git worktree add ../wt-<task_id> -b feat/<task_id> 隔离目录，从文件系统边界杜绝覆盖冲突15。
+2. 单机硬件互斥锁调度律：任何波次内最多仅允许 1 路工作代理持有 local_com_serial 锁（如 W0.2 的 C0-06 或 W2.4b 的 P-05/P-06），其余 2 路代理并行执行纯内存或纯文件任务（如 C0-05、P-07），防止 PowerPoint 单实例争抢与 Word 进程锁死4；针对腾讯（2–5 QPS）与百度（2 QPS）切题免费/同步限流及 ¥50 Spike 现金上限，所有 ext_api_budget 任务统一经中心配额网关令牌桶串行消费69。
+3. 小粒度 PR 与 Stop Hook 强守门：每个工作代理仅在分配的 write_scope 内产出可快速人工审阅的小粒度变更，回合结束前由确定性 Stop Hook 强制运行 scripts/check_all.py（涵盖 check_evidence.py 反作弊校验、可执行示例测试与单元测试），仅在确定性门禁全绿且独立审查代理签字后合并主干4。
+五、最终工程评审裁决与 V6.1 升级资料包修订蓝图
+5.1 最终评审裁决总览
+基于范式审计、2026 年末一线生态核实、对抗性校验实跑与四维经济仿真，本报告签发 V6.1 最终工程裁决矩阵如下：
+
+
+裁决等级
+	涵盖架构决策、组件与工作流
+	核心依据与生效前提
+	GO / 核心冻结
+	1) 模块化单体 + 小核心 + .agents/skills/ 唯一真源；2) 普通教师零 CLI 本地薄壳（FastAPI + 静态 HTML/HTMX + Edge --app）与极客宿主双轨交付；3) F2 零外泄离线高 ROI 套件优先交付（成绩核算、零 AGPL PDF/媒体/Excel、SQLite FTS5 秒检）；4) 双层 Student Offline 隔离（Tier-A 账户/ACL/WFP/金丝雀/Event 5157 + Tier-B 物理断网锁/页眉 PII 遮罩）；5) 状态门与物理证据门物理分离 + 可执行示例 CI；6) Q0–Q3 分层视觉 QA 成本门（物理页强制 Q3 阻断终审）
+	满足《个保法》第 28–31 条与教育部 2025/2026 规范，无 AGPL 传染，8GB 无管理员弱机可落地，离线核心套件单次净效用 +¥13.50 至 +¥41.35 且零现金支出4
+	LIMITED / 条件准入
+	1) 剥离 PyMuPDF 后的 PPT Master MIT svg_to_pptx 编译器（仅限新建课件草稿，须配 Q0+Q3）；2) 物理分源切题（原生 OOXML/PDF 优先 + Spike-1 四强 API 胜出者 + HUMAN_ASSISTED 10 秒拉框）；3) 仅干净室吸收 ZhiTi（MIT）跨页拼接交互与 archibate 分面 QA 思想；4) 降级版隔离态 Evolution Core（仅暂存队列+影子回归+人工审批+90 天 TTL）
+	必须通过 C1-G0 独立证据门与四维定量指标，且严禁引入未核实许可证代码或绕过物理页人工终审3
+	REJECT / 永久禁行
+	1) 移除幽灵依赖 ExamSplit AI 与废弃仓库 openai/skills；2) 严禁复制或衍生 Anthropic Office Skills（专有许可红线）及在分发包中引入 PyMuPDF（AGPL-3.0）；3) 永久禁止物理课件/试卷默认异常放行（反模式 A）与无上限多 Crop 双 VLM 全量自修（反模式 B）；4) 禁止将未审计且白天 2 倍峰值的 DSH、默认全权限遥测的 T3 Code 或存在严重内存泄漏的 PyWebView 作为普通教师默认运行时
+	规避开源与专有法律侵权、21.9% 课堂高漏检率、-¥133.61/次成本雪崩与安全审计失控风险4
+	5.2 V6.1 升级资料包修订蓝图（34 项精简可执行基线单元）
+相较 V4.1 的 77 份重文档与 V6.0 未加固的 40 份引导包，V6.1 升级资料包收敛为 34 项高密度可执行基线单元（含 26 份核心单文件、6 个项目级技能包目录与 2 个测试/示例套件目录），确保每份配置受 Schema 校验、每份示例可 CI 实跑、每条红线有确定性脚本守卫：
+目录模块
+	基线单元数
+	核心交付文件 / 目录清单
+	相较 V6.0 的关键修订动作
+	根目录入口与合规声明
+	5 份文件
+	AGENTS.md（≤16 KiB 硬顶）、README.md、pyproject.toml（uv 锁 + 零 AGPL 依赖声明）、THIRD_PARTY_NOTICES.md、.gitignore（含 .playwright-cli/ 与学生隔离目录黑名单）
+	清除冗余导读；硬化上下文字符预算上限与第三方许可声明
+	核心架构与合规规范 (docs/)
+	6 份文件
+	01_PRODUCT_DUAL_UI.md、02_ARCHITECTURE_AND_HOSTS.md、03_STUDENT_OFFLINE_COMPLIANCE.md、04_OFFICE_WPS_FIDELITY.md、05_VISUAL_QA_AND_ECONOMICS.md、06_EVOLUTION_GOVERNANCE.md
+	合并收敛为零重复规范，补齐双层 OS 隔离与五大宿主实测边界
+	强约束数据契约 (schemas/)
+	6 份文件
+	RunState.v6.1.schema.json、AssetRef.schema.json、QuestionIR.schema.json、RenderManifest.schema.json、ReviewReport.schema.json、HandoffManifest.v6.1.schema.json
+	全量对标 Draft 2020-12，强制写入 data_classification、qa_loop.best_score 与 reviewer_signoff
+	权威项目级技能包 (.agents/skills/)
+	6 个技能目录
+	student-offline/、exam-cut/、word-layout/、ppt-edit-and-draft/、physics-svg/、visual-qa-tiered/（均含 7 段式 SKILL.md + references/ 按需手册）
+	补齐正负触发词、止损熔断与隐私红线，6 份 frontmatter 总计 <2,100 字符
+	漏斗计划与生态短名单 (plan/ & catalog/)
+	4 份文件
+	plan/tasks.v6.1.json（24 核心 + 8 条件池）、plan/admission_matrix.json、catalog/verified_shortlist.v6.1.json（14 项清白核实工具）、catalog/host_matrix.v6.1.json
+	清除 ExamSplit AI/PyMuPDF/Anthropic 专有技能，固化 C1-G0 条件池门禁
+	解耦校验与隔离脚本 (scripts/)
+	5 份文件
+	check_plan.py、check_evidence.py（整合 check_handoff）、check_licenses.py（拦截 AGPL/GPL/专有技能）、sync_host_skills.py、setup_student_isolation.ps1
+	物理分离状态门与证据门，接入反 TODO/sys.exit(0) 与 SHA-256 验实
+	可执行示例与对抗回归 (examples/ & tests/)
+	2 个套件目录
+	examples/*.json（全量匹配 6 份 Schema）与 tests/test_evidence_adversarial.py（固化 T0–T8 对抗测试）、tests/test_examples_runnable.py
+	强制所有示例纳入 CI 真实解析与冒烟执行，杜绝不可运行示例
+	合并前物理 V6.0 ZIP 五步补闭环核对单：由于本次审查环境未能直接挂载 Teacher-AI-Workspace-V6.0-Bootstrap.zip 原件，在将本蓝图落实到该 40 文件压缩包并升级为 V6.1 之前，应先按以下顺序执行 15 分钟快速实机核对：
+1. 解包导出原 40 份文件清单与 SHA-256，全文检索并清除任何残留的 PyMuPDF/fitz、ExamSplit、openai/skills 或源自 anthropics/skills 的文档类技能内容；
+2. 用本报告设计的 T0–T8 对抗测试桩4 直接压测原包 check_plan.py 与 check_handoff.py，归档替换前的缺陷复现日志作为修复基线证据；
+3. 核查原包 6 份 SKILL.md 的总字符数、缺失约束项与宿主硬编码路径，按 3.3 节 7 段式契约与 references/ 渐进披露结构完成重构；
+4. 运行 tests/test_examples_runnable.py 定位原包 examples/ 内具体报错条目并逐一修通，确保 100% 通过 Schema 与冒烟校验；
+5. 在目标 Windows 学校办公机上以普通非管理员账号率先执行 C0-02（office_probe.py），实录本机 MS Office/WPS CLSID、中文字体、OneDrive 同步目录与 UAC 权限基线，随后按 W0.0 → W0.1 → W0.2 正式启动 V6.1 漏斗制交付，优先在 F2（W2.3）向一线物理教师交付真正零外泄、零现金支出且立即可省时的离线核心工作台4。
+引用的著作
+1. PPT Master: AI Makes Native Editable PowerPoint (Free) - explainx.ai, https://explainx.ai/blog/ppt-master-open-source-ai-native-editable-powerpoint-skill-guide-2026
+2. PPTBench: Can Coding Agents Reconstruct the Visual World ... - arXiv, https://arxiv.org/html/2609.29718v2
+3. Zombie Agents: Persistent Control of Self-Evolving LLM ... - arXiv, https://arxiv.org/html/2602.15654v2
+4. unknown_url
+5. Windows: elevated windowsSandbox/setupStart reports success but, https://github.com/openai/codex/issues/49840
+6. Claude PowerPoint Skill (2026): Install the PPTX Skill - Noxi, https://noxi.ai/blog/claude-powerpoint-skill
+7. PPT Master — AI 生成原生PowerPoint，支持任意文档输入 - GitHub, https://github.com/hugohe3/ppt-master/blob/main/README_CN.md
+8. ZCode Privacy Policy, https://zcode.z.ai/en/privacy
+9. xnscu - GitHub, https://github.com/xnscu
+10. MCP: modern-era (2026-07-28) tools/list validation rejects spec, https://github.com/zai-org/feedback/issues/1275
+11. 张新宝：健全规则加强未成年人个人信息保护 - 法治网, http://www.legaldaily.com.cn/newzt/content/2023-10/30/content_8920394.html
+12. Xiaozhi Teach Chinese Writing Guide by qizhitang - TypingMind, https://www.typingmind.com/skills/qizhitang-xiaozhi-teach-chinese-writing-guide
+13. https://openai.com/index/building-codex-windows-sandbox/
+14. PacketMonitorInitialize - Win32 apps - Microsoft Learn, https://learn.microsoft.com/en-us/windows/win32/pktmon/packetmonitor/nf-packetmonitor-packetmonitorinitialize
+15. Teacher AI Workspace V4.1：原始工程包深度审计、生态复核与更新基线.pdf
+16. Teacher-AI-Workspace-Bootstrap-v4.0.zip
+17. T3 Code, AI Coding Agent | GILD Intelligence, https://gildhq.com/products/t3-code
+18. T3 Code Telemetry Controversy: What Data It Actually Collected, https://www.mindstudio.ai/blog/t3-code-telemetry-controversy
+19. 人工智能- WorkBuddy vs Codex 深度对比：2026 年AI Agent 该怎么选, https://segmentfault.com/a/1190000048063432
+20. Codex vs Claude Code: Usage Limits, Pricing, Which to Pick, https://www.betterclaw.io/blog/codex-vs-claude-code
+21. Google Antigravity 2.0 SDK: Build Custom Agents on Your Own, https://skills-hub.ai/blog/google-antigravity-2-sdk-2026
+22. ChatGPT Using Your Data for Training: Plan by Plan - Phrasly.AI, https://phrasly.ai/blog/chatgpt-data-privacy
+23. Does ChatGPT Train on Your Data? Claude, Gemini, Copilot Too, https://noxi.ai/blog/does-chatgpt-train-on-your-data
+24. Skills - Playwright, https://playwright.dev/agent-cli/skills
+25. Codex vs Claude Code (2026): pricing, limits, skills and config, https://clawdocx.com/blog/codex-vs-claude-code
+26. Google Antigravity Guide: CLI, Skills, Pricing - AI agents - ClawDocx, https://clawdocx.com/ai-agents/antigravity
+27. DeepSeek Harness (dsh): Setup, Ollama, Plugins and Privacy - VDF.AI, https://vdf.ai/blog/deepseek-harness/
+28. Skill | ZCode Docs, https://zcode.z.ai/en/docs/skill
+29. Context windows and tokens | Google Antigravity Docs, https://antigravity.google/docs/learn/context-and-tokens/
+30. skill-buddy/docs/platform-conventions.md at main - GitHub, https://github.com/konnga/skill-buddy/blob/main/docs/platform-conventions.md
+31. Workbuddian – Obsidian Plugin, https://www.obsidianstats.com/plugins/workbuddian
+32. https://github.com/archibate/agent-skills
+33. Codex Rate Limit Discussion Thread - Page 14, https://community.openai.com/t/codex-rate-limit-discussion-thread/1409401?page=14
+34. Safety in Self-Evolving LLM Agent Systems - arXiv, https://arxiv.org/pdf/2606.23075
+35. Daily Papers - Hugging Face, https://huggingface.co/papers?q=memory%20writer
+36. Introducing Gen-1 Slides: AI Model Built for Work - Genspark AI, https://www.genspark.ai/blog/gen-1-slides
+37. ppt-master/docs/windows-installation.md at main - GitHub, https://github.com/hugohe3/ppt-master/blob/main/docs/windows-installation.md
+38. Filter Origin Audit Log - Microsoft Learn, https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/filter-origin-documentation
+39. Introduction to TroubleShootingScript toolset (TSS) - Windows Client, https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/introduction-to-troubleshootingscript-toolset-tss
+40. Codex vs Claude Code (October 2026): Pricing, Limits and Which to, https://www.native.express/blog/codex-vs-claude-code
+41. Do AI Chat Apps Train on Your Data? Settings for 9 Apps, https://www.digitalapplied.com/blog/do-ai-chat-apps-train-on-your-data-settings
+42. https://www.atlascloud.ai/zh/blog/tips/workbuddy-ai
+43. DeepSeek Harness (dsh) explained: how it works and what it costs, https://www.eesel.ai/blog/deepseek-harness
+44. DeepSeek Harness: Is It Free? Setup and Cost - Proje Defteri, https://projedefteri.com/en/blog/deepseek-harness-free-setup/
+45. https://github.com/robbinpanda
+46. teacher-tools · GitHub Topics, https://github.com/topics/teacher-tools
+47. https://github.com/robbinpanda/TeacherDB
+48. https://github.com/oostart/ZhiTi
+49. CT System Software Release Tips | PDF | Ct Scan - Scribd, https://www.scribd.com/document/917918756/5476882-1ENr1
+50. exam-split.sh - GitHub Gist, https://gist.github.com/chavaone/a3eafac77fa0467b936bd1cd1681e51f
+51. ppt-master/docs/technical-design.md at main - GitHub, https://github.com/hugohe3/ppt-master/blob/main/docs/technical-design.md
+52. PPT Master guide, the free tool that turns a PDF into PowerPoint, https://pasqualepillitteri.it/en/news/29175/ppt-master-guide-pdf-to-powerpoint
+53. PPT Master - What It Does & How to Install | BestSkills, https://bestskills.app/skill/ppt-master/
+54. PPT Master AI: Turn Documents into Editable PowerPoint, https://www.ithub.directory/office-presentations/ppt-master
+55. ppt-master/docs/faq.md at main - GitHub, https://github.com/hugohe3/ppt-master/blob/main/docs/faq.md
+56. https://github.com/hugohe3/ppt-master/blob/main/requirements.txt
+57. PyMuPDF Alternatives: 6 Tools Compared for PDF Processing in, https://www.file2markdown.ai/blog/pymupdf-alternatives
+58. PyMuPDF Alternative - PDF Oxide Docs, https://pdf.oxide.fyi/rust/docs/comparison/vs-pymupdf
+59. SKILL.md - microsoft/playwright-cli - GitHub, https://github.com/microsoft/playwright-cli/blob/main/skills/playwright-cli/SKILL.md
+60. Playwright CLI skill for Claude Code, Codex and Cursor - Dev Hunt, https://devhunt.org/agent-skills/skill/playwright-cli
+61. Playwright CLI: Commands, Skills and CLI vs MCP (2026) | Robonito, https://robonito.com/blog/post/playwright-cli/
+62. visual-qa — archibate/agent-skills, https://www.skills.sh/archibate/agent-skills/visual-qa
+63. archibate — Agent skills - The Agent Skills Directory, https://www.skills.sh/archibate
+64. https://github.com/archibate/agent-skills/blob/HEAD/skills/visual-qa/references/images-diagrams.md
+65. https://github.com/archibate/agent-skills/blob/HEAD/skills/visual-qa/references/documents.md
+66. pptx | Skills Marketplace - LobeHub, https://lobehub.com/skills/anthropics-skills-pptx
+67. Reusable template for Claude Code + Spec Kit spec-driven ... - GitHub, https://github.com/Sierra-Code-Co/internal-speckit-template
+68. https://github.com/anthropics/k12-teacher-skills
+69. 接口列表越看越晕？文档智能的十几个接口，其实只分同步、异步, https://cloud.tencent.com/developer/article/2749007
+70. 腾讯英语作文拍照批改- 腾讯云开发者社区, https://developer.cloud.tencent.com/information/%E8%85%BE%E8%AE%AF%E8%8B%B1%E8%AF%AD%E4%BD%9C%E6%96%87%E6%8B%8D%E7%85%A7%E6%89%B9%E6%94%B9
+71. https://cloud.tencent.com/document/product/866/124456
+72. 批改的账本不是一道乘法题：腾讯云智能批改的价格结构与采购指南, https://cloud.tencent.com/developer/article/2762772
+73. 腾讯云智能批改的路线决策与竞品对照, https://developer.cloud.tencent.com/article/2762770
+74. 文字识别要花多少钱、套餐包和按量怎么选：腾讯云OCR 一篇讲透九, https://cloud.tencent.com/developer/article/2741411
+75. 异步试卷切题（提交任务） - 文字识别 - 腾讯云, https://cloud.tencent.com/document/product/866/137427
+76. 试卷切题- 文字识别 - 腾讯云, https://cloud.tencent.com/document/product/866/115930
+77. AnswerSSE_通义拍照解题辅导_API文档-阿里云OpenAPI开发者门户, https://next.api.alibabacloud.com/document/EduTutor/2025-07-07/AnswerSSE
+78. https://help.aliyun.com/en/model-studio/api-edututor-2025-07-07-cutquestions
+79. llms.txt - 阿里云文档, https://help.aliyun.com/zh/ocr/llms.txt
+80. https://help.aliyun.com/zh/ocr/developer-reference/api-ocr-api-2021-07-07-recognizeedupaperstructed
+81. https://www.textin.com/news/20260527173110060
+82. 人工智能标签_西安城市开发者社区, https://devpress.csdn.net/xian/tags/629eeed4512a562a42849836
+83. https://blog.csdn.net/zsh_1314520/article/details/160565674
+84. https://ai.baidu.com/ai-doc/OCR/Tlqom5gvh
+85. 错误码- 文字识别OCR - 百度智能云, https://cloud.baidu.com/doc/OCR/s/Ak3h7y8q6
+86. OCR 文档, https://bce-cdn.bj.bcebos.com/p3m/pdf/ai-cloud-share/online/OCR/OCR.pdf?timeStamp=1784073600094
+87. https://cloud.baidu.com/doc/OCR/s/Ek3h7xvq7
+88. Python PDF library comparison (2026): 7 libraries for developers, https://www.nutrient.io/blog/best-python-pdf-libraries/
+89. PyMuPDF License: AGPL, Commercial Use and Pricing - Parsebridge, https://parsebridge.com/blog/pymupdf-license/
+90. Open-source PDF text extraction library (100% pass rate on ... - Reddit, https://www.reddit.com/r/pdf/comments/1rdhuae/opensource_pdf_text_extraction_library_100_pass/
+91. https://github.com/hustcer/pptx-nova
+92. Antigravity CLI Install Guide and agy Command Reference, https://www.layer3labs.io/guides/google-antigravity-cli
+93. WorkBuddy 更新日志| WorkBuddy - AI Agent 办公新范式, https://www.workbuddy.cn/docs/workbuddy/Changelog
+94. 2026-10-03-核查清单.md - GitHub, https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/main/docs/2026-10-03-%E6%A0%B8%E6%9F%A5%E6%B8%85%E5%8D%95.md
+95. WorkBuddy Skill机制拆解：存放、加载、更新与维护 - 腾讯云, https://cloud.tencent.com/developer/article/2755078
+96. FAQ (Q&A) | ZCode Docs - Z.ai, https://zcode.z.ai/en/docs/qa
+97. DeepSeek Harness vs Claude Code: Run Side by Side - Kunavo, https://kunavo.com/guides/deepseek-harness-vs-claude-code
+98. Codex CLI Guide 2026: Setup, Sandbox, AGENTS.md & MCP, https://blakecrosley.com/guides/codex
+99. MCP - Antigravity SDK | Google Antigravity Docs, https://antigravity.google/docs/sdk/mcp/
+100. GitHub - william0wang/zcode-acp: ACP adapter for ZCode — drive, https://github.com/william0wang/zcode-acp
+101. Codex vs Claude Code (Nov 2026): Prices, Limits, Benchmarks, https://openchamber.dev/blog/codex-vs-claude-code/
+102. Claude Code vs Google Antigravity (2026): Which Agent to Pick, https://awesomeclaude.ai/claude-code-vs-antigravity
+103. workbuddy-token-tracker/README.md at main - GitHub, https://github.com/abc1317679842-ui/workbuddy-token-tracker/blob/main/README.md
+104. Z.ai's Official Agent Harness for GLM-5.4 - ZCode, https://zcode.z.ai/en
+105. Z.ai Pricing 2026: Free Chat, GLM API & Coding Plan - Inference Hub, https://inferencehub.org/blog/z-ai-pricing-2026
+106. https://zcode.z.ai/en/docs/configuration
+107. https://www.developersdigest.tech/blog/zcode-developer-guide-2026
+108. Antigravity Security: 10 Controls for Google AI Agents (2026), https://www.kitecyber.com/blog/google-antigravity-gemini-agent-security-guide/
+109. Google Antigravity for Business: Security & Rollout, https://premiercloud.com/blog/google-antigravity-for-business/
+110. 历史版本下载| WorkBuddy - AI Agent 办公新范式, https://www.workbuddy.cn/docs/workbuddy/Download-History
+111. GLM-5.4 and ZCode 4.0 Tutorial: A Complete Guide - DataCamp, https://www.datacamp.com/tutorial/glm-5-4-tutorial
+112. https://zcode.z.ai/en/docs/install
+113. DeepSeek Harness GitHub repo review (updated) - ReviewRamble, https://www.reviewramble.com/github-repos/deepseek-harness
+114. Do Copilot, Cursor and Claude Code Train on Your Code?, https://hardshell.ai/ai-coding-assistant-data-policies
+115. OpenAI seems to be silently re-enabling model training on Codex, https://news.ycombinator.com/item?id=50352757
+116. Leaked API key in ChatGPT: what to do right now - Jazz Security, https://jazz.security/dlp-explained/dlp-basics/employee-pasted-api-key-into-chatgpt-what-now/
+117. zai-org/ZCode - DeepWiki, https://deepwiki.com/zai-org/ZCode
+118. 腾讯WorkBuddy全解析：专属AI同事引领职场办公变革 - CSDN博客, https://blog.csdn.net/He_CSDN2025/article/details/159668336
+119. The 2026-07-28 Specification | Model Context Protocol Blog, https://blog.modelcontextprotocol.io/posts/2026-07-28/
+120. MCP Goes Stateless: What the 2026-07-28 Spec Changes and How, https://betterstack.com/community/guides/ai/mcp-stateless/
+121. The Agent Protocol Stack in Late 2026: MCP, A2A, ACP v2, AG-UI, https://aiagentinterviews.com/blog/agent-protocol-stack-late-2026-mcp-a2a-acp-ag-ui
+122. AcpKit.Client.V2 0.1.0 on NuGet - Libraries.io - security, https://libraries.io/nuget/AcpKit.Client.V2
+123. Research Index - John Young, https://jyoung.dev/research/
+124. Agentic Coding in Practice: Tools, Workflow and Agents — ocampor, https://ocampor.com/blog/agentic-coding-in-practice/
+125. Plugin Marketplace in Antigravity, https://antigravity.google/blog/plugin-marketplace-in-antigravity/
+126. anthropics/skills — AI agent skills - explainx.ai, https://explainx.ai/skills/anthropics/skills
+127. Zombie Agents: Persistent Control of Self-Evolving LLM ... - arXiv, https://arxiv.org/pdf/2602.15654
+128. Iterative Visual Thinking: Teaching Vision-Language Models Spatial, https://arxiv.org/html/2606.13156v1
+129. ACE: A Self-Correcting Agentic Canvas Editor forMulti-Slide ... - arXiv, https://arxiv.org/html/2608.24103v1
+130. python-pptx limitations: animations, rendering slides to ... - SlideForge, https://slideforge.dev/blog/python-pptx-limitations-we-solved
+131. The 2026 Tool-Use and Computer Agent Landscape - GitHub, https://github.com/ombharatiya/ai-system-design-guide/blob/main/17-tool-use-and-computer-agents/01-tool-use-landscape.md
+132. https://support.microsoft.com/en-us/visio/considerations-for-server-side-automation-of-office
+133. 手把手教你用OleView和ProcMon定位Qt+WPS COM调用问题, https://blog.csdn.net/weixin_31286719/article/details/161783173
+134. WPS Office合规选版与办公自动化实战：AI助手、PDF与宏脚本原创, https://blog.csdn.net/weixin_28829325/article/details/170574351
+135. https://blog.csdn.net/weixin_28829903/article/details/165968790
+136. 旧doc试卷转换实战：OLE2解析、MathType公式转LaTeX-CSDN博客, https://blog.csdn.net/weixin_30096975/article/details/165771642
+137. VBA PowerPoint from Excel — Build Slides, Paste Charts, and, https://excelmaster.ai/blog/vba-powerpoint
+138. Detecting a Windows Zero Day – CVE-2021-40444 - Triskele Labs, https://www.triskelelabs.com/detecting-a-windows-zero-day-cve-2021-40444
+139. Malicious Macros and Zone Identifier Alternate Data Stream, https://www.cloudsek.com/blog/malicious-macros-and-zone-identifier-alternate-data-stream-information-bypass
+140. In-Depth Analysis of July 2023 Exploit Chain Featuring CVE-2023, https://unit42.paloaltonetworks.com/new-cve-2023-36584-discovered-in-attack-chain-used-by-russian-apt/
+141. AI时代文档工具重构：JitWord打造AI Word操作系统的技术实践与思考, https://www.csdn.net/detail/webblog_77487734/93119
+142. omml-converter 0.1.0 on PyPI - Libraries.io, https://libraries.io/pypi/omml-converter
+143. Insert MathML as plain text for Word 2010 to render it as an equation, https://github.com/python-openxml/python-docx/issues/320
+144. SKILL.md - goldfish-x/formula-flow - GitHub, https://github.com/goldfish-x/formula-flow/blob/main/SKILL.md
+145. Choosing a Python PPTX Library for Real PowerPoint Files - e-iceblue, https://www.e-iceblue.com/en/presentation/pptx-python-library.html
+146. PPTX — AI Agent Skill by Anthropic | AgenticSkills, https://agenticskills.io/skills/pptx
+147. 个人信息保护法第31条是什么规定？处理不满14周岁未成年人个人, https://www.ahdhf.com/law/twsy/15089.html
+148. 个人信息保护法》下敏感个人信息的处理要求及建议（中国大陆）, https://www.leetsai.com/%E5%A4%A7%E9%99%86%E4%B8%AA%E4%BA%BA%E4%BF%A1%E6%81%AF%E4%BF%9D%E6%8A%A4%E6%B3%95%E4%B8%93%E9%A2%98%E6%96%87%E7%AB%A0%E5%85%AD%E2%80%94%E3%80%8A%E4%B8%AA%E4%BA%BA%E4%BF%A1%E6%81%AF%E4%BF%9D%E6%8A%A4%E6%B3%95%E3%80%8B%E4%B8%8B%E6%95%8F%E6%84%9F%E4%B8%AA%E4%BA%BA%E4%BF%A1%E6%81%AF%E7%9A%84%E5%A4%84%E7%90%86%E8%A6%81%E6%B1%82%E5%8F%8A%E5%BB%BA%E8%AE%AE%EF%BC%88%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86%EF%BC%89
+149. 专家解读｜敏感个人信息保护：我国《个人信息保护法》的重要内容, http://www.cac.gov.cn/2021-09/08/c_1632692967456129.htm
+150. 法治日报-13版:公告-2025年05月13日, http://h5epaper.legaldaily.com.cn/content/20250513/Page13SC.htm
+151. 速看！《中小学生成式人工智能使用指南（2025年版）》全文来了, https://www.cernet.edu.cn/xxh/focus/zc/202505/t20250513_2667992.shtml
+152. 小学阶段禁止学生独自使用开放式内容生成功能 - 财联社, https://www.cls.cn/detail/2028162
+153. 0661 2025教育数据分类分级指南 - Scribd, https://www.scribd.com/document/1048297571/0661-2025%E6%95%99%E8%82%B2%E6%95%B0%E6%8D%AE%E5%88%86%E7%B1%BB%E5%88%86%E7%BA%A7%E6%8C%87%E5%8D%97
+154. 教育部《教育数据分类分级指南》解读- 安全内参, https://www.secrss.com/articles/89840
+155. http://www.moe.gov.cn/srcsite/A06/jcys_jyzb/202610/W020261009554665639037.pdf
+156. 全行业数据分类分级治理标准与落地（2026 精版） 原创 - CSDN博客, https://blog.csdn.net/qq_16963999/article/details/160240111
+157. How to Block Outbound App Connections with Windows Firewall, https://usekudu.com/guides/security/windows-block-outbound-apps-with-firewall
+158. Add and enable/disable Windows Firewall rules with Python, https://codereview.stackexchange.com/questions/211163/add-and-enable-disable-windows-firewall-rules-with-python
+159. Communication issues when RD Connection Broker connects to, https://learn.microsoft.com/uk-ua/troubleshoot/windows-server/remote/communication-issues
+160. Sharing my frustration with using React for a desktop Windows app, https://www.reddit.com/r/reactjs/comments/18bh9s6/sharing_my_frustration_with_using_react_for_a/
+161. WebView2 dashboard viewers leak across orphaned Serena, https://github.com/oraios/serena/issues/1387
+162. Memory leak in dashboard frontend #1389 - oraios/serena - GitHub, https://github.com/oraios/serena/issues/1389
+163. Multi-Agent Orchestration: From One Agent to Many (and When Not, https://professionaldeveloper.net/2026/08/07/multi-agent-orchestration-from-one-agent-to-many-and-when-not-to/
+164. How Cognition MultiDevin coordinates multiple agents - Ivan Peychev, https://peycheff.com/en/cognition-multidevin-coordination/
+165. Coding-Agent Architectures - AI Systems Atlas, https://aisystemsatlas.com/coding-agents

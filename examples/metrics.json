@@ -1,0 +1,21 @@
+{
+  "example_only": true,
+  "task": "M1-01",
+  "host": "unknown",
+  "tool_version": null,
+  "input_class": "public_or_authorized_non_sensitive",
+  "n_items": null,
+  "teacher_operation_minutes": null,
+  "teacher_review_minutes": null,
+  "teacher_rework_minutes": null,
+  "active_wait_minutes": null,
+  "wall_minutes": null,
+  "extra_api_rmb": null,
+  "token_usage": null,
+  "serious_unresolved": null,
+  "false_alarms": null,
+  "auto_pass_missed_defects": null,
+  "manual_items": null,
+  "evidence": [],
+  "decision": "not_tested"
+}

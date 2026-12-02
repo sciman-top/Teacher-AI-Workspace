@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "source": {
+    "file": "source.pdf",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "items": [
+    {
+      "id": "Q06-FIG01",
+      "page": 2,
+      "rect": [
+        20,
+        40,
+        180,
+        160
+      ],
+      "page_size": [
+        595,
+        842
+      ],
+      "coordinate_space": "rendered_page_top_left_points",
+      "rotation": 0,
+      "status": "candidate",
+      "file": null,
+      "sha256": null
+    },
+    {
+      "id": "Q08-FIG01",
+      "page": 3,
+      "rect": null,
+      "page_size": [
+        595,
+        842
+      ],
+      "coordinate_space": "rendered_page_top_left_points",
+      "rotation": 0,
+      "status": "needs_human",
+      "file": null,
+      "sha256": null
+    }
+  ]
+}
