@@ -11,16 +11,16 @@ flowchart TD
     end
 
     subgraph Core["确定性内核（TypeScript / Node.js 24 试行）"]
-        M1["提取与配对"]
-        M2["科学选题"]
-        M3["答案处理"]
-        M4["原生排版与交付"]
-        M5["独立本地成绩与学生历史"]
+        MOD_EXTRACT["提取与配对"]
+        MOD_SELECT["科学选题"]
+        MOD_ANSWER["答案处理"]
+        MOD_DELIVER["原生排版与交付"]
+        MOD_SCORES["独立本地成绩与学生历史"]
         IR["任务快照 / 中间结构<br/>(语义块 + 源引用 + 三层版本状态)"]
-        M1 --> IR
-        M2 <--> IR
-        M3 <--> IR
-        IR --> M4
+        MOD_EXTRACT --> IR
+        MOD_SELECT <--> IR
+        MOD_ANSWER <--> IR
+        IR --> MOD_DELIVER
     end
 
     subgraph Storage["数据与外置工具（严格分离）"]
@@ -31,8 +31,8 @@ flowchart TD
 
     Entries --> Core
     Core <--> S1
-    M5 <--> S2
-    M5 -. "仅获准汇总得分率(可选)" .-> M2
+    MOD_SCORES <--> S2
+    MOD_SCORES -. "仅获准汇总得分率(可选)" .-> MOD_SELECT
     Core --> T1
 ```
 

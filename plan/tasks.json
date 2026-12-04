@@ -712,7 +712,7 @@
     "lane": "D",
     "wave": 4,
     "parallel_group": "W4-entry",
-    "title": "5份活跃项目级Skill深度补齐(暂缓占位已归档)",
+    "title": "5份活跃项目级Skill深度补齐(原占位已撤出并留存Git历史02083c7)",
     "depends_on": [
       "M1-07",
       "M1-08",

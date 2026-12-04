@@ -52,7 +52,7 @@
 | ID | 泳道 | 任务 | 前置 | 资源摘要 | 激活 | code_scope |
 |---|---|---|---|---|---|---|
 | M1-12 | C | 单页最小本地预览界面(含剪贴板接力) | M1-08, M1-09, M1-10, M1-11 | windows | required | src/web/ |
-| M1-13 | D | 5份活跃项目级Skill深度补齐(暂缓占位已归档) | M1-07, M1-08, M1-09, M1-10, M1-11 | host | required | .agents/skills/ |
+| M1-13 | D | 5份活跃项目级Skill深度补齐(原占位已撤出并留存Git历史02083c7) | M1-07, M1-08, M1-09, M1-10, M1-11 | host | required | .agents/skills/ |
 | M1-14a | D | 阶段1A已选解析卷直入快轨实战验收与首批黄金样本 | M1-08, M1-09 | teacher | required | — |
 | M1-14 | D | 阶段1B完整端到端纵向验收与三路对照裁决 | M1-14a, M1-12, M1-13, M1-06c | teacher | required | — |
 | M1-15 | D | 阶段1核心便携试用包与普通办公机首次使用验证 | M1-14 | windows | required | — |

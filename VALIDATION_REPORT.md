@@ -2,8 +2,8 @@
 
 本报告记录当前最新基线的验证结果、证明边界与已核实的一手环境/文档事实；早期多轮规划修订的逐轮流水账保留在 Git 历史（见 §3 索引），不在此重复堆叠。
 
-## 1. 当前最新验证（2026-12-05，D37）
-- **本轮范围**：全仓冗余/矛盾审计收口（27 项处置：覆盖标注随迁、示例自洽化、双写去重与指针化、`plan/EXPERIMENTS.md` 协议瘦身、旧措辞随迁与边角项），写集限 `DECISIONS.md`、`README.md`、`AGENTS.md`、`docs/01`/`02`/`03`/`07`/`09`、`plan/EXPERIMENTS.md`、`plan/PARALLEL.md`、`workflows/`、`examples/` 与 `tests/`。裁决详情见 `DECISIONS.md` D37。38 项产品任务仍全部 `pending`，未启动 M0/Office 实验、业务编码、新增依赖或付费 API。
+## 1. 当前最新验证（2026-12-05，D38）
+- **本轮范围**：D37 后独立复核（42 文件通读＋交叉验证）收尾两处残留：`plan/tasks.json` `M1-13` 任务卡旧措辞随迁（“暂缓占位已归档”→“原占位已撤出并留存Git历史02083c7”，并重新生成 `plan/TASKS.md`）与 `docs/02` mermaid 节点 ID 去冲突（`M1`–`M5`→`MOD_*`，标签与语义零变化，消除与阶段编号 M1–M4 的同前缀双义）。写集限 `plan/tasks.json`、`plan/TASKS.md`、`docs/02_ARCHITECTURE.md`、`DECISIONS.md` 与本文件。裁决详情见 `DECISIONS.md` D38。38 项产品任务仍全部 `pending`，未启动 M0/Office 实验、业务编码、新增依赖或付费 API。
 - **基线命令证据**：
   - `python -B tools/check_plan.py`：退出码 0，38 项任务有效，初始就绪 4 项（`M0-01`/`M0-02`/`M0-04`/`M0-06`，仅作协调参考）。
   - `python -B tools/render_tasks_md.py --check`：退出码 0，`plan/TASKS.md` 与 `plan/tasks.json` 零漂移。
@@ -26,7 +26,8 @@
 | D29–D32 | `1f22388` | Git 原生 `check-ignore`、M1A/M1B 切分（38 项）、`render_tasks_md.py`、5 份活跃 Skill、D32 事实修正（44/44） |
 | D33–D34 | `02083c7` | Python 3.9 `Path.open` 兼容、公式人工修改边界、跨仓串味清理、空壳移除与全仓 LF 统一（45/45） |
 | D35–D36 | `1620253` | 全仓矛盾纠偏、SSOT 瘦身、5 份 Skill/模板/示例对齐、`check_handoff.py` 加固、打 tag `archive-docs-2026-12` 并移除工作区 `docs/archive/`（47/47） |
-| D37 | 当前工作树 | 全仓审计收口：示例自洽化、双写去重、EXPERIMENTS 协议瘦身与旧措辞随迁（48/48） |
+| D37 | `f8a458a` | 全仓审计收口：示例自洽化、双写去重、EXPERIMENTS 协议瘦身与旧措辞随迁（48/48） |
+| D38 | 当前工作树 | D37 后独立复核收尾：M1-13 任务卡措辞随迁与 docs/02 mermaid 节点 ID 去冲突（48/48） |
 
 ## 4. 证明边界与回滚
 - **当前仅达 `repo_verified`**：所有校验与单测均基于规划数据与合成字节，**不证明**真实试卷解析、Word/PowerPoint 真机 COM 与公式渲染、PDF 渲染、Excel 原生图表、云同步拦截、同行办公机安装或完整 Python 3.9 真机运行（本机仅 Python 3.11/3.13）。

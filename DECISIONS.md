@@ -75,3 +75,9 @@
   4. **协议瘦身**：`plan/EXPERIMENTS.md` 收敛为“样本 / 观测口径 / 停止标准”级协议，候选与护栏细节以任务 ID 指回 `plan/tasks.json` 唯一细节源（保留 EXPERIMENTS 独有的 `v:group`/`w:txbxContent` 观测指标与样本路径）。
   5. **旧措辞随迁与边角项**：`README.md`/`AGENTS.md` “暂缓占位已归档”改为“已撤出并留存于 Git 历史 `02083c7`”；`README.md` 归档登记归属、“单一真源”并称与“四个/五个”计数对齐；`docs/09` “四个有代码仓库”歧义补括注；`plan/PARALLEL.md` `M1-07`/`M1-11` 跨泳道等待句归位 Agent B 条目；`workflows/RECIPES.md` R02/R04 补细则指针；`examples/question.json` `omml_generator` 补版本分量（`@v0`）；`docs/07` 补 LibreOffice 对照行，`docs/01`/`docs/03` 补交付目录、权限字段、FTS5 证据与 WMF 双存契约指针。
   - 其余审计点（M3 独立模块四写、第三方外发四写、`templates/layouts.md` 摘要级重复、三个校验器 `_configure_utf8_stdout` 重复）经核实当前一致或有明确兜底，按防过度设计原则不改；回滚按本批精确差异执行。
+
+## 2026-12-05 D37 后残留修正（D38）
+- **D38（独立复核收尾：任务卡措辞随迁与架构图编号去冲突）**：用户授权按 D37 后新一轮全仓只读复核（42 文件通读＋交叉验证）的推荐方案连续自动修复（仍不启动 38 项产品任务、M0/Office 实验、业务编码或自动 `git commit`，提交待教师确认）：
+  1. **M1-13 任务卡旧措辞随迁**：`plan/tasks.json` 标题“(暂缓占位已归档)”改为“(原占位已撤出并留存Git历史02083c7)”（D37 已随迁 README/AGENTS，漏此任务卡；“已归档”指向已被 D36 移除的工作区 `docs/archive/`），并重新生成 `plan/TASKS.md`；
+  2. **`docs/02` mermaid 节点 ID 去冲突**：架构图节点 `M1`–`M5` 改为 `MOD_EXTRACT`/`MOD_SELECT`/`MOD_ANSWER`/`MOD_DELIVER`/`MOD_SCORES`，标签与语义零变化，消除与阶段/任务编号 M1–M4（M2=题库、M3=学生历史成绩）同前缀双义（本仓 Agent-first，AI 原始读取 markdown 时受影响；渲染图不受影响）。
+  - 其余候选（校验器函数三重复、模板速查表、M3 独立模块与第三方外发多写、真源地图三写）经独立复核确认属有意设计或成本大于收益，维持 D37 不改判断；回滚按本批精确差异执行。
