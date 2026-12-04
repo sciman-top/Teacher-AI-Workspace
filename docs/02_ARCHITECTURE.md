@@ -43,8 +43,8 @@ flowchart TD
    - 公式块采用三件套：`latex`（规范线性形式，AI 标注/精简/选题与本地预览的唯一输入）、`omml`（Office 输出形式，由 `latex` 经默认公式链派生或取自源文档）、`source_ref`（原始依据）；逐式等价与失效规则见 `contracts/README.md`。
 2. **三层内容状态与版本绑定**：
    - 每题与答案严格分层：`source`（提取原值，只读） / `ai_draft`（AI 产出，可刷新） / `teacher_override`（教师手工修改/手绘/锁定）。
-   - `teacher_override` **必须绑定来源版本号**；源题干、选项或条件变动时，保留人工修改但不自动覆盖，标记为“待复核”并使旧批准状态失效。
-   - 科学批准及相关QA证据绑定当前生效题干、答案和决定语义的题图/手绘图的内容版本与哈希；同题干下重生成答案或替换手绘图，若生效科学内容改变，旧批准及相关证据立即失效，仅重做受影响复核与产物。被人工覆盖而未生效的草稿变化不影响当前批准；纯版式变化不撤销科学批准。
+   - `teacher_override` **必须绑定来源版本**；源题干、选项或条件变动时保留人工修改、标“待复核”并使旧批准失效（绑定字段与失效细则见 `contracts/README.md`）。
+   - 科学批准与 QA 证据绑定当前生效内容版本与哈希，生效科学内容改变即失效、纯版式变化不撤销批准（完整规则以 `contracts/README.md` 为唯一细则源）。
 3. **原子单位与整体发布**：
    - 共享材料题组作为原子单位处理，不随意拆散；显示题号仅作渲染层，答案与手绘图永远绑定稳定题 ID。
    - 交付包先在暂存区完成校验，全部通过后再原子发布到 `output/01_交付物/`，杜绝新版学生卷混入旧版答案。
@@ -56,7 +56,7 @@ flowchart TD
 |---|---|---|
 | **内核与 CLI** | TypeScript + Node.js 24 ESM（启用 `erasableSyntaxOnly` + `tsc --noEmit`） | `M1-00` 冻结编译与测试规范 |
 | **本地题库（M2）** | SQLite（`node:sqlite` / 备选 `better-sqlite3`）+ 内容哈希媒体目录；检索用结构化过滤 + 原文 `INSTR`/连续匹配 | 阶段 2 实测在线备份恢复与检索延迟 |
-| **正文原生公式** | `Pandoc 3`（`--sandbox` + 超时）为主链；`temml` + `mathml2omml`（LGPL-3.0-or-later）为 `M0-05` 条件候选 | 阶段 0 实测 Word/PPT `<a14:m><m:oMath>` 双端编辑态 |
+| **正文原生公式** | `Pandoc 3`（`--sandbox` + 超时）为主链；`temml`（MIT）+ `mathml2omml`（LGPL-3.0-or-later）为 `M0-05` 条件候选 | 阶段 0 实测 Word/PPT `<a14:m><m:oMath>` 双端编辑态 |
 | **正文 MathType OLE** | 首选 Word 内置公式转换器（`Convert Equation to Office Math`）；次选 MathType 7.8 translator 文本人工加速；`mtef-go`/`mathtype_to_mathml`/LibreOffice 仅对照；不预设自研 MTEF | **阶段 0 第一复核点**（`M0-03`，待 `M0-04` 后实测并产出逐式等价 `latex`） |
 | **DOCX / PPTX 生成** | 双轨 DOCX（R01 OOXML 原位安全剥离；R02/R03 片段搬运或评估 `docx`）+ `fflate` 导出器；PPTX 走参数化主题槽 + 自生成 OOXML | 阶段 1 真机 Word/PowerPoint 打开、表格保真与放映 |
 | **WMF/EMF 代理与图片轻处理** | Windows 内置 PowerShell/.NET `System.Drawing`（GDI+，零第三方依赖）优先；纯 JS 备选 `jimp` | 阶段 1 实测 300 DPI PNG 代理清晰度与虚线保留 |

@@ -35,7 +35,7 @@
         "latex": "R=\\frac{U}{I}",
         "latex_sha256": "synthetic-placeholder-hash",
         "omml": "<m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:r><m:t>R=U/I</m:t></m:r></m:oMath>",
-        "omml_generator": "synthetic-example",
+        "omml_generator": "synthetic-example@v0",
         "source_ref": "p1#1:answer-formula-1"
       }
     ],

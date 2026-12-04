@@ -17,7 +17,7 @@
 ## 文档导航（单一真源）
 - `AGENTS.md`：项目级最高执行规则（项目契约 2.0）。
 - `START_HERE.md`：协调者与并行 Agent 执行启动指南。
-- `DECISIONS.md`：关键裁决记录与历史草案登记。
+- `DECISIONS.md`：关键裁决记录。
 - `contracts/README.md`：双轨 IR、三层版本状态、学生历史与资产包兼容契约。
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
@@ -27,7 +27,7 @@
 - `docs/06_EVOLUTION.md`：资产演进与零强制复盘原则。
 - `docs/07_ECOSYSTEM.md`：外部开源生态与 V7.0 技术组件准入清单。
 - `docs/08_SECURITY_DEPLOY.md`：数据域隔离、Office COM 护栏、打包分发与备份恢复。
-- `docs/09_MIGRATION.md`：四个同级仓库吸收矩阵（PhysicsVizLab 独立）与历史草案登记。
+- `docs/09_MIGRATION.md`：五个同级项目吸收矩阵（PhysicsVizLab 保持独立）与历史草案登记。
 - `workflows/RECIPES.md`：5 个核心业务工作流配方。
 - `plan/ROADMAP.md`、`plan/EXPERIMENTS.md`、`plan/PARALLEL.md`、`plan/tasks.json`（机器真源，38 项任务，含 `M1-14a` M1A 快轨验收、条件 PDF 接入与 M1 内部试用）与 `plan/TASKS.md`（由 `tools/render_tasks_md.py` 自动生成）。
 
@@ -40,7 +40,7 @@ python tools/render_tasks_md.py --check
 python -m unittest discover -s tests -v
 ```
 
-> **当前状态**：本仓已完成 V7.0 规划基线与多轮审查纠偏（详见 `DECISIONS.md`），38 项产品任务仍全部 `pending`，未进入 Wave 0 实证、Office 实验或业务编码。当前授权口径单一真源见 `START_HERE.md` 与 `DECISIONS.md`，最新验证边界与证据见 `VALIDATION_REPORT.md`。现有 5 份活跃 Skill（暂缓占位已归档）为去冲突初稿，能力待实证后补深。
+> **当前状态**：本仓已完成 V7.0 规划基线与多轮审查纠偏（详见 `DECISIONS.md`），38 项产品任务仍全部 `pending`，未进入 Wave 0 实证、Office 实验或业务编码。当前授权口径见 `START_HERE.md`（单一真源），裁决沿革见 `DECISIONS.md`，最新验证边界与证据见 `VALIDATION_REPORT.md`。现有 5 份活跃 Skill（暂缓占位已撤出并留存于 Git 历史 `02083c7`）为去冲突初稿，能力待实证后补深。
 
 ## 旧文档与当前阅读顺序
 先读本文件与 `START_HERE.md`，再按任务读取当前 `docs/01`–`09`、`contracts/` 和 `plan/`；裁决冲突核对 `DECISIONS.md`。早期历史草案与已撤出占位 Skill 已从工作区移除并留存于 Git 历史 `02083c7`（登记见 [docs/09_MIGRATION.md](docs/09_MIGRATION.md)），不按历史草案执行。

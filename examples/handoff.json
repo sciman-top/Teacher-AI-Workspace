@@ -1,8 +1,10 @@
 {
+  "example_only": true,
+  "schema_note": "V7.0 外部裁切交接示意样例；source.pdf 为随示例附带的最小合成占位 PDF，本文件可原样通过 tools/check_handoff.py 校验。实际使用须替换为真实源 PDF 并回填其真实 SHA-256；契约见 contracts/README.md 第 4 节。",
   "version": 1,
   "source": {
     "file": "source.pdf",
-    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "sha256": "f5b060e7158c5114ddadff5be53500356b7645a93c4091c1187f6044bf4fbf95"
   },
   "items": [
     {

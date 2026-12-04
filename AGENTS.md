@@ -1,6 +1,6 @@
 # 项目级最高执行规则
 **项目契约**: 2.0 | **全局规则复核**: 9.95
-- **真源与入口**：裁决真源 `DECISIONS.md`；需求/架构/规范真源 `docs/01`–`09` 与 `contracts/README.md`；计划与并行 DAG 机器可读真源 `plan/tasks.json`（`plan/TASKS.md` 由 `python tools/render_tasks_md.py` 生成，同步 `plan/ROADMAP.md`、`plan/PARALLEL.md`）；执行入口 `START_HERE.md` 与 `.agents/skills/`（维持 5 份活跃 Skill，暂缓占位已归档）。
+- **真源与入口**：裁决真源 `DECISIONS.md`；需求/架构/规范真源 `docs/01`–`09` 与 `contracts/README.md`；计划与并行 DAG 机器可读真源 `plan/tasks.json`（`plan/TASKS.md` 由 `python tools/render_tasks_md.py` 生成，同步 `plan/ROADMAP.md`、`plan/PARALLEL.md`）；执行入口 `START_HERE.md` 与 `.agents/skills/`（维持 5 份活跃 Skill，暂缓占位已撤出并留存于 Git 历史 `02083c7`）。
 - **最低门禁与回滚**：基线自检 `python tools/check_plan.py`、`python tools/render_tasks_md.py --check` 与 `python -m unittest discover -s tests -v`；回滚入口见 Git 历史（V6.0 快照 `b0d7472`，每次基线更新独立提交）。
 - 北极星：以最佳已验证 Agent/工具方案为对照，减少教师实际操作、等待、审查和返工成本，保证科学性、质量、安全。功能数量、自动化率、测试数量不是目标。
 - 默认直接使用已授权 Agent 和订阅；先规范/模板/Skill，再复用工具/薄适配；限定自研、简化、暂缓均为成功裁决。付费 API 默认关闭，不绕过平台限制，不自动付费或转用非授权账户。

@@ -345,6 +345,9 @@ class PlanTest(unittest.TestCase):
         self.assertTrue(m.get('example_only'))
         self.assertEqual(m.get('decision'), 'not_tested')
 
+        h = json.loads((ROOT / 'examples/handoff.json').read_text(encoding='utf-8-sig'))
+        self.assertTrue(h.get('example_only'))
+
         def parse_ignore(path: Path) -> set[str]:
             return {
                 line.strip()
@@ -433,6 +436,16 @@ class HandoffTest(unittest.TestCase):
         manifest.write_bytes(b'\xef\xbb\xbf' + json.dumps(self.data).encode('utf-8'))
         proc = subprocess.run(
             [sys.executable, '-B', str(ROOT / 'tools/check_handoff.py'), str(manifest)],
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode('utf-8', errors='replace'))
+
+    def test_example_manifest_passes_its_own_validator(self):
+        # D37: the shipped example must be self-consistent as-is, not only via
+        # test fixtures that substitute a synthetic source file.
+        proc = subprocess.run(
+            [sys.executable, '-B', str(ROOT / 'tools/check_handoff.py'), str(ROOT / 'examples/handoff.json')],
             capture_output=True,
             check=False,
         )
