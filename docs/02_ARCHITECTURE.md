@@ -65,7 +65,7 @@ flowchart TD
 | **Office COM 桥** | PowerShell 7 薄脚本（交互桌面会话、单机串行、禁用宏、会话所有权防误杀） | MIT；借鉴 `physics-ppt-toolkit` 防误杀范式，Word/PPT/Excel 分别实测 | 阶段 0/1 本机已开 Office 窗口并发测试 |
 | **结构与符号校验** | `physics-symbols.json` + 可选调用 `FormulaOfficeMathValidator` | 不强迫发布包携带 .NET SDK | 按需启用 |
 | **本地预览界面** | Node 内置 HTTP + 单页静态页面 + **离线单文件 Temml/KaTeX（MIT，遵循严格 CSP `'self'`）公式实时渲染，输入为 IR 公式块的 `latex`**（Edge `--app` 优先，自动回落默认浏览器） | 无重型桌面壳（不做 Electron/WPF） | 阶段 1 最小预览页与公式可视化实测 |
-| **打包与分发** | 资产包（轻量先行）+ **校内首选极简核心便携 ZIP/7z（首次运行引导检测/获取外置 Node/Pandoc，并校验 SHA-256 与 Authenticode 签名，不符即拒用；Pandoc 官方签名状态待 `M1-15` 实测）** + 对外正式安装器优先 **MSIX/MSI 或代码签名安装器**（MIT 可评估 SignPath.io 免费签名或 Azure Artifact Signing） | 程序目录与用户数据目录彻底分离；规避未签名 `.exe` SmartScreen 拦截与 220MB GPL 二进制重分发负担 | 阶段 1 内部试用与阶段 4 干净非开发者办公机验收 |
+| **打包与分发** | 资产包（轻量先行）+ **校内首选极简核心便携 ZIP/7z（首次运行引导检测/获取外置 Node/Pandoc，并校验 SHA-256 与 Authenticode 签名，不符即拒用；Pandoc 官方签名状态待 `M1-15` 实测）** + 对外正式安装器优先 **MSIX/MSI 或代码签名安装器**（MIT 可评估 SignPath.io 免费签名或 Azure Artifact Signing） | 程序目录与用户数据目录彻底分离；实测便携脚本与安装器的拦截表现；上游直取与本项目重分发分别核对许可义务 | 阶段 1 内部试用与阶段 4 干净非开发者办公机验收 |
 
 **长任务执行边界**：CLI 与 HTTP 复用业务服务，但 Pandoc/Office 与含同步调用的既有导出器或 `node:sqlite` `DatabaseSync` 重查询不得直接阻塞 HTTP 主事件循环。统一采用 Node 24 原生 **`node:worker_threads`** 承载同步计算/查询，用异步 **`child_process.spawn` + `AbortController`** 驱动 Pandoc / PowerShell COM 串行任务、超时与取消；页面可查询忙碌/完成/失败状态并请求取消。取消只清理任务拥有的子进程/临时文件，Office 仍遵守会话所有权护栏；超时、取消和失败不发布半成品并保留旧完整交付。M1-00 冻结执行接口，M1-12 验收转换期间页面状态可响应；不引入外部队列平台。
 

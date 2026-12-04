@@ -1,6 +1,6 @@
 # Teacher AI Workspace V7.0 — 初中物理教师 AI 教学与办公效率套件
 
-**2026-12-03 | 规划已按多轮评审、终态优化（D31）与事实性修正（D32）修订，待阶段 0 实证（尚无生产代码） | 代码许可：MIT**
+**2026-12-05 | 规划基线已完成多轮评审、终态优化与事实纠偏（见 `DECISIONS.md`），待阶段 0 实证（尚无生产代码） | 代码许可：MIT**
 
 ## 项目定位
 打造一套面向初中物理教师（Windows + MS Office 主力环境）的轻量化本地教学与办公效率套件：**以有限确定性内核、可替换三轨入口与开放资产包，打通“多源试题与答案 → 科学选题 / 已选解析卷直入 → 答案精简 → 学生卷 / 答案 / 自适应讲评课件 + 可选学生历史成绩分析”的可靠交付链**，并支持向校内同行分享、升级与个人资产长期沉淀。
@@ -17,7 +17,7 @@
 ## 文档导航（单一真源）
 - `AGENTS.md`：项目级最高执行规则（项目契约 2.0）。
 - `START_HERE.md`：协调者与并行 Agent 执行启动指南。
-- `DECISIONS.md`：关键裁决记录（D01–D32）与历史草案登记。
+- `DECISIONS.md`：关键裁决记录与历史草案登记。
 - `contracts/README.md`：双轨 IR、三层版本状态、学生历史与资产包兼容契约。
 - `docs/01_PRODUCT.md`：产品定位、核心功能需求、默认输出组合与产品终态。
 - `docs/02_ARCHITECTURE.md`：逻辑架构、中间结构与版本语义、技术栈（路线 A 试行）与复核点。
@@ -40,7 +40,7 @@ python tools/render_tasks_md.py --check
 python -m unittest discover -s tests -v
 ```
 
-> **当前状态**：本仓已完成 V7.0 规划基线、审查优化（D31）与事实性修正（D32：M0-03 候选纠错、公式块契约、外置工具签名口径），38 项产品任务仍全部 `pending`，未进入 Wave 0 实证、Office 实验或业务编码。当前授权口径单一真源见 `START_HERE.md` 与 `DECISIONS.md`，最新验证边界与证据见 `VALIDATION_REPORT.md`。现有 5 份活跃 Skill（暂缓占位已归档）为去冲突初稿，能力待实证后补深。
+> **当前状态**：本仓已完成 V7.0 规划基线与多轮审查纠偏（详见 `DECISIONS.md`），38 项产品任务仍全部 `pending`，未进入 Wave 0 实证、Office 实验或业务编码。当前授权口径单一真源见 `START_HERE.md` 与 `DECISIONS.md`，最新验证边界与证据见 `VALIDATION_REPORT.md`。现有 5 份活跃 Skill（暂缓占位已归档）为去冲突初稿，能力待实证后补深。
 
 ## 旧文档与当前阅读顺序
 先读本文件与 `START_HERE.md`，再按任务读取当前 `docs/01`–`09`、`contracts/` 和 `plan/`；裁决冲突核对 `DECISIONS.md` 的后续修订。6 份历史草案保存在 `docs/archive/`，仅用于定向追溯，登记与维护边界见 [docs/09_MIGRATION.md](docs/09_MIGRATION.md)。不按历史草案执行，也不把索引排除当成数据隔离。

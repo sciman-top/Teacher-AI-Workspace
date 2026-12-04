@@ -34,4 +34,4 @@
 - `M1-06c` 必须 `M0-06=done` 且路线采纳才启动（`check_plan.py` 已在 `M0-06` 为 `skipped/deferred` 时阻断其就绪）；`M0-07` 与 `M1-14` 已接入对应条件前置（`M0-05`/`M0-06` 与 `M1-06c`），未采纳时须显式标记 `skipped/deferred` 后放行主线，防止运行中或阻塞的条件任务被绕过。任何支持 PDF 的正式发行都要关联其验收证据。
 - `M1-14a` 为阶段 1A 快轨纵向验收（仅依赖 `M1-08`/`M1-09`，不等待 `M1-11`/`M1-12`/`M1-13`/`M1-06c`），先用真实已选解析卷跑通核心交付并沉淀首批黄金样本；`M1-14` 在此基础上完成阶段 1B 完整验收与三路对照。
 - `M1-15` 用于早期内部试用（核心极简便携包 + 首次启动/SmartScreen 与外置工具签名/哈希核验引导早测）；核心教学套件完整发行由 `M4-02` 在 `M1-14/M2-04/M4-01/M4-03` 完成后对最终合并版本重建（不再被独立可选的 `M3-04` 阻塞），`M4-04` 验收同一发行物哈希。
-- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20–D32），全部 38 项产品任务仍 `pending`，本文件不重复维护授权正文；`plan/TASKS.md` 由 `python tools/render_tasks_md.py` 从 `plan/tasks.json` 自动生成。
+- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20 及后续裁决），全部 38 项产品任务仍 `pending`，本文件不重复维护授权正文；`plan/TASKS.md` 由 `python tools/render_tasks_md.py` 从 `plan/tasks.json` 自动生成。

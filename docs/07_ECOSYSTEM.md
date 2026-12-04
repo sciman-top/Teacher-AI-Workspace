@@ -19,7 +19,7 @@
 | **`exceljs` + `excelize-wasm` / `XlsxWriter`（`M3-02` 候选）** | `exceljs` 读写成绩与台账数据；原生图表优先评估 `excelize-wasm` 或独立 `XlsxWriter` | `exceljs`: **MIT**；`excelize-wasm`: **BSD-3-Clause**；`XlsxWriter`: **BSD-2-Clause** | `exceljs` **不支持新建原生 Chart 且不可默认往返保留图表**；`excelize-wasm`（Go Excelize 官方 WASM 版）零原生 `.node` 依赖且原生支持柱状/折线图表与公式，纳入 `M3-02` 优先对比，减少对 Excel COM 的依赖 |
 | **PowerShell 7 (`pwsh`)** | Windows MS Office COM 交互桌面桥接 | MIT | 仅限交互桌面会话、单机串行、禁用宏、会话所有权防误杀；Word/PPT/Excel 分别实测 |
 | **Open XML SDK / `FormulaOfficeMathValidator`** | PPTX（可扩展 DOCX）OOXML 与公式结构校验 | MIT（SDK）/ 自有仓 | 来自 `physics-ppt-toolkit`，作为开发/回归可选 CLI 门禁，不强迫同事安装包携带 .NET SDK |
-| **轻量核心便携包 + 签名 MSIX/MSI（或签名 Inno Setup 6）** | 面向同行的分层分发与安装升级 | MIT / Inno Setup License | 校内首选核心便携包 + 引导获取外置 Node/Pandoc 并校验签名与 SHA-256（`node.exe` 官方签名为 OpenJS Foundation，已本机核验；Pandoc 签名状态待实测）避开 SmartScreen 拦截与大包体；对外正式安装器须规划代码签名（MIT 开源可评估 SignPath.io 免费签名或 Microsoft Azure Artifact Signing） |
+| **轻量核心便携包 + 签名 MSIX/MSI（或签名 Inno Setup 6）** | 面向同行的分层分发与安装升级 | MIT / Inno Setup License | 校内首选核心便携包 + 引导获取外置 Node/Pandoc 并校验签名与 SHA-256（`node.exe` 官方签名为 OpenJS Foundation，已本机核验；Pandoc 签名状态待实测）评估实际SmartScreen/脚本策略表现与包体；不保证便携包免拦截；对外正式安装器须规划代码签名（MIT 开源可评估 SignPath.io 免费签名或 Microsoft Azure Artifact Signing） |
 | **Local STDIO MCP Server（Phase 2+ 可选）** | 同一内核上极薄 MCP 适配层（仅 3–5 粗粒度工具） | MIT | 仅在 Phase 2+ 按需评估，用于向支持 MCP 的宿主原生返回题图 `ImageContent` 块与原子回写校验，零付费 API，遵守渐进披露 |
 | **SQLite FTS5**（仅条件评估） | 大规模题库文本召回备选 | 公有领域 | SQLite 官方 `trigram` 分词器对 `<3` 个 Unicode 字符（即所有 1–2 字中文物理高频词）`MATCH` 返回 0 行；个人题库（$10^3\text{–}10^4$ 题）优先“结构化索引筛选 + 规范化原文 `INSTR`/连续匹配（或轻量 2-gram 索引）”，仅实测延迟超阈值再评估 FTS5 |
 | **OR-Tools CP-SAT**（条件备选） | 仅当真实组卷出现复杂多重硬约束冲突时引入 | Apache-2.0 | 首期不提前集成；AI 与教师仍决定教学价值 |

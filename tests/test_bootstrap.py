@@ -222,6 +222,23 @@ class PlanTest(unittest.TestCase):
             )
             self.assertNotEqual(bad.returncode, 0)
 
+    def test_render_tasks_md_python39_write_api(self):
+        # Python 3.9 Path.write_text has no newline keyword. Exercise generation,
+        # rather than only --check (which never reaches the write branch).
+        from render_tasks_md import main as render_main
+        original = Path.write_text
+
+        def py39_write_text(path, data, encoding=None, errors=None):
+            return original(path, data, encoding=encoding, errors=errors)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'TASKS.md'
+            with patch.object(Path, 'write_text', py39_write_text), patch.object(
+                sys, 'argv', ['render_tasks_md.py', '--output', str(output)]
+            ):
+                self.assertEqual(render_main(), 0)
+            self.assertEqual(output.read_bytes(), (ROOT / 'plan/TASKS.md').read_bytes().replace(b'\r\n', b'\n'))
+
     def test_tasks_md_synced_with_tasks_json(self):
         by = {t['id']: t for t in self.tasks}
         md_rows = {}

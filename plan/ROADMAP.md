@@ -25,5 +25,5 @@
 - 代码互斥只是必要条件；完整写集、共享接口、操作资源与逐波整合证据见PARALLEL.md及任务扩展字段。不得把现有结构检查称为可安全自动执行的证明。
 
 ## 授权口径与审查修复承接
-- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20–D32），全部 38 项产品任务仍 `pending`，不在此重复粘贴授权正文。
+- 当前授权边界与停止点统一见 `START_HERE.md` 与 `DECISIONS.md`（D20 及后续裁决），全部 38 项产品任务仍 `pending`，不在此重复粘贴授权正文。
 - 审查优化已直接吸收进 `plan/tasks.json`（`plan/TASKS.md` 由 `python tools/render_tasks_md.py` 自动生成），涵盖来源泛化（任意合规解析卷直入）、M1A/M1B 切分（新增 `M1-14a`）、M3 解耦出 M4 首个发行门禁、R01 OOXML 原位剥离与双轨 DOCX、WMF/EMF Windows GDI+ 300 DPI PNG 代理、`M0-03` 已核实的 OLE 转换候选（Word 内置公式转换器首选）与公式块三件套契约、`M3-02` `excelize-wasm` 候选、`M1-12` 离线 Temml/KaTeX 渲染、5 份活跃 Skill 去占位与正负触发边界，以及校内轻量便携+签名安装器分层分发。

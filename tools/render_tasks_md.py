@@ -30,7 +30,7 @@ def render_tasks_markdown(tasks: list[dict]) -> str:
         '',
         '> 本文件由 `python tools/render_tasks_md.py` 从唯一机器真源 `plan/tasks.json` 自动生成，请勿手工修改。校验漂移运行 `python tools/render_tasks_md.py --check`。',
         '',
-        '全部产品任务仍为 `pending`；当前授权边界与停止点见 `START_HERE.md` 与 `DECISIONS.md`（D20–D32）。Wave 为里程碑分组，实际就绪以 `depends_on`、`python tools/check_plan.py --status <状态文件>` 及协调者人工核对 `launch_gate` 为准。',
+        '全部产品任务仍为 `pending`；当前授权边界与停止点见 `START_HERE.md` 与 `DECISIONS.md`（D20及后续裁决）。Wave 为里程碑分组，实际就绪以 `depends_on`、`python tools/check_plan.py --status <状态文件>` 及协调者人工核对 `launch_gate` 为准。',
         '',
         '四泳道：A 提取与公式；B 内核/选题/题库；C 排版/预览/分发；D 成绩/Skill/验收。`code_scope` 仅作单目录兼容摘要，完整写集与接入要求见 `plan/tasks.json` 的 `owned_paths`/`test_scope`/`integration_requests`；资源摘要不替代逐操作排队。',
         '',
@@ -90,7 +90,9 @@ def main() -> int:
         print(f'OK: {args.output} is synced with {args.tasks_json} ({len(tasks)} tasks).')
         return 0
 
-    args.output.write_text(expected, encoding='utf-8', newline='\n')
+    # Path.write_text(newline=...) was added in Python 3.10; keep 3.9 support.
+    with args.output.open('w', encoding='utf-8', newline='\n') as output:
+        output.write(expected)
     print(f'Rendered {args.output} ({len(tasks)} tasks).')
     return 0
 
