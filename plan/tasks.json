@@ -721,7 +721,7 @@
       "M1-11"
     ],
     "deliverable": "对齐V7已定型CLI与三轨入口的5份活跃SKILL.md",
-    "steps": "维持.agents/skills/下5份活跃Skill(暂缓占位teacher-resource-workflow已归档至docs/archive/skills/，消除宿主发现噪点)，将答案精简写入teacher-exam-assembly，按已定型CLI补齐调用步骤、分级候选、手绘底图与异常接管规则；遵循Agent Skills开放标准采用Action-Trigger Pairing严格界定正负触发边界并实行渐进披露(详细规则拆至references/)；登记Phase 2+极薄Local STDIO MCP Server可选演进接口",
+    "steps": "维持.agents/skills/下5份活跃Skill(原占位teacher-resource-workflow已撤出并留存于Git历史02083c7，消除宿主发现噪点)，将答案精简写入teacher-exam-assembly，按已定型CLI补齐调用步骤、分级候选、手绘底图与异常接管规则；遵循Agent Skills开放标准采用Action-Trigger Pairing严格界定正负触发边界并实行渐进披露(详细规则拆至references/)；登记Phase 2+极薄Local STDIO MCP Server可选演进接口",
     "acceptance": "test_skill_metadata通过，至少一个主力宿主实测可按Skill跑通调用",
     "fallback": "普通Markdown指令手册手动引用",
     "resource": "host",
@@ -1117,7 +1117,7 @@
     ],
     "deliverable": "极简核心便携ZIP(首选)、对外签名安装器方案与第三方许可声明",
     "steps": "组合M4-01资产包与M1-M2核心教学套件(M3学生历史与成绩分析作为独立可选私密模块不阻塞核心发布)，构建两类分发形态：① 校内首选极简核心便携目录ZIP/7z(不含220MB Pandoc等外置大二进制，首次运行引导检测/复用或下载外置Node与Pandoc并校验SHA-256与Authenticode签名，不符即拒用并提示离线导入；实测ZIP/脚本的MOTW、SmartScreen/Defender和学校策略，不保证免拦截；上游直取与本项目缓存/镜像/随包分发分别核对许可义务)；② 对外正式安装器优先MSIX/MSI或代码签名Inno Setup 6(MIT开源可评估SignPath.io免费签名或Microsoft Azure Artifact Signing，程序与用户数据目录彻底分离)；随附MIT/GPL/LGPL第三方许可声明(若包含LGPL-3.0-or-later的mathml2omml须保留为独立未混淆外部模块履行重链接义务并附LGPL-3.0与GPL-3.0全文)；对最终合并commit重新构建，记录源码commit、工具版本及发行物SHA-256，禁止拿旧包代替新版本验收",
-    "acceptance": "支持无题库公开版与校内核心完整版同代码分包，核心便携包体轻量且首次引导外置工具顺畅，安装升级卸载不触碰用户数据目录，无缺失运行库或SmartScreen硬阻断",
+    "acceptance": "支持无题库公开版与校内核心完整版同代码分包，核心便携包体轻量且首次引导外置工具顺畅，安装升级卸载不触碰用户数据目录，无缺失运行库，并实测记录目标办公机MOTW/SmartScreen与学校策略表现及应对方案",
     "fallback": "先仅分发资产包与便携目录+外置工具安装指南",
     "resource": "windows",
     "activation": "required",

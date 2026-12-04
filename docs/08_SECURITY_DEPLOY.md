@@ -37,10 +37,9 @@
   - 分享必须通过显式导出入口按权限过滤生成，严禁直接打包整个用户目录。
 - **发布门禁**：至少 1 位非开发者视角的校内同行在普通办公机上完成安装、启动并独立跑通一次完整交付，才可标为稳定版。
 
-## 4. 实验、私密历史与发行证据补充
-- 首次COM安全验证只用可丢弃文稿模拟已打开/未保存等状态，不以真实未保存工作冒险。仅清理任务拥有的对象；Office操作按阶段排队，实际资源优先于任务摘要标签。
-- 私密学生历史与题库分别备份；重复导入幂等、失败事务回滚、改分可追溯、恢复及迁移失败恢复必须用合成数据验证。备份位置同样避开未经批准的同步/联网目录，不纳入分享包。
-- 聚合无姓名不等于匿名；运行时白名单、用途授权、自由文本排除与小样本审查不可由类型定义代替。私密真实数据接入仍需独立隔离核查。
-- M1可先发限定能力内部试用包；完整发行必须绑定最终源码commit与包哈希，重新构建后验收安装/升级/恢复。资产包不承诺固定KB大小，以实际许可、内容和测量为准。
+## 4. 实验、私密历史与发行补充约束
+- 首次 COM 安全验证仅用可丢弃文稿模拟已打开/未保存状态，不以真实未保存工作冒险；Office 操作按阶段严格串行。
+- 私密学生历史与题库分别备份，且备份位置同样避开同步/联网目录；聚合出口无姓名不等于匿名，须同时过运行时白名单、用途授权与小样本审查。
+- 完整发行须绑定最终合并源码 commit 与包哈希，重建后验收安装/升级/恢复；资产包大小以实测为准。
 
-本轮护栏依据：[Node监听地址默认行为](https://nodejs.org/docs/latest-v24.x/api/net.html#serverlistenport-host-backlog-callback)、[Word AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/word.application.automationsecurity)、[Word UpdateLinksAtOpen](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)（用户级 General 选项）、[Pandoc `--sandbox`](https://pandoc.org/MANUAL.html)。文档依据不代替真机实测。
+护栏规范依据：[Node 监听地址默认行为](https://nodejs.org/docs/latest-v24.x/api/net.html#serverlistenport-host-backlog-callback)、[Word AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/word.application.automationsecurity)、[Word UpdateLinksAtOpen](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)（用户级 General 选项）、[Pandoc `--sandbox`](https://pandoc.org/MANUAL.html)。文档依据不代替真机实测。

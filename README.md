@@ -43,4 +43,4 @@ python -m unittest discover -s tests -v
 > **当前状态**：本仓已完成 V7.0 规划基线与多轮审查纠偏（详见 `DECISIONS.md`），38 项产品任务仍全部 `pending`，未进入 Wave 0 实证、Office 实验或业务编码。当前授权口径单一真源见 `START_HERE.md` 与 `DECISIONS.md`，最新验证边界与证据见 `VALIDATION_REPORT.md`。现有 5 份活跃 Skill（暂缓占位已归档）为去冲突初稿，能力待实证后补深。
 
 ## 旧文档与当前阅读顺序
-先读本文件与 `START_HERE.md`，再按任务读取当前 `docs/01`–`09`、`contracts/` 和 `plan/`；裁决冲突核对 `DECISIONS.md` 的后续修订。6 份历史草案保存在 `docs/archive/`，仅用于定向追溯，登记与维护边界见 [docs/09_MIGRATION.md](docs/09_MIGRATION.md)。不按历史草案执行，也不把索引排除当成数据隔离。
+先读本文件与 `START_HERE.md`，再按任务读取当前 `docs/01`–`09`、`contracts/` 和 `plan/`；裁决冲突核对 `DECISIONS.md`。早期历史草案与已撤出占位 Skill 已从工作区移除并留存于 Git 历史 `02083c7`（登记见 [docs/09_MIGRATION.md](docs/09_MIGRATION.md)），不按历史草案执行。

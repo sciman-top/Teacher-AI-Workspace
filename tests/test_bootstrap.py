@@ -283,7 +283,7 @@ class PlanTest(unittest.TestCase):
         skills = sorted((ROOT / '.agents/skills').glob('*/SKILL.md'))
         self.assertEqual(len(skills), 5)
         self.assertFalse((ROOT / '.agents/skills/teacher-resource-workflow').exists())
-        self.assertTrue((ROOT / 'docs/archive/skills/teacher-resource-workflow/SKILL.md').exists())
+        self.assertFalse((ROOT / 'docs/archive').exists())
         name_re = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
         for p in skills:
             s = p.read_text(encoding='utf-8')
@@ -311,8 +311,10 @@ class PlanTest(unittest.TestCase):
             ROOT / 'plan/EXPERIMENTS.md',
             ROOT / 'contracts/README.md',
             ROOT / 'README.md',
+            ROOT / 'START_HERE.md',
             ROOT / 'plan/ROADMAP.md',
             ROOT / 'plan/PARALLEL.md',
+            ROOT / 'plan/TASKS.md',
         ]
         texts = [json.dumps(self.tasks, ensure_ascii=False)]
         texts += [p.read_text(encoding='utf-8-sig') for p in active_docs]
@@ -328,6 +330,32 @@ class PlanTest(unittest.TestCase):
         contracts = (ROOT / 'contracts/README.md').read_text(encoding='utf-8-sig')
         for key in ('`latex`', '`omml`', '`source_ref`'):
             self.assertIn(key, contracts)
+
+    def test_examples_and_ignore_symmetry(self):
+        q = json.loads((ROOT / 'examples/question.json').read_text(encoding='utf-8-sig'))
+        self.assertTrue(q.get('example_only'))
+        self.assertIn('groupId', q)
+        self.assertNotIn('group_id', q)
+        formulas = q['semantic']['formulas']
+        self.assertTrue(len(formulas) >= 1)
+        for key in ('latex', 'omml', 'source_ref'):
+            self.assertIn(key, formulas[0])
+
+        m = json.loads((ROOT / 'examples/metrics.json').read_text(encoding='utf-8-sig'))
+        self.assertTrue(m.get('example_only'))
+        self.assertEqual(m.get('decision'), 'not_tested')
+
+        def parse_ignore(path: Path) -> set[str]:
+            return {
+                line.strip()
+                for line in path.read_text(encoding='utf-8-sig').splitlines()
+                if line.strip() and not line.strip().startswith('#')
+            }
+
+        gi = parse_ignore(ROOT / '.gitignore')
+        ai = parse_ignore(ROOT / '.antigravityignore')
+        self.assertEqual(ai - gi, set())
+        self.assertEqual(gi - ai, set())
 
 
 class HandoffTest(unittest.TestCase):
@@ -443,6 +471,14 @@ class HandoffTest(unittest.TestCase):
         self.data['source']['file'] = '../source.pdf'
         with self.assertRaises(ValueError):
             handoff(self.data, self.root)
+
+    def test_windows_trailing_dot_space_and_control_chars_rejected(self):
+        for bad in ('dir./source.pdf', 'dir /source.pdf', 'source.pdf.', 'sub/a\x00b.png', 'sub/a\nb.png'):
+            with self.subTest(bad=bad):
+                d = copy.deepcopy(self.data)
+                d['source']['file'] = bad
+                with self.assertRaises(ValueError):
+                    handoff(d, self.root)
 
     def test_missing_confirmed(self):
         self.data['items'][0]['status'] = 'confirmed'

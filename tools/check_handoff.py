@@ -24,8 +24,9 @@ def resolve(root: Path, name, must_exist: bool = True) -> Path:
         or name.endswith('/')
         or chr(92) in name
         or ':' in name
+        or any(ord(ch) < 32 for ch in name)
         or Path(name).is_absolute()
-        or any(seg in ('', '.', '..') for seg in name.split('/'))
+        or any(seg in ('', '.', '..') or seg != seg.strip() or seg.endswith('.') for seg in name.split('/'))
     ):
         raise ValueError('unsafe relative path')
     p = root / name

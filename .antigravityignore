@@ -1,6 +1,3 @@
-# Historical archived drafts (kept in Git, excluded from active AI indexing)
-docs/archive/
-
 # Worktrees, temp, task runs & local runtime caches
 .worktrees/
 .txn/

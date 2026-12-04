@@ -7,7 +7,7 @@
 - 质量、操作/等待/审查/返工时间、成本/额度：
 - 未执行、失败、不确定、人工介入：
 - 最小备用/降级：
-- 建议裁决（REUSE/ADAPT/BUILD_LIMITED/SIMPLIFY/DEFER/DROP）：
+- 建议裁决（ADMIT_LIMITED/REUSE/ADAPT/SIMPLIFY/DEFER/DROP）：
 - 是否达到生产准入（默认否；需独立实证）：
 - 建议变更及回滚方法：
 

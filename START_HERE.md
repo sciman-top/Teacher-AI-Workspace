@@ -23,7 +23,7 @@
 ## 当前授权与停止点（单一真源，2026-12-05）
 - **已授权范围**：规划文档、`plan/tasks.json`、根配置、活跃 Skill 正负触发边界优化与既有基线工具/测试（`tools/`、`tests/`）的审查修复优化与基线自检，含为核实事实而安装/更新开源免费工具（D32，截至目前未使用）；沿革见 `DECISIONS.md`（D20 及后续裁决）。
 - **明确未授权**：38 项产品任务（全部保持 `pending`）、Wave 0 实证、Office COM 真机实验、业务工程编码及自动 `git commit` 均**尚未授权**；任务就绪仅作协调参考，不构成执行授权。后续实验可按明确输入、输出、允许的 Office 操作和恢复边界成组授权，无需机械逐项重复询问。
-- **使用前注意**：现有 5 份活跃 Skill 仍为初稿，`M1-13` 完成前不视为已可用产品入口（暂缓占位 Skill `teacher-resource-workflow` 已归档至 `docs/archive/skills/`）；旧 CLI 示例属于目标接口。派发前须核对任务卡的 `owned_paths`、`test_scope`、`integration_requests`、`launch_gate` 与 `stop_condition`。
+- **使用前注意**：现有 5 份活跃 Skill 仍为初稿，`M1-13` 完成前不视为已可用产品入口（原占位 Skill `teacher-resource-workflow` 已撤出并留存于 Git 历史 `02083c7`）；旧 CLI 示例属于目标接口。派发前须核对任务卡的 `owned_paths`、`test_scope`、`integration_requests`、`launch_gate` 与 `stop_condition`。
 
 ## 历史资料读取与交接约定
-旧讨论稿已归档至 `docs/archive`，默认不加载；需追溯特定依据时按 `docs/09_MIGRATION.md` 登记定向读取。`DECISIONS.md` 保留裁决沿革，不将已覆盖旧条目（如 D19 旧计数与纸型）当成现行规格；当前任务数、依赖及状态以 `plan/tasks.json` 与获准运行状态为准。索引忽略规则仅按宿主能力生效，不保证任何 Agent 无法读取文件。新会话交接建议一次只承接一个仓库与一个有界目标，附当前 HEAD 与精确未提交写集，不将旧会话讨论视为扩大授权。
+旧讨论稿已从工作区移除并留存于 Git 历史 `02083c7`；需追溯特定依据时按 `docs/09_MIGRATION.md` 登记定向查看。`DECISIONS.md` 保留裁决沿革，不将已覆盖旧条目当成现行规格；当前任务数、依赖及状态以 `plan/tasks.json` 与获准运行状态为准。新会话交接建议一次只承接一个仓库与一个有界目标，附当前 HEAD 与精确未提交写集，不将旧会话讨论视为扩大授权。
