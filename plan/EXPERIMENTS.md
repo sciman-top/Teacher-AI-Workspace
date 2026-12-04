@@ -5,7 +5,7 @@
 
 ## E0 真实样本解剖与正文 OLE → 原生 OMML（M0-02、M0-03）
 - **样本**：同级兄弟仓 `classroom-answer-toolkit/习题/` 下 `2026广州中考.docx` 与 `2026广州中考（解析版）.docx`；后续追加教师提供的多源代表解析卷（教研/校本卷、市/区模拟卷或题库网站解析卷）。
-- **观测口径**：`m:oMath`、MathType OLE（`Equation.DSMT4`）、`v:group`/`w:txbxContent`、`w:drawing`、实验表格、WMF/EMF/SVG 与多图题占比；按 `M0-03` 任务卡候选清单实测转换路线，逐式产出等价 `latex`，核对 Word OMML 与 PowerPoint `<a14:m><m:oMath>` 真机渲染与双击进入原生公式编辑态；Pandoc 调用细则见 `docs/08` §2。
+- **观测口径**：`m:oMath`、MathType OLE（`Equation.DSMT4`）、`v:group`/`w:txbxContent`、`w:drawing`、实验表格、WMF/EMF/SVG、多图题与 Run 级内联填答信号（`w:color`/`w:highlight`/`w:u`/表格彩色填答）占比；按 `M0-03` 任务卡候选清单实测转换路线，遵守单向分轨契约产出可编辑 OMML 与只读 `latex` 语义投影，核对 Word OMML 与 PowerPoint `<a14:m><m:oMath>` 真机识别与渲染；Pandoc 调用细则见 `docs/08` §2。
 - **停止标准**：`M0-03` 须待 `M0-04` 验证 COM 防误杀后再启动 Office；默认公式生成链双端实证在 `M0-07` 前完成，`M0-05` 跳过亦不豁免；不等价或无法线性化时标 `semantic_ready=false` 进异常区。
 
 ## E1 MS Office COM 防误杀与并发护栏（M0-04、M1-04）
@@ -16,7 +16,7 @@
 ## E2 轻量公式链条件竞测（M0-05，conditional）
 - **启动前置**：Word/PPT 真机阶段必须等待 `M0-04=done` 并获实验授权；纯结构研究不绕过 Office 安全实证与串行要求。
 - **样本**：同级兄弟仓 `classroom-answer-toolkit/正式交付/广州物理中考参考答案/` 下 12 个年份答案 Markdown。
-- **观测口径**：`temml`（MIT）+ `mathml2omml`（LGPL-3.0-or-later）vs `Pandoc 3`（GPL-2.0-or-later）逐公式保真对比；候选细节、LGPL/GPL 分发义务与包体差异见 `M0-05` 任务卡与 `docs/07` §1。
+- **观测口径**：`KaTeX`/`temml`（MIT）+ 本机 Office16 `MML2OMML.XSL`（PS 5.1 `XslCompiledTransform` 批处理，零 220 MB Pandoc / 零 GPL/LGPL）vs `Pandoc 3`（GPL-2.0-or-later）vs 次选 `temml + mathml2omml`（LGPL-3.0-or-later）的逐公式覆盖率、单位正体/中文下标保真、Word `OMaths` 与 PowerPoint `<a14:m>` 双端验证及分发义务；详见 `M0-05` 任务卡与 `docs/07` §1。
 - **停止标准**：不预先决定替换 Pandoc；质量或分发义务不可接受时记录证据并维持主链。
 
 ## E3 文字型 PDF 坐标还原与 Excel 原生图表独立实证（M0-06、M3-02）

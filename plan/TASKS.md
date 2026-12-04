@@ -14,7 +14,7 @@
 | M0-02 | A | 2026广州中考双版及多源代表卷DOCX只读结构解剖 | — | none | required | — |
 | M0-03 | A | 正文MathType OLE转原生OMML路线实测 | M0-02, M0-04 | office | required | — |
 | M0-04 | C | MS Office COM防误杀与已开窗口并发护栏实测 | — | office | required | — |
-| M0-05 | A | 轻量公式链条件竞测(temml+mathml2omml vs Pandoc) | M0-04 | office | conditional | — |
+| M0-05 | A | 轻量公式链条件竞测(KaTeX/temml+Office MML2OMML.XSL vs Pandoc) | M0-04 | office | conditional | — |
 | M0-06 | A | 文字型PDF提取与坐标还原基线测试 | — | none | conditional | — |
 | M0-07 | D | M0实证汇总与技术路线冻结裁决闸门 | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06 | teacher | required | — |
 
@@ -63,7 +63,7 @@
 |---|---|---|---|---|---|---|
 | M2-01 | B | SQLite单文件题库Schema、哈希媒体库与在线备份恢复 | M1-14 | none | required | src/bank/storage/ |
 | M2-02 | B | 闭合词表(绑定版本广州元数据)与中文短词/符号检索 | M1-14 | none | required | src/bank/search/ |
-| M2-03 | B | 用中沉淀入库、Excel台账双向同步与三类权限过滤 | M2-01, M2-02 | windows | required | src/bank/sync/ |
+| M2-03 | B | 用中沉淀入库、单向Excel台账导出与三类权限过滤 | M2-01, M2-02 | windows | required | src/bank/sync/ |
 | M2-04 | B | 长期题库三层科学选题与无AI规则兜底验收 | M2-03 | teacher | required | — |
 
 ## Wave 6

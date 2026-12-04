@@ -2,13 +2,19 @@
 
 本报告记录当前最新基线的验证结果、证明边界与已核实的一手环境/文档事实；早期多轮规划修订的逐轮流水账保留在 Git 历史（见 §3 索引），不在此重复堆叠。
 
-## 1. 当前最新验证（2026-12-05，D38）
-- **本轮范围**：D37 后独立复核（42 文件通读＋交叉验证）收尾两处残留：`plan/tasks.json` `M1-13` 任务卡旧措辞随迁（“暂缓占位已归档”→“原占位已撤出并留存Git历史02083c7”，并重新生成 `plan/TASKS.md`）与 `docs/02` mermaid 节点 ID 去冲突（`M1`–`M5`→`MOD_*`，标签与语义零变化，消除与阶段编号 M1–M4 的同前缀双义）。写集限 `plan/tasks.json`、`plan/TASKS.md`、`docs/02_ARCHITECTURE.md`、`DECISIONS.md` 与本文件。裁决详情见 `DECISIONS.md` D38。38 项产品任务仍全部 `pending`，未启动 M0/Office 实验、业务编码、新增依赖或付费 API。
+## 1. 当前最新验证（2026-12-05，D39）
+- **本轮范围**：基于产品/架构/技术栈全面评估与首轮 M0 真机实证（`M0-01`–`M0-05` + `M0-07` 预汇总，报告落本地 `runs/research/M0-*/`），落地 D39 架构收敛与减法优化：晋升 `KaTeX/temml (MIT) + 本机 Office16 MML2OMML.XSL` 为默认轻量公式主链（零 220 MB 未签名 Pandoc、零 GPL/LGPL）、公式块收敛为单向分轨契约、R01 增补 Run 级彩色/下划线/表格填答剥离、PPTX 增补分步出答案与得分率角标、剪贴板改分批定界标记、取消高坑 Excel 双向回写、`powershell.exe 5.1` 统一兼容消除 PS7 断层、放弃 `docx` npm 摇摆、极薄 STDIO MCP 前移至阶段 1 后期评估，并重生成 `plan/TASKS.md` 与新增 D39 回归断言。业务编码仍停在 `M0-07` 教师 Go/No-Go 闸门前，未自动 `git commit`。
+- **首轮 M0 真机实证摘要（`runs/research/M0-01..05, M0-07`）**：
+  - `M0-01`（`PASS`）：Windows 11、`Office 16.0.20625.20142` 自带 `MML2OMML.XSL`/`OMML2MML.XSL`、`powershell.exe 5.1` 原生支持 `System.Drawing` 与 `XslCompiledTransform`、`node.exe v24.12.0` 签名 `Valid (OpenJS Foundation)`、官方 `pandoc.exe 3.8.3` 签名 **`NotSigned`**（`--sandbox -t docx` 退出码 0）。
+  - `M0-02`（`PASS`）：`2026广州中考` 双版正文公式 100% 为 `Equation.DSMT4` MathType OLE（学生版 20、解析版 97，`m:oMath=0`，117/117 含 `Equation Native` 流）。
+  - `M0-03`（`ADMIT_LIMITED`）：实证 LibreOffice 对照转换 0/20 与 0/97（0%，淘汰）；Word 16.0 确认 `InlineShapes=41 / OLE=20 / OMaths=0`；已装 MathType 本机交互入口待教师桌面 1 分钟点选确认。
+  - `M0-04`（`ADMIT_LIMITED`）：PS 5.1 保护教师脏文稿（`intact=True, unsaved=True`）、`UpdateLinksAtOpen` 不污染与 PowerPoint 24 页导 PDF（781 KB、`preserved=True`、残留 0）均通过；实证本机已装 `MathType Commands 2016.dotm` 时 Word 隐藏态 `Documents.Add()`/`ExportAsFixedFormat` 挂起，须 `[ref]0` + 硬超时 + LibreOffice/降级兜底。
+  - `M0-05`（`PASS`）：12 年广州中考答案 **228/228（100%）** 经 `KaTeX (MIT) + 本机 MML2OMML.XSL` 通过（单位正体与中文下标准确、反向 `OMML2MML.XSL` 228/228），真实 Word 16.0 识别 **`20/20 OMaths`**、真实 PowerPoint 16.0 `<a14:m><m:oMath>` 导出 782,907 B PDF 零弹窗。
 - **基线命令证据**：
-  - `python -B tools/check_plan.py`：退出码 0，38 项任务有效，初始就绪 4 项（`M0-01`/`M0-02`/`M0-04`/`M0-06`，仅作协调参考）。
+  - `python -B tools/check_plan.py`：退出码 0，38 项任务有效，初始就绪 4 项（仅作协调参考）。
   - `python -B tools/render_tasks_md.py --check`：退出码 0，`plan/TASKS.md` 与 `plan/tasks.json` 零漂移。
-  - `python -B -m unittest discover -s tests -v`：退出码 0，48/48 通过（含 D37 新增示例自洽回归）。
-  - `python -I tools/check_handoff.py examples/handoff.json`：退出码 0（示例 as-is 通过自家校验器，D37 前实测失败）。
+  - `python -B -m unittest discover -s tests -v`：退出码 0，49/49 通过（含 D39 新增回归断言）。
+  - `python -I tools/check_handoff.py examples/handoff.json`：退出码 0。
   - `git diff --check`：退出码 0，全仓无 CRLF/尾空白告警。
 
 ## 2. 已核实的一手环境与上游事实（2026-12-03，D30 / D32）
@@ -27,8 +33,9 @@
 | D33–D34 | `02083c7` | Python 3.9 `Path.open` 兼容、公式人工修改边界、跨仓串味清理、空壳移除与全仓 LF 统一（45/45） |
 | D35–D36 | `1620253` | 全仓矛盾纠偏、SSOT 瘦身、5 份 Skill/模板/示例对齐、`check_handoff.py` 加固、打 tag `archive-docs-2026-12` 并移除工作区 `docs/archive/`（47/47） |
 | D37 | `f8a458a` | 全仓审计收口：示例自洽化、双写去重、EXPERIMENTS 协议瘦身与旧措辞随迁（48/48） |
-| D38 | 当前工作树 | D37 后独立复核收尾：M1-13 任务卡措辞随迁与 docs/02 mermaid 节点 ID 去冲突（48/48） |
+| D38 | `e299190` | D37 后独立复核收尾：M1-13 任务卡措辞随迁与 docs/02 mermaid 节点 ID 去冲突（48/48） |
+| D39 | 当前工作树 | 全面产品/架构/技术栈优化与首轮 M0-01..M0-05 真机实证落地，晋升 `KaTeX/temml + Office MML2OMML.XSL` 主链与单向分轨公式契约（49/49） |
 
 ## 4. 证明边界与回滚
-- **当前仅达 `repo_verified`**：所有校验与单测均基于规划数据与合成字节，**不证明**真实试卷解析、Word/PowerPoint 真机 COM 与公式渲染、PDF 渲染、Excel 原生图表、云同步拦截、同行办公机安装或完整 Python 3.9 真机运行（本机仅 Python 3.11/3.13）。
-- **无额外外部副作用**：无新增依赖、无外部写入、无付费 API 调用。回滚按 Git 历史与当前精确工作树差异执行。
+- **当前已获 M0 实证边界**：`M0-01`/`M0-02`/`M0-05` 已在本机完成实测，`M0-03`/`M0-04` 已实证关键对象占比、LibreOffice 淘汰、PowerPoint COM 护栏与 Word MathType 隐藏态阻塞边界；**尚未证明**业务代码实现、已装 MathType 本机交互桌面一次点选转换成功率、PDF 渲染、Excel 原生图表、云同步拦截、非开发者同行办公机安装或完整 Python 3.9 真机运行（本机仅 Python 3.11）。
+- **无额外外部副作用**：零新增 npm/pip 依赖、零修改原件、零付费 API 调用；临时 COM 进程均已校验清零。回滚按 Git 历史与当前精确工作树差异执行。

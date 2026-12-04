@@ -331,6 +331,19 @@ class PlanTest(unittest.TestCase):
         for key in ('`latex`', '`omml`', '`source_ref`'):
             self.assertIn(key, contracts)
 
+    def test_d39_architecture_and_m0_empirical_optimizations(self):
+        # D39: verify promoted KaTeX/temml + MML2OMML.XSL chain, PS 5.1 compatibility,
+        # one-way dual-track formula contract, and single-direction Excel export.
+        by = {t['id']: t for t in self.tasks}
+        self.assertIn('MML2OMML.XSL', by['M0-05']['steps'])
+        self.assertIn('powershell.exe 5.1', by['M1-04']['steps'])
+        self.assertIn('单向导出Excel', by['M2-03']['steps'])
+        self.assertIn('分步出答案', by['M1-09']['steps'])
+        contracts = (ROOT / 'contracts/README.md').read_text(encoding='utf-8-sig')
+        self.assertIn('单向分轨契约', contracts)
+        self.assertIn('透传轨道', contracts)
+        self.assertIn('生成轨道', contracts)
+
     def test_examples_and_ignore_symmetry(self):
         q = json.loads((ROOT / 'examples/question.json').read_text(encoding='utf-8-sig'))
         self.assertTrue(q.get('example_only'))
