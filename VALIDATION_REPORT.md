@@ -2,7 +2,20 @@
 
 本报告记录当前最新基线的验证结果、证明边界与已核实的一手环境/文档事实；早期多轮规划修订的逐轮流水账保留在 Git 历史（见 §3 索引），不在此重复堆叠。
 
-## 1. 当前最新验证（2026-12-05，D39）
+## 1. 框架设计收口（2026-12-08，D41）
+- **当前模式**：教师要求暂不实操，只完善框架；已撤回 OLE 人工操作请求，OLE 待验证不阻塞设计。未启动 Office、业务编码、依赖安装或部署。
+- **本批设计**：产品优先级与最小交互闭环；模块依赖与有限适配边界；运行状态、单写者、过期提交、检查点恢复、所选产物发布、迁移回退；选型状态与未来验证归属；未来任务卡同步。保持原主栈与38项任务，不新增治理系统。
+- **D41 基线验证**：`python -B tools/check_plan.py` 38 项有效；`python -B tools/render_tasks_md.py --check` 一致；`python -B -m unittest discover -s tests -v` 49/49 通过；`python -I tools/check_handoff.py examples/handoff.json` 元数据/文件检查通过、图像语义仍待确认；`git diff --check` 通过。
+- **证明边界**：下列基线结果证明仓库规划/交接工具，不证明设计全局最优、业务已实现、真实提效或同行可用。未验证能力保持候选，未来实操另行启动。
+
+### 上批规格修复（D40，记录沿革；实操请求由D41撤回）
+- **已做**：修正 M1-01/M1-02 公式分轨验收与组卷 Skill 人工覆盖失效；补齐学生卷包内可恢复答案处置和负例规格；M1A 前移一份代表卷成本对照；限定输入结构支持；冻结发行编译 JS 方向与 Node 小版本能力核对；COM 超时改可配置；纠正 README 实验状态。
+- **证据纠偏**：KaTeX 228/228 转换、Word 20 条识别、PPT 封装导 PDF 探针分别表述；temml 未测，OLE 原卷整链未完成。原 M0 报告仅补注历史结论边界，本轮未重跑 Office。
+- **本轮验证**：`python -B tools/check_plan.py` 38 项有效；`python -B tools/render_tasks_md.py --check` 一致；`python -B -m unittest discover -s tests -v` 49/49 通过。测试证明规划工具与交接校验器，不证明产品防泄露已实现或课堂可用。
+- **剩余**：OLE 交互转换、对象映射、回填与真机结果缺失，原请求已撤回并留待未来实操；业务闭环与成本对照尚未执行，不影响当前框架设计完成。无新增依赖、无付费 API、无改原件、无提交。
+- **回滚**：按当前精确 Git 差异逐文件回滚；忽略目录 `runs/research/M0-03,M0-05,M0-07/report.md` 只追加证据限定，保留历史观测。
+
+### 上一轮实验验证（2026-12-05，D39，历史观测）
 - **本轮范围**：基于产品/架构/技术栈全面评估与首轮 M0 真机实证（`M0-01`–`M0-05` + `M0-07` 预汇总，报告落本地 `runs/research/M0-*/`），落地 D39 架构收敛与减法优化：晋升 `KaTeX/temml (MIT) + 本机 Office16 MML2OMML.XSL` 为默认轻量公式主链（零 220 MB 未签名 Pandoc、零 GPL/LGPL）、公式块收敛为单向分轨契约、R01 增补 Run 级彩色/下划线/表格填答剥离、PPTX 增补分步出答案与得分率角标、剪贴板改分批定界标记、取消高坑 Excel 双向回写、`powershell.exe 5.1` 统一兼容消除 PS7 断层、放弃 `docx` npm 摇摆、极薄 STDIO MCP 前移至阶段 1 后期评估，并重生成 `plan/TASKS.md` 与新增 D39 回归断言。业务编码仍停在 `M0-07` 教师 Go/No-Go 闸门前，未自动 `git commit`。
 - **首轮 M0 真机实证摘要（`runs/research/M0-01..05, M0-07`）**：
   - `M0-01`（`PASS`）：Windows 11、`Office 16.0.20625.20142` 自带 `MML2OMML.XSL`/`OMML2MML.XSL`、`powershell.exe 5.1` 原生支持 `System.Drawing` 与 `XslCompiledTransform`、`node.exe v24.12.0` 签名 `Valid (OpenJS Foundation)`、官方 `pandoc.exe 3.8.3` 签名 **`NotSigned`**（`--sandbox -t docx` 退出码 0）。

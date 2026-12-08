@@ -26,7 +26,7 @@
 ## 3. 面向同行的分发、升级与备份恢复
 - **三形态分层分发（破解未签名 SmartScreen 拦截与 400MB 大包体痛点）**：
   1. **资产包（轻量、最先发布，大小实测）**：通用默认规范、蓝图、词表、5 份活跃 Skill、检查清单，供已有 Agent 宿主的同行使用。
-  2. **离线绿色便携目录（ZIP/7z，校内同行首选）**：在 `M0-05` 实证 `KaTeX/temml (MIT) + 本机 Office16 MML2OMML.XSL` 取代 220 MB 未签名 Pandoc（`M0-01` 实测官方 `pandoc.exe 3.8.3` 为 `NotSigned`）且脚本兼容内置 `powershell.exe 5.1` 后，便携包可直接内置具 `OpenJS Foundation` 有效签名的 `node.exe`（`M0-01` 实测 Valid）+ 纯 JS 内核 + 离线单页 HTML，实现**解压即用、零首次联网下载、零 PS7/Pandoc 依赖**，数据默认置于独立用户数据目录；若个别无 Office 场景需外置 Pandoc 则校验 SHA-256 并允许离线导入已有安装。ZIP/脚本启动仍可能受 MOTW、SmartScreen、Defender 或学校策略影响，不保证免拦截；若随包提供或镜像第三方二进制仍须履行对应许可。
+  2. **离线绿色便携目录（ZIP/7z，校内同行首选）**：在 `M0-05` 有限实证支持 `KaTeX (MIT) + 本机 Office16 MML2OMML.XSL`（temml 未测）替代 220 MB 未签名 Pandoc（`M0-01` 实测官方 `pandoc.exe 3.8.3` 为 `NotSigned`）且脚本兼容内置 `powershell.exe 5.1` 后，便携包可直接内置具 `OpenJS Foundation` 有效签名的 `node.exe`（`M0-01` 实测 Valid）+ 纯 JS 内核 + 离线单页 HTML，实现**解压即用、零首次联网下载、零 PS7/Pandoc 依赖**，数据默认置于独立用户数据目录；若个别无 Office 场景需外置 Pandoc 则校验 SHA-256 并允许离线导入已有安装。ZIP/脚本启动仍可能受 MOTW、SmartScreen、Defender 或学校策略影响，不保证免拦截；若随包提供或镜像第三方二进制仍须履行对应许可。
   3. **对外正式安装器（MSIX/MSI 或经代码签名的 Inno Setup 6）**：面向跨校或广泛分发时启用，安装到 `%LOCALAPPDATA%\Programs\TeacherAIWorkspace\`，免管理员权限、升级卸载不触碰用户数据目录（MSIX 默认启用文件系统虚拟化，程序须强制将 SQLite 题库与配置写入 `%LOCALAPPDATA%` 或用户自选目录，绝不写入安装目录）；**严禁以裸未签名 `.exe` 作为受管办公机唯一主推路径**，MIT 开源项目可评估 **SignPath.io 免费开源代码签名** 或 **Microsoft Azure Artifact Signing** 解决信任链。
 - **发行组合与模块解耦**：一套代码通过独立资产包组合出“无题库公开版”与“校内完整版（仅含自建/改编/已授权内容）”，不维护多套业务代码。**M1–M2 核心教学套件可独立达成 M4 首个正式发行版**；M3（学生历史与成绩分析）作为独立可选私密模块按需启用，不阻塞核心发行。
 - **长期可用性要求**：
@@ -43,3 +43,8 @@
 - 完整发行须绑定最终合并源码 commit 与包哈希，重建后验收安装/升级/恢复；资产包大小以实测为准。
 
 护栏规范依据：[Node 监听地址默认行为](https://nodejs.org/docs/latest-v24.x/api/net.html#serverlistenport-host-backlog-callback)、[Word AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/word.application.automationsecurity)、[Word UpdateLinksAtOpen](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)（用户级 General 选项）、[Pandoc `--sandbox`](https://pandoc.org/MANUAL.html)。文档依据不代替真机实测。
+
+## 5. 最终维护形态（设计约束，待未来发行验收）
+- 首次启动检测实际 Node/Office/XSL、字体和可选工具，按用途显示能力与缺失项；不自动安装、下载、提权或修改 Office 加载项。无 Office 的标准 OOXML 生成能力不等于 PDF、OLE 或真机验收可用。
+- 升级替换程序与默认资产，个人配置、题库媒体、任务和私密历史保持独立；迁移/回退细则沿用 contracts 生命周期。便携包指程序便携，不要求用户数据与程序捆绑移动。
+- 默认不做后台联网检查或遥测；诊断导出由用户触发，仅含脱敏错误码、版本和必要摘要，原题、学生数据、凭证和会话令牌不自动进日志包。发行支持范围记录实际验收过的 Windows/Office 组合，不把“标准 OOXML”外推任意办公软件排版一致。
